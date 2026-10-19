@@ -1,0 +1,21 @@
+filename,medicine_name,source_url,sha256
+amoxicillin_1.pdf,Amoxicillin 500mg,https://www.medicines.org.uk/emc/files/pil.526.pdf,7b65a27d6fb2e85f9a8ae8894118e528a15e62e9748df66261119bbecbacf477
+amoxicillin_2.pdf,Amoxicillin 250mg & 500mg,https://www.medicines.org.uk/emc/files/pil.10638.pdf,0f0d5d8aa29f2c2476d2551c64f580690d5ad8f8a35951cc37ec9a816133d825
+ciprofloxacin.pdf,Ciprofloxacin 500mg,https://www.medicines.org.uk/emc/files/pil.4346.pdf,efd1b1352a7259d2acc6ab8e7703e0ee126f5c8b14369c45244b6428eafcedef
+paracetamol_1.pdf,Paracetamol 500mg,https://www.medicines.org.uk/emc/files/pil.5164.pdf,d92dc4686bceba0e624d985d80da42ddf77fcb79cd697204ebdb74e75e631427
+paracetamol_2.pdf,Paracetamol 500mg (Alt),https://www.medicines.org.uk/emc/files/pil.14044.pdf,2d98da1d2b3bd24653dd0bd6f054ceb19f13ae301cf58bb9c378a2fc753364aa
+ibuprofen_1.pdf,Ibuprofen 400mg,https://www.medicines.org.uk/emc/files/pil.7020.pdf,37369f9cfadd669071374fddb6acbbd33de6b9ce91aa9c258f0a9bd5c3122399
+ibuprofen_2.pdf,Ibuprofen 200mg,https://www.medicines.org.uk/emc/files/pil.8086.pdf,801f746fe53d4b5658cbaa473d1eba5cb5b1fa78cf463decea333dc59c54c64e
+omeprazole.pdf,Omeprazole 20mg,https://www.medicines.org.uk/emc/files/pil.663.pdf,bbb021b33b432ddc0c39faaf8ad0af4327cc7c2a8dd538aa950f7fafc422e6cc
+atorvastatin_1.pdf,Atorvastatin 20mg,https://www.medicines.org.uk/emc/files/pil.13311.pdf,c6a2b825ba67fa8b36791d3ba41967e344074cdcbe45d269f4a9ffee88afdbc5
+atorvastatin_2.pdf,Atorvastatin 10mg,https://www.medicines.org.uk/emc/files/pil.2587.pdf,7b4078f9faeeee1c4491e9cc5557061239e822af806ae54e3c6bead49345a251
+ramipril_1.pdf,Ramipril 5mg,https://www.medicines.org.uk/emc/files/pil.8066.pdf,e1992e7ed9c2eba3dcb302b1f66b11a69b851d1fadedd8d33d94a2cb5e582a86
+ramipril_2.pdf,Ramipril 2.5mg,https://www.medicines.org.uk/emc/files/pil.4745.pdf,d80f050e6bf7ebddf10a99f2340c04bd3fdeeedec1e86d0c6ffcb2474a0ae294
+warfarin_1.pdf,Warfarin 0.5mg,https://www.medicines.org.uk/emc/files/pil.15258.pdf,78dccf8b150cee42914f25d2ef033692e7e520cae73f3e93720b28b6a2a2adcf
+warfarin_2.pdf,Warfarin 3mg,https://www.medicines.org.uk/emc/files/pil.4444.pdf,b036cffcae4e4693e2087c6a0f117b2113d09d894c69bfdaba5b2f4cd10f93ac
+metformin_1.pdf,Metformin 500mg,https://www.medicines.org.uk/emc/files/pil.10759.pdf,e439f346c805b13f84da3048cfba51b847d7139f67d6a166479f4b6ff2112d4e
+metformin_2.pdf,Metformin 1000mg,https://www.medicines.org.uk/emc/files/pil.11980.pdf,db13f76b568ce90a4e42c0450f9e2b5fbb3927d2ce907606a657d3646581187a
+salbutamol.pdf,Salbutamol Inhaler,https://www.medicines.org.uk/emc/files/pil.6339.pdf,9f9bcadbc6adcedff2b30034f288a795643274bc2b5c28d81303933033b99ed9
+cetirizine.pdf,Cetirizine 10mg,https://www.medicines.org.uk/emc/files/pil.12956.pdf,9337bd28ca91efc72e3d41ea2e12c7acf7f12d4569d11d66d024355d31b61465
+sertraline_1.pdf,Sertraline 50mg,https://www.medicines.org.uk/emc/files/pil.4348.pdf,cd67fe9cfadb8a6e7f5cdee6c9bd866dba1319512f434b4a45d5ba5be101019a
+sertraline_2.pdf,Sertraline 100mg,https://www.medicines.org.uk/emc/files/pil.3501.pdf,572900e23753c650c3f6950e4f1ccefc00bfab47c6e8fa269ccb9487a586d4e5

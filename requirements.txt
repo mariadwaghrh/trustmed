@@ -1,0 +1,17 @@
+pymupdf
+spacy
+sentence-transformers
+transformers
+torch
+langchain
+langchain-community
+langchain-ollama
+ollama
+chromadb
+psycopg2-binary
+pgvector
+sqlalchemy
+streamlit
+requests
+pandas
+scikit-learn

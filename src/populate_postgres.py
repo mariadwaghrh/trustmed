@@ -1,0 +1,147 @@
+import os
+import time
+import json
+import subprocess
+import psycopg2
+from pgvector.psycopg2 import register_vector
+from langchain_community.embeddings import HuggingFaceEmbeddings
+
+# 1. تشغيل PostgreSQL في WSL وإبقاء الجلسة حية طوال عمل السكريبت
+print("🔧 Starting PostgreSQL in WSL and keeping session alive...")
+wsl_cmd = (
+    "grep -q \"^listen_addresses = '\\*'\" /etc/postgresql/16/main/postgresql.conf || "
+    "echo \"listen_addresses = '*'\" >> /etc/postgresql/16/main/postgresql.conf; "
+    "grep -q '0.0.0.0/0' /etc/postgresql/16/main/pg_hba.conf || "
+    "echo 'host all all 0.0.0.0/0 md5' >> /etc/postgresql/16/main/pg_hba.conf; "
+    "echo 'host all all ::0/0 md5' >> /etc/postgresql/16/main/pg_hba.conf; "
+    "service postgresql restart && sleep 300"
+)
+wsl_process = subprocess.Popen(["wsl", "-u", "root", "bash", "-c", wsl_cmd])
+
+# انتظار 4 ثوانٍ حتى يكتمل إقلاع سيرفر قاعدة البيانات
+time.sleep(4)
+
+wsl_ip = subprocess.check_output(["wsl", "hostname", "-I"]).decode("utf-8").strip().split()[0]
+print(f"🌐 WSL IP detected: {wsl_ip}")
+
+DB_PORT = "5432"
+DB_NAME = "trustmed_db"
+DB_USER = "postgres"
+DB_PASS = "trustmed123"
+
+# 2. قراءة ملف الـ JSON للمقاطع المستخرجة
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+json_path_1 = os.path.join(BASE_DIR, "data", "medical", "processed", "trustmed_leaflets_chunks.json")
+json_path_2 = os.path.join(BASE_DIR, "data", "processed", "trustmed_leaflets_chunks.json")
+JSON_PATH = json_path_1 if os.path.exists(json_path_1) else json_path_2
+
+print(f"📖 Reading chunks from: {JSON_PATH}")
+with open(JSON_PATH, "r", encoding="utf-8") as f:
+    chunks_data = json.load(f)
+print(f"Loaded {len(chunks_data)} chunks.")
+
+# 3. تحميل نموذج التضمين (all-MiniLM-L6-v2)
+print("🧠 Loading embedding model (all-MiniLM-L6-v2)...")
+embed_model = HuggingFaceEmbeddings(
+    model_name="sentence-transformers/all-MiniLM-L6-v2",
+    model_kwargs={"device": "cpu"}
+)
+
+# 4. الاتصال بقاعدة البيانات (تجربة WSL IP ثم localhost)
+print("🔌 Connecting to PostgreSQL...")
+conn = None
+for host_candidate in [wsl_ip, "127.0.0.1", "localhost"]:
+    try:
+        conn = psycopg2.connect(
+            host=host_candidate,
+            port=DB_PORT,
+            dbname=DB_NAME,
+            user=DB_USER,
+            password=DB_PASS,
+            connect_timeout=5
+        )
+        print(f"✅ Connected successfully via host: {host_candidate}")
+        break
+    except Exception as e:
+        print(f"   (Tried {host_candidate}: {e})")
+
+if conn is None:
+    wsl_process.terminate()
+    raise RuntimeError("Could not connect to PostgreSQL.")
+
+register_vector(conn)
+cur = conn.cursor()
+
+cur.execute("""
+CREATE TABLE IF NOT EXISTS leaflet_chunks (
+    id SERIAL PRIMARY KEY,
+    medicine VARCHAR(255) NOT NULL,
+    filename VARCHAR(255),
+    section VARCHAR(100),
+    page INTEGER,
+    token_count INTEGER,
+    content TEXT NOT NULL,
+    embedding vector(384)
+);
+""")
+
+cur.execute("""
+CREATE INDEX IF NOT EXISTS idx_leaflet_hnsw 
+ON leaflet_chunks 
+USING hnsw (embedding vector_cosine_ops) 
+WITH (m = 16, ef_construction = 64);
+""")
+
+cur.execute("TRUNCATE TABLE leaflet_chunks RESTART IDENTITY;")
+conn.commit()
+print("✅ Table 'leaflet_chunks' and HNSW index are ready!")
+
+# 5. حساب المتجهات وإدخال المقاطع دفعة واحدة
+print(f"🚀 Computing embeddings and inserting {len(chunks_data)} chunks into PostgreSQL...")
+texts_to_embed = [item["content"] for item in chunks_data]
+vectors = embed_model.embed_documents(texts_to_embed)
+
+insert_query = """
+INSERT INTO leaflet_chunks (medicine, filename, section, page, token_count, content, embedding)
+VALUES (%s, %s, %s, %s, %s, %s, %s);
+"""
+
+records_to_insert = [
+    (
+        item["medicine"],
+        item["filename"],
+        item["section"],
+        item["page"],
+        item["token_count"],
+        item["content"],
+        vectors[i]
+    )
+    for i, item in enumerate(chunks_data)
+]
+
+cur.executemany(insert_query, records_to_insert)
+conn.commit()
+print(f"🎉 SUCCESS! Inserted {len(records_to_insert)} records into PostgreSQL with pgvector.")
+
+# 6. تجربة استعلام بحث تجريبي مباشر
+print("\n--- Running Test Similarity Search via pgvector ---")
+test_query = "What is the maximum daily dose of Paracetamol for adults?"
+query_vector = embed_model.embed_query(test_query)
+
+search_sql = """
+SELECT medicine, section, page, content, (embedding <=> %s::vector) AS distance
+FROM leaflet_chunks
+ORDER BY distance ASC
+LIMIT 3;
+"""
+cur.execute(search_sql, (query_vector,))
+results = cur.fetchall()
+
+for idx, (med, sec, pg, content, dist) in enumerate(results, 1):
+    print(f"[{idx}] {med} ({sec}, Page {pg}) - Distance: {dist:.4f}")
+    print(f"    Text: {content[:130]}...\n")
+
+cur.close()
+conn.close()
+wsl_process.terminate()
+print("🏆 PostgreSQL + pgvector setup is 100% complete and verified!")

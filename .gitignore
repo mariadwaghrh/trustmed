@@ -1,0 +1,19 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Environments
+trustmed_env/
+env/
+venv/
+.venv/
+
+# VS Code settings
+.vscode/
+
+# Temporary data and cache
+*.log
+.DS_Store
+.cache/
+huggingface/
