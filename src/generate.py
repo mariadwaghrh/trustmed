@@ -1,32 +1,56 @@
-# D:\Trustmed\src\llm.py
+# D:\Trustmed\src\generate.py
+import os
+import sys
 from langchain_ollama import ChatOllama
 from langchain_core.prompts import ChatPromptTemplate
+
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+try:
+    from helpers.config import settings
+except ImportError:
+    from src.helpers.config import settings
+
 from retrieval import PostgresRetriever
 
-class MedicalLLM:
-    def __init__(self, model_name: str = "llama3.2:3b", temperature: float = 0.0):
-        print(f"🤖 Connecting to local Ollama ({model_name})...")
-        self.llm = ChatOllama(model=model_name, temperature=temperature)
+# البرومبت المقيد المعتمد حرفياً في المقترح (Section 3.8)
+SYSTEM_PROMPT = (
+    "You are a medication information assistant. Answer the question "
+    "using ONLY the provided leaflet context. If the context does not "
+    "contain enough information to answer, say that the evidence is "
+    "insufficient. Do not add information from outside the context."
+)
 
-        # فصل دور النظام (System) عن مدخلات المستخدم (Human) لـ Llama 3.2
+
+class MedicalLLM:
+    def __init__(
+        self,
+        model_name: str = settings.LLM_MODEL_NAME,
+        temperature: float = 0.0,
+        seed: int = 42
+    ):
+        print(f"🤖 Connecting to local Ollama ({model_name}, temperature={temperature}, seed={seed})...")
+        self.llm = ChatOllama(
+            model=model_name,
+            temperature=temperature,
+            seed=seed
+        )
+
+        # فصل دور النظام (System) المقيد عن مدخلات المستخدم (Human) حسب القسم 3.8
         self.prompt_template = ChatPromptTemplate.from_messages([
-            ("system", (
-                "You are a clinical pharmacist AI for the TrustMed medication guidance system. "
-                "Answer the patient's question directly, clearly, and safely based on the provided leaflet excerpts. "
-                "Explicitly cite the relevant dosage, frequency, warnings, or contraindications found in the text."
-            )),
+            ("system", SYSTEM_PROMPT),
             ("human", (
-                "Here are the relevant excerpts from the official Patient Information Leaflet:\n\n"
+                "Leaflet Context:\n"
                 "{context}\n\n"
-                "Patient Question: {question}\n\n"
-                "Clinical Pharmacist Guidance:"
+                "Question: {question}\n\n"
+                "Answer:"
             ))
         ])
 
     def format_context(self, retrieved_chunks: list[dict]) -> str:
         context_parts = []
         for idx, chunk in enumerate(retrieved_chunks, 1):
-            header = f"[Source {idx}: {chunk['medicine']} | {chunk['section']} (Page {chunk['page']})]"
+            rev = chunk.get("revision_date", "N/A")
+            header = f"[Passage {idx} | Medicine: {chunk['medicine']} | {chunk['section']} | Page {chunk['page']} | Rev: {rev}]"
             context_parts.append(f"{header}\n{chunk['content']}")
         return "\n\n".join(context_parts)
 
@@ -36,6 +60,7 @@ class MedicalLLM:
         response = chain.invoke({"context": context_text, "question": question})
         return response.content.strip()
 
+
 if __name__ == "__main__":
     retriever = PostgresRetriever()
     generator = MedicalLLM()
@@ -43,10 +68,10 @@ if __name__ == "__main__":
     question = "Can I take Ibuprofen if I have a stomach ulcer?"
     medicine = "Ibuprofen"
 
-    print("\n" + "="*70)
+    print("\n" + "=" * 70)
     print(f"🔍 Pipeline Test | Medicine: {medicine}")
     print(f"❓ Question: {question}")
-    print("="*70)
+    print("=" * 70)
 
     # 1. الاسترجاع
     print("\n[Step 1] Retrieving top-3 evidence chunks from PostgreSQL...")
@@ -58,8 +83,8 @@ if __name__ == "__main__":
     print("\n[Step 2] Generating clinical answer via Llama 3.2:3b...")
     answer = generator.generate_answer(question=question, retrieved_chunks=chunks)
 
-    print("\n" + "="*70)
+    print("\n" + "=" * 70)
     print("💬 Generated Clinical Answer:")
-    print("="*70)
+    print("=" * 70)
     print(answer)
-    print("="*70)
+    print("=" * 70)
