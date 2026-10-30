@@ -22,7 +22,7 @@ except ImportError:
         EMBEDDING_MODEL_NAME, CHUNK_SIZE, CHUNK_OVERLAP, MAX_TOKEN_LIMIT
     )
 
-#  Loading Tokenizer & Embedding Model
+# Loading Tokenizer & Embedding Model
 print(f"🚀 Loading Tokenizer & Embedding Model ({EMBEDDING_MODEL_NAME})...")
 tokenizer = AutoTokenizer.from_pretrained(EMBEDDING_MODEL_NAME)
 embedding_model = HuggingFaceEmbeddings(
@@ -30,10 +30,10 @@ embedding_model = HuggingFaceEmbeddings(
     model_kwargs={"device": "cpu"}
 )
 
-# ا(MHRA / emc)
+# الأنماط القياسية الشاملة للأقسام الستة في النشرات الطبية (MHRA / emc)
 SECTION_PATTERNS = [
     (1, r"(?:^|\b)(?:1[\.\s]+)?what\s+.*?\s+(?:is|are)\s+(?:and\s+what\s+(?:it|they)\s+(?:is|are)\s+used\s*(?:for)?|for)\b"),
-    (2, r"(?:^|\b)(?:2[\.\s]+)?(?:what\s+you\s+need\s+to\s+know\s+before\s+(?:you\s+)?(?:take|use)|before\s+(?:you\s+take|taking)\s+(?:this|the)\s+medicine)\b"),
+    (2, r"(?:^|\b)(?:2[\.\s]+)?(?:what\s+you\s+need\s+to\s+know\s+before\s+(?:you\s+)?(?:take|use|taking|using)|before\s+(?:you\s+)?(?:take|use|taking|using)\s+(?:this|the)\s+medicine)\b"),
     (3, r"(?:^|\b)(?:3[\.\s]+)?how\s+to\s+(?:take|use)\b"),
     (4, r"(?:^|\b)(?:4[\.\s]+)?possible\s+side[\s\-]*effects\b"),
     (5, r"(?:^|\b)(?:5[\.\s]+)?(?:how\s+to\s+store|storing\s+(?:this|the)\s+medicine)\b"),
@@ -42,12 +42,12 @@ SECTION_PATTERNS = [
 
 
 # ==========================================
-#  (Layout-Aware Extraction)
+# أ) الخطوة الأولى: استخراج النص المرتب حسب الأعمدة والفقرات (Layout-Aware Extraction)
 # ==========================================
 def extract_ordered_blocks(pdf_path: str):
     """
     يستخرج الفقرات النصية مع الحفاظ على ترتيب القراءة الصحيح للنشرات ذات العمودين
-    (كما هو محدد في القسم 3.4 من مقترح المشروع) دون دمج الصفحة كاملة قبل تحديد الأقسام.
+    (كما هو محدد في القسم 3.4 من مقترح المشروع) مع الاحتفاظ بفواصل الأسطر لتحديد الأقسام بدقة.
     """
     doc = pymupdf.open(pdf_path)
     ordered_blocks = []
@@ -55,7 +55,7 @@ def extract_ordered_blocks(pdf_path: str):
     for page_num in range(len(doc)):
         page = doc[page_num]
         page_width = page.rect.width
-        mid_x = page_width / 2.0
+        mid_x = page.rect.width / 2.0
 
         raw_blocks = page.get_text("blocks")
         text_blocks = []
@@ -68,11 +68,12 @@ def extract_ordered_blocks(pdf_path: str):
 
             clean_lines = []
             for line in raw_text.split("\n"):
-                line_str = line.strip()
+                line_str = re.sub(r"\s+", " ", line.strip())
                 if len(line_str) > 2 and "pharmacode" not in line_str.lower():
                     clean_lines.append(line_str)
 
-            block_text = re.sub(r"\s+", " ", " ".join(clean_lines)).strip()
+            # الاحتفاظ بفاصل السطر \n حتى يتم تقسيم الأسطر بدقة قبل اكتشاف عناوين الأقسام
+            block_text = "\n".join(clean_lines).strip()
             if len(block_text) > 3:
                 text_blocks.append((x0, y0, x1, y1, block_text))
 
@@ -90,36 +91,79 @@ def extract_ordered_blocks(pdf_path: str):
         else:
             sorted_page_blocks = sorted(text_blocks, key=lambda item: (round(item[1] / 10), item[0]))
 
-    
         for _, _, _, _, raw_text in sorted_page_blocks:
-          for line in raw_text.split("\n"):
-              line_str = re.sub(r"\s+", " ", line.strip())
-              if len(line_str) > 2 and "pharmacode" not in line_str.lower():
-                  ordered_blocks.append({
-                      "page": page_num + 1,
-                      "text": line_str
-                  })
+            for line in raw_text.split("\n"):
+                line_str = re.sub(r"\s+", " ", line.strip())
+                if len(line_str) > 2 and "pharmacode" not in line_str.lower():
+                    ordered_blocks.append({
+                        "page": page_num + 1,
+                        "text": line_str
+                    })
     return ordered_blocks
 
 
 # ==========================================
-# ب) الخطوة الثانية: تحديد الأقسام على مستوى الفقرة والتقطيع السليم بدون تشويه الكلمات
+# ب) الخطوة الثانية: تحديد الأقسام الستة بدقة (بما في ذلك العناوين المدمجة داخل الفقرات)
 # ==========================================
-def detect_section_heading(block_text: str):
-    """يتحقق مما إذا كانت الفقرة تمثل عنوان قسم جديد (من 1 إلى 6) مع تجاهل جدول المحتويات والإحالات."""
-    lowered = block_text.lower()
-    # تجاهل فهرس المحتويات في بداية النشرة (What is in this leaflet / In this leaflet)
-    if "in this leaflet" in lowered:
-        return None
-    # تجاهل الإحالات الداخلية مثل "(see section 6)" أو "(listed in section 6)"
-    if re.search(r"(?:see|in|under|refer to|listed in)\s+section\s+[1-6]", lowered) and len(lowered) < 120:
-        return None
+def split_blocks_into_sections(blocks_data):
+    """
+    يقسم الفقرات المرتبة إلى المقاطع التابعة لكل قسم من الأقسام الستة (Section 1 .. Section 6)
+    مع استبعاد فهرس المحتويات (In this leaflet) والإحالات المرجعية مثل (see section 4).
+    """
+    sections_dict = {}
+    current_section = "Section 1"
 
-    for sec_num, pattern in SECTION_PATTERNS:
-        match = re.search(pattern, lowered)
-        if match and match.start() < 80:
-            return f"Section {sec_num}"
-    return None
+    for item in blocks_data:
+        page = item["page"]
+        text = item["text"].strip()
+        if not text:
+            continue
+
+        lower = text.lower()
+
+        # تجاهل تغيير القسم داخل سطر فهرس المحتويات (What is in this leaflet / In this leaflet)
+        if "in this leaflet" in lower or "what is in this leaflet" in lower:
+            sec1_matches = list(re.finditer(SECTION_PATTERNS[0][1], lower))
+            if len(sec1_matches) >= 2:
+                cut = sec1_matches[1].start()
+                sections_dict.setdefault(current_section, []).append({"page": page, "text": text[:cut].strip()})
+                text = text[cut:].strip()
+                lower = text.lower()
+            else:
+                sections_dict.setdefault(current_section, []).append({"page": page, "text": text})
+                continue
+
+        # البحث عن أي عنوان قسم حقيقي داخل النص
+        heading_hits = []
+        for sec_num, pat in SECTION_PATTERNS:
+            for m in re.finditer(pat, lower):
+                start_pos = m.start()
+                prefix = lower[max(0, start_pos - 35):start_pos]
+                if re.search(r"(?:see|in|under|refer to|listed in|any|other|report|get)\s+(?:also\s+)?(?:section\s*[1-6]?\s*[:\-]?\s*)?$", prefix):
+                    continue
+                matched_str = lower[m.start():m.end()]
+                if not re.match(r"^[1-6][\.\s]", matched_str):
+                    if re.search(r"(?:shown|told|know|instructions\s+on|questions\s+on|advice\s+on|remember|forget)\s+$", prefix):
+                        continue
+                heading_hits.append((start_pos, f"Section {sec_num}"))
+
+        if not heading_hits:
+            sections_dict.setdefault(current_section, []).append({"page": page, "text": text})
+        else:
+            heading_hits.sort(key=lambda x: x[0])
+            last_idx = 0
+            for pos, new_sec in heading_hits:
+                if pos > last_idx:
+                    prev_txt = text[last_idx:pos].strip()
+                    if prev_txt:
+                        sections_dict.setdefault(current_section, []).append({"page": page, "text": prev_txt})
+                current_section = new_sec
+                last_idx = pos
+            rem_txt = text[last_idx:].strip()
+            if rem_txt:
+                sections_dict.setdefault(current_section, []).append({"page": page, "text": rem_txt})
+
+    return sections_dict
 
 
 def chunk_section_text_cleanly(section_text: str, chunk_size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP):
@@ -172,20 +216,11 @@ def chunk_section_text_cleanly(section_text: str, chunk_size: int = CHUNK_SIZE, 
 
 
 def chunk_document(blocks_data, medicine_name: str, filename: str):
-    current_section = "Section 1"
-    sections_dict = {}
-
-    for item in blocks_data:
-        detected = detect_section_heading(item["text"])
-        if detected:
-            current_section = detected
-
-        if current_section not in sections_dict:
-            sections_dict[current_section] = []
-        sections_dict[current_section].append(item)
+    sections_dict = split_blocks_into_sections(blocks_data)
 
     chunks = []
-    for sec_name, items in sections_dict.items():
+    for sec_name in sorted(sections_dict.keys()):
+        items = sections_dict[sec_name]
         full_sec_text = " ".join([it["text"] for it in items])
         base_page = items[0]["page"] if items else 1
 
@@ -223,10 +258,14 @@ def run_full_ingestion():
     active_raw_dir = resolve_raw_data_dir()
     pdf_files = sorted([f for f in os.listdir(active_raw_dir) if f.lower().endswith(".pdf")])
 
-    # استبعاد ملف paracetamol.pdf المكرر إذا كان paracetamol_1.pdf موجوداً
-    if "paracetamol.pdf" in pdf_files and "paracetamol_1.pdf" in pdf_files:
-        print("ℹ️ Skipping duplicate 'paracetamol.pdf' because 'paracetamol_1.pdf' is present.")
-        pdf_files.remove("paracetamol.pdf")
+    # استبعاد الملفات المكررة غير المرقمة إذا كانت النسخة المرقمة موجودة
+    lower_map = {f.lower(): f for f in pdf_files}
+    for dup_base in ["paracetamol.pdf", "amoxicillin.pdf"]:
+        numbered_1 = dup_base.replace(".pdf", "_1.pdf")
+        if dup_base in lower_map and numbered_1 in lower_map:
+            actual_name = lower_map[dup_base]
+            print(f"ℹ️ Skipping duplicate '{actual_name}' because '{lower_map[numbered_1]}' is present.")
+            pdf_files.remove(actual_name)
 
     print(f"\n📂 Found {len(pdf_files)} PDF files in {active_raw_dir}\n")
 
@@ -239,7 +278,7 @@ def run_full_ingestion():
 
         # 1. استخراج الفقرات المرتبة
         blocks = extract_ordered_blocks(pdf_path)
-        # 2. تحديد الأقسام وتقطيع النص
+        # 2. تحديد الأقسام الستة وتقطيع النص
         file_chunks = chunk_document(blocks, medicine_name, filename)
         all_chunks_json.extend(file_chunks)
 

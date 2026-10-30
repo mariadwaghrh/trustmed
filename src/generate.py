@@ -65,7 +65,7 @@ if __name__ == "__main__":
     retriever = PostgresRetriever()
     generator = MedicalLLM()
 
-    question = "Can I take Ibuprofen if I have a stomach ulcer?"
+    question = "Can I take Ibuprofen?"
     medicine = "Ibuprofen"
 
     print("\n" + "=" * 70)

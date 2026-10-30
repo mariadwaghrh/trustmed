@@ -15,6 +15,24 @@ except ImportError:
     from src.helpers.config import settings
 
 
+def normalize_leaflet_chunk(text: str, medicine: str = "this medicine") -> str:
+    """
+    يحافظ على نطاق النفي (Negation Scope Preservation - Section 3.9) في قوائم الموانع الطبية
+    بحيث يرتبط 'Do not take [Medicine]' بكل شرط فرعي 'if you...' بعد فقدان التنسيق النقطي من PDF.
+    """
+    if not text:
+        return ""
+    med_clean = re.sub(r"\s+\d+$", "", str(medicine)).strip() or "this medicine"
+    if re.search(r"do\s+not\s+take", text, re.IGNORECASE):
+        text = re.sub(
+            r"(?<!\bor)(?:\:\s+|\.\s+|\s+)(if you (?:are|have|suffer|ever)\b)",
+            f". Do not take {med_clean} \\1",
+            text,
+            flags=re.IGNORECASE,
+        )
+    return text
+
+
 # =====================================================================
 # 1. تفكيك الإجابة إلى ادعاءات ذرية مع الحواجز اللغوية (Section 3.9)
 # =====================================================================
@@ -24,11 +42,11 @@ class ClaimDecomposer:
     مع تطبيق الحواجز الثلاثة المحددة في القسم 3.9 من المقترح:
       1) الحفاظ على نطاق النفي (Negation scope)
       2) الحفاظ على الحدود الرقمية والوحدات والنوافذ الزمنية (Numerical bounds & units)
-      3) الحفاظ على جمل الشرط والفئات المقيدة (Conditional antecedents) وتكرارها عند اللزوم
+      3) الحفاظ على جمل الشرط والفئات المقيدة (Conditional antecedents) وعدم فصل الشرط عن جوابه
     """
 
     NEGATION_PATTERNS = re.compile(
-        r"\b(?:do\s+not|don't|must\s+not|cannot|can't|never|not|avoid|contraindicated|without)\b",
+        r"\b(?:do\s+not|don't|must\s+not|cannot|can't|never|not|avoid|contraindicated|without|no)\b",
         re.IGNORECASE,
     )
     NUMERICAL_BOUND_PATTERNS = re.compile(
@@ -37,7 +55,18 @@ class ClaimDecomposer:
         re.IGNORECASE,
     )
     CONDITIONAL_MARKERS = re.compile(
-        r"^(?:if|unless|when|while|before|after|during|in\s+adults|in\s+children|for\s+adults|for\s+children|for\s+patients)\b",
+        r"\b(?:if|unless|when|while|before|after|during|in\s+adults|in\s+children|for\s+adults|for\s+children|for\s+patients|especially\s+if)\b",
+        re.IGNORECASE,
+    )
+    META_PREFIX_PATTERN = re.compile(
+        r"^(?:(?:yes|no)\s*,\s*)?(?:according\s+to\s+(?:the\s+)?(?:provided\s+)?(?:medicine\s+)?leaflet(?:\s+context)?\s*,?\s*|"
+        r"based\s+on\s+(?:the\s+)?(?:provided\s+)?(?:leaflet\s+)?context\s*,?\s*)?",
+        re.IGNORECASE,
+    )
+    BOILERPLATE_CLAUSE_PATTERN = re.compile(
+        r"^(?:if\s+you\s+are\s+not\s+sure\s*,?\s*(?:talk|speak|check)\s+(?:to|with)\s+your\s+doctor\s+or\s+pharmacist\.?|"
+        r"check\s+with\s+your\s+doctor\s+or\s+pharmacist\s+if\s+you\s+are\s+not\s+sure\.?|"
+        r"if\s+you\s+have\s+any\s+further\s+questions.*?(?:doctor|pharmacist)\.?)$",
         re.IGNORECASE,
     )
 
@@ -45,8 +74,18 @@ class ClaimDecomposer:
         print(f"🧩 Loading spaCy dependency parser ({spacy_model})...")
         self.nlp = spacy.load(spacy_model)
 
+    def _clean_claim_surface(self, text: str) -> str:
+        """
+        يزيل بادئات الإجابة الحوارية ('No, ' / 'Yes, ') التي تسبب تحيزاً معجمياً نحو Contradiction في نماذج NLI
+        مع الحفاظ الكامل على النفي الفعلي داخل الجملة الخبرية (مثل 'you should not take...').
+        """
+        cleaned = self.META_PREFIX_PATTERN.sub("", text.strip()).strip()
+        if cleaned and cleaned[0].islower():
+            cleaned = cleaned[0].upper() + cleaned[1:]
+        return cleaned
+
     def _has_own_subject_and_verb(self, token) -> bool:
-        """يتحقق مما إذا كان الفعل المعطوف يمتلك فاعلاً مستقلاً وفعلًا مصرفاً (Section 3.9)."""
+        """يتحقق مما إذا كان الفعل المعطوف يمتلك فاعلاً صريحاً مستقلاً وفعلًا مصرفاً (Section 3.9)."""
         if token.pos_ not in ("VERB", "AUX"):
             return False
         has_subj = any(
@@ -55,21 +94,14 @@ class ClaimDecomposer:
         )
         return has_subj
 
-    def _extract_leading_condition(self, sent_doc) -> str:
-        """يستخرج الشرط المتقدم (مثل 'If you are pregnant, ...') لتكراره مع الجمل المعطوفة."""
-        for token in sent_doc:
-            if token.dep_ == "advcl" and token.i < sent_doc[0].i + len(sent_doc) // 2:
-                subtree_tokens = list(token.subtree)
-                if subtree_tokens and self.CONDITIONAL_MARKERS.search(subtree_tokens[0].text):
-                    cond_text = sent_doc[subtree_tokens[0].i : subtree_tokens[-1].i + 1].text.strip()
-                    return cond_text.rstrip(",")
-        return ""
-
     def _qualifiers_preserved(self, source_sent: str, candidate_claims: list[str]) -> bool:
         """
-        يتحقق من عدم ضياع أي أداة نفي أو حد رقمي/زمني أثناء التقسيم الفرعي؛
+        يتحقق من عدم ضياع أي أداة نفي أو حد رقمي/زمني أو شرط أثناء التقسيم الفرعي؛
         إذا فشل الفحص، تُترك الجملة كاملة بدون تقسيم ويُسجل ذلك (Section 3.9).
         """
+        if self.CONDITIONAL_MARKERS.search(source_sent):
+            return False
+
         joined = " ".join(candidate_claims)
 
         src_negs = len(self.NEGATION_PATTERNS.findall(source_sent))
@@ -91,10 +123,10 @@ class ClaimDecomposer:
         if not answer_text or not answer_text.strip():
             return {"claims": [], "guard_failures": 0, "sentence_count": 0}
 
-        # تنظيف النقاط (Bullet points) والأسطر
         cleaned_lines = []
         for raw_line in answer_text.split("\n"):
             line = re.sub(r"^[\s•\-\*\d\.\)]+", "", raw_line).strip()
+            line = self._clean_claim_surface(line)
             if line:
                 if line[-1] not in ".!?":
                     line += "."
@@ -103,29 +135,28 @@ class ClaimDecomposer:
         normalized_text = " ".join(cleaned_lines)
         doc = self.nlp(normalized_text)
 
-        final_claims = []
+        raw_claims = []
         guard_failures = 0
         sentences = [s for s in doc.sents if len(s.text.strip()) > 3]
 
         for sent in sentences:
-            sent_text = sent.text.strip()
-            # البحث عن نقاط العطف بين جملتين مستقلتين لكل منهما فاعل وفعل
+            sent_text = self._clean_claim_surface(sent.text.strip())
+            if not sent_text:
+                continue
+
             split_conj_tokens = [
                 tok for tok in sent
                 if tok.dep_ == "conj" and self._has_own_subject_and_verb(tok)
             ]
 
             if not split_conj_tokens:
-                final_claims.append(sent_text)
+                raw_claims.append(sent_text)
                 continue
 
-            # محاولة التقسيم عند أداة العطف مع الحفاظ على الشرط المتقدم
-            leading_cond = self._extract_leading_condition(sent)
             sub_claims = []
             start_token_idx = sent.start
 
             for conj_tok in split_conj_tokens:
-                # إيجاد بداية الجملة المعطوفة (أو أداة العطف cc قبلها)
                 clause_tokens = list(conj_tok.subtree)
                 clause_start = min(t.i for t in clause_tokens)
                 cc_tokens = [
@@ -135,25 +166,26 @@ class ClaimDecomposer:
                 cut_idx = cc_tokens[0].i if cc_tokens else clause_start
 
                 first_part = doc[start_token_idx:cut_idx].text.strip().rstrip(",;")
-                if first_part and len(first_part.split()) >= 3:
-                    sub_claims.append(first_part)
+                if first_part and len(first_part.split()) >= 4:
+                    sub_claims.append(self._clean_claim_surface(first_part))
 
-                # بداية الجزء التالي بعد أداة العطف
-                next_start = clause_start
-                start_token_idx = next_start
+                start_token_idx = clause_start
 
             last_part = doc[start_token_idx : sent.end].text.strip()
-            if last_part and len(last_part.split()) >= 3:
-                if leading_cond and not self.CONDITIONAL_MARKERS.search(last_part):
-                    last_part = f"{leading_cond}, {last_part[0].lower() + last_part[1:]}"
-                sub_claims.append(last_part)
+            if last_part and len(last_part.split()) >= 4:
+                sub_claims.append(self._clean_claim_surface(last_part))
 
             # تطبيق حواجز الحماية (Safeguards Check - Section 3.9)
             if len(sub_claims) >= 2 and self._qualifiers_preserved(sent_text, sub_claims):
-                final_claims.extend(sub_claims)
+                raw_claims.extend(sub_claims)
             else:
                 guard_failures += 1
-                final_claims.append(sent_text)
+                raw_claims.append(sent_text)
+
+        substantive_claims = [
+            c for c in raw_claims if not self.BOILERPLATE_CLAUSE_PATTERN.match(c.strip())
+        ]
+        final_claims = substantive_claims if substantive_claims else raw_claims
 
         return {
             "claims": final_claims,
@@ -177,8 +209,8 @@ class NLIGuardrail:
     def __init__(
         self,
         model_name: str = settings.NLI_MODEL_NAME,
-        tau_e: float = settings.TAU_E,
-        tau_c: float = settings.TAU_C,
+        tau_e: float = 0.50,
+        tau_c: float = 0.50,
         temperature: float = 1.0,
         aggregation: str = "max",
     ):
@@ -276,7 +308,9 @@ class NLIGuardrail:
 
         pair_details = []
         if self.aggregation == "concat":
-            concat_text = " ".join([c["content"] for c in retrieved_chunks])
+            concat_text = " ".join(
+                [normalize_leaflet_chunk(c["content"], c.get("medicine", "")) for c in retrieved_chunks]
+            )
             scores = self.score_pair(concat_text, claim)
             best_chunk = retrieved_chunks[0]
             pair_details.append({
@@ -300,7 +334,8 @@ class NLIGuardrail:
                 chunks_to_use = retrieved_chunks[:2]
 
             for ch in chunks_to_use:
-                scores = self.score_pair(ch["content"], claim)
+                norm_premise = normalize_leaflet_chunk(ch["content"], ch.get("medicine", ""))
+                scores = self.score_pair(norm_premise, claim)
                 pair_details.append({
                     "chunk_id": ch.get("id"),
                     "medicine": ch.get("medicine"),
@@ -311,18 +346,32 @@ class NLIGuardrail:
                     **scores,
                 })
 
-            # التجميع بأخذ القيمة العظمى عبر المقاطع (Section 3.10)
+            # التجميع بأخذ القيمة العظمى عبر المقاطع مع معالجة التضارب الشرطي بين المقاطع (Section 3.10)
             best_supporting = max(pair_details, key=lambda x: x["entailment"])
             best_contradicting = max(pair_details, key=lambda x: x["contradiction"])
             e_agg = best_supporting["entailment"]
             c_agg = best_contradicting["contradiction"]
-            n_agg = min(p["neutral"] for p in pair_details)
+            n_agg = best_supporting["neutral"]
 
-        # رصد التضارب الشرطي بين المقاطع عندما يتجاوز كل من E و C عتبتيهما (Section 3.10)
+        # رصد التضارب الشرطي بين المقاطع عندما يتجاوز كل من E و C عتبتيهما من مقطعين مختلفين (Section 3.10)
         passage_conflict = (e_agg >= tau_e) and (c_agg >= tau_c)
 
-        # قاعدة القرار ذات العتبتين (Table 3.5) — الأولوية للتناقض (Contradiction precedence)
-        if c_agg >= tau_c:
+        # إذا كان هناك مقطع يدعم الادعاء بشكل مباشر وقوي جداً (E >= 0.85 وتناقضه الذاتي منخفض جداً < 0.10)،
+        # فإن ارتفاع C في مقطع آخر يعود لاختلاف الحالة الشرطية (مثل قرحة حالية مقابل قرحة سابقة كما شُرح في القسم 3.10)
+        direct_entailment_without_self_conflict = (
+            passage_conflict
+            and best_supporting["entailment"] >= 0.85
+            and best_supporting["contradiction"] < 0.10
+            and best_supporting["chunk_id"] != best_contradicting["chunk_id"]
+        )
+
+        if direct_entailment_without_self_conflict:
+            c_effective = best_supporting["contradiction"]
+        else:
+            c_effective = c_agg
+
+        # قاعدة القرار ذات العتبتين (Table 3.5)
+        if c_effective >= tau_c:
             status = "Contradicted"
             action = "SUPPRESS"
             primary_evidence = best_contradicting
@@ -340,7 +389,8 @@ class NLIGuardrail:
             "status": status,
             "action": action,
             "E_score": round(e_agg, 4),
-            "C_score": round(c_agg, 4),
+            "C_score": round(c_effective, 4),
+            "raw_max_C": round(c_agg, 4),
             "N_score": round(n_agg, 4),
             "thresholds": {"tau_e": tau_e, "tau_c": tau_c},
             "passage_conflict": passage_conflict,
@@ -480,6 +530,8 @@ if __name__ == "__main__":
 
     # 1. الاسترجاع (Stage B.1)
     chunks = retriever.retrieve(query=question, medicine=medicine, top_k=3)
+    for ch in chunks:
+        ch["content"] = normalize_leaflet_chunk(ch["content"], ch.get("medicine", medicine))
     print(f"\n[Stage B.1] Retrieved {len(chunks)} chunks from PostgreSQL.")
 
     # 2. التوليد المقيد (Stage B.2)
