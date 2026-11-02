@@ -23,29 +23,8 @@ except Exception:
     EMBEDDING_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
     TOP_K = 3
 
-# تواريخ مراجعة النشرات الرسمية المستخرجة من القسم السادس لكل نشرة (Section 3.3.2 & Figure 3.1)
-LEAFLET_REVISIONS = {
-    "Amoxicillin 1": "02/2025",
-    "Amoxicillin 2": "10/2025",
-    "Atorvastatin 1": "10/2024",
-    "Atorvastatin 2": "10/2025",
-    "Cetirizine": "02/2024",
-    "Ciprofloxacin": "03/2026",
-    "Ibuprofen 1": "10/2025",
-    "Ibuprofen 2": "10/2024",
-    "Metformin 1": "03/2025",
-    "Metformin 2": "09/2022",
-    "Omeprazole": "11/2025",
-    "Paracetamol 1": "07/2025",
-    "Paracetamol 2": "01/2025",
-    "Ramipril 1": "07/2026",
-    "Ramipril 2": "10/2025",
-    "Salbutamol": "01/2026",
-    "Sertraline 1": "06/2026",
-    "Sertraline 2": "07/2025",
-    "Warfarin 1": "04/2026",
-    "Warfarin 2": "12/2021",
-}
+# تاريخ المراجعة صار ينقرأ من النشرة نفسها بالـ ingestion وينحفظ بعمود revision_date
+# (بدل القاموس المكتوب باليد اللي كان هون).
 
 class PostgresRetriever:
     def __init__(self):
@@ -90,7 +69,7 @@ class PostgresRetriever:
 
         if medicine:
             sql = f"""
-                SELECT id, medicine, section, page, content,
+                SELECT id, medicine, section, page, content, revision_date,
                        1 - (embedding <=> %s::vector) AS similarity
                 FROM {TABLE_NAME}
                 WHERE LOWER(medicine) LIKE LOWER(%s)
@@ -100,7 +79,7 @@ class PostgresRetriever:
             cur.execute(sql, (query_vec, f"%{medicine}%", query_vec, top_k))
         else:
             sql = f"""
-                SELECT id, medicine, section, page, content,
+                SELECT id, medicine, section, page, content, revision_date,
                        1 - (embedding <=> %s::vector) AS similarity
                 FROM {TABLE_NAME}
                 ORDER BY embedding <=> %s::vector
@@ -118,9 +97,9 @@ class PostgresRetriever:
                 "medicine": r[1],
                 "section": r[2],
                 "page": r[3],
-                "revision_date": LEAFLET_REVISIONS.get(r[1], "2025"),
+                "revision_date": r[5] or "unknown",
                 "content": r[4],
-                "similarity": round(float(r[5]), 4)
+                "similarity": round(float(r[6]), 4)
             }
             for r in rows
         ]

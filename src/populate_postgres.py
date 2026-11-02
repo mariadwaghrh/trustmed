@@ -84,6 +84,12 @@ CREATE TABLE IF NOT EXISTS leaflet_chunks (
     embedding vector(384)
 );
 """)
+# أعمدة جديدة من الـ ingestion الجديد (إذا الجدول موجود من قبل، منضيفها عليه)
+cur.execute("ALTER TABLE leaflet_chunks ADD COLUMN IF NOT EXISTS page_end INTEGER;")
+cur.execute("ALTER TABLE leaflet_chunks ADD COLUMN IF NOT EXISTS revision_date VARCHAR(30);")
+# رقم الترخيص والمادة الفعالة من manifest.csv (للـ citation حسب §3.3.2)
+cur.execute("ALTER TABLE leaflet_chunks ADD COLUMN IF NOT EXISTS pl_number VARCHAR(40);")
+cur.execute("ALTER TABLE leaflet_chunks ADD COLUMN IF NOT EXISTS active_substance VARCHAR(120);")
 
 cur.execute("""
 CREATE INDEX IF NOT EXISTS idx_leaflet_hnsw 
@@ -102,8 +108,8 @@ texts_to_embed = [item["content"] for item in chunks_data]
 vectors = embed_model.embed_documents(texts_to_embed)
 
 insert_query = """
-INSERT INTO leaflet_chunks (medicine, filename, section, page, token_count, content, embedding)
-VALUES (%s, %s, %s, %s, %s, %s, %s);
+INSERT INTO leaflet_chunks (medicine, filename, section, page, page_end, revision_date, pl_number, active_substance, token_count, content, embedding)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
 """
 
 records_to_insert = [
@@ -112,6 +118,10 @@ records_to_insert = [
         item["filename"],
         item["section"],
         item["page"],
+        item.get("page_end", item["page"]),
+        item.get("revision_date", "unknown"),
+        item.get("pl_number", ""),
+        item.get("active_substance", ""),
         item["token_count"],
         item["content"],
         vectors[i]

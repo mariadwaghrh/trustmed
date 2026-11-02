@@ -1,20 +1,20 @@
-# Python cache
+# ---- Python ----
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
+.ipynb_checkpoints/
 
-# Environments
-trustmed_env/
-env/
+# ---- البيئة والأسرار: ما بينرفعوا أبداً ----
+.env
 venv/
 .venv/
 
-# VS Code settings
-.vscode/
+# ---- النشرات (PDF): حقوقها للشركات، و build_corpus.py بينزّلها من جديد ----
+# (الروابط و SHA-256 موجودين بـ manifest.csv، وهو بينرفع)
+data/medical/raw/*.pdf
+data/medical/raw_archive_before_corpus_fix/
+data/raw_leaflets/
 
-# Temporary data and cache
-*.log
-.DS_Store
-.cache/
-huggingface/
-nasa/
+# ---- ملفات بتنعمل من جديد لما تشغلي الكود ----
+data/medical/processed/
+data/processed/
+data/vector_db/

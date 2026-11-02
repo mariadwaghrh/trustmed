@@ -1,0 +1,22 @@
+leaflet,emc_id,pages,sampled_pages,what_the_sampled_pages_cover,reading_order_errors_first_pass,reading_order_errors_final,section_assignment_errors_first_pass,section_assignment_errors_final,six_sections_found,problems_found_and_fixed,status
+amlodipine.pdf,2743,6,3,"S3 dosage, S4",0,0,0,0,yes,Page footers 'Page N of 6' (removed),PASS
+amoxicillin.pdf,10638,7,3,S3 dosage,0,0,0,0,yes,none,PASS
+apixaban.pdf,100318,2,"1, 2","S1-S6, 2-column sheet",0,0,0,0,yes,Pharmacode numbers outside the trim box (removed),PASS
+aspirin.pdf,8627,7,4,"S2 warnings, S3 dosage",0,0,0,0,yes,Page footer 'Aspirin 300mg PIL UK 014' (removed),PASS
+atorvastatin.pdf,2587,2,1,"S1-S3, 2-column sheet",0,0,0,0,yes,Print codes and 'Half Fold' marks (removed); word 'or' restored,PASS
+cetirizine.pdf,12956,2,1,"S1-S3, 2-column sheet",0,0,0,0,yes,Rotated print code (removed); word 'or' restored,PASS
+ciprofloxacin.pdf,4346,11,6,"S2 warnings, S3 dosage",0,0,0,0,yes,Page numbers and 'V004 UK National' (removed); 'a) b) c)' and 'as' restored,PASS
+fluoxetine.pdf,14304,2,1,"Front box, S1-S2",0,0,0,0,yes,"Printer's table below the panel (removed); front box indexed as 'Front page' (manual decision, in manifest)",PASS
+gliclazide.pdf,14497,2,"1, 2",S1-S6,0,0,0,0,yes,KRKA artwork notes (removed),PASS
+ibuprofen.pdf,7020,2,1,"S1-S3, 2-column sheet",0,0,0,0,yes,Print codes (removed); word 'or' restored,PASS
+metformin.pdf,10759,8,5,"S2, S3 dosage",0,0,0,0,yes,none,PASS
+naproxen.pdf,530,,,,,,,,see your run,"Replaces Flamingo naproxen (emc 101273), excluded: S1-S2 headings are graphics","Automatic checks only (same Milpharm template as ibuprofen, simvastatin, cetirizine, atorvastatin)"
+omeprazole.pdf,663,2,1,S1-S3 warnings,1,0,0,0,yes,Page header read in the middle of a Section 2 sentence (fixed); words 'or'/'of' restored,PASS
+paracetamol.pdf,5164,2,1,"S1-S4, dosage and warnings",0,0,0,0,yes,Rotated print code at the end of S6 (removed); revision date now read from the leaflet,PASS
+phenoxymethylpenicillin.pdf,15480,1,1,"S1-S6, 4-column proof sheet",0,0,0,0,yes,"Sign-off table words and rotated 'PHARMA CODE' inside S2, S3, S4, S6 (removed)",PASS
+ramipril.pdf,8066,2,1,"S1-S3 warnings, pregnancy",0,0,0,0,yes,none,PASS
+salbutamol.pdf,6339,10,"3, 7, 8",S2-S3 dosage; inhaler instructions with step boxes,1,0,2,0,yes,Instructions for use were labelled Section 6 (now 'Instructions for use'); picture labels in the wrong step (fixed); word 'it' restored,PASS
+sertraline.pdf,4348,11,2,S2 warnings,0,0,0,0,yes,none,PASS
+simvastatin.pdf,5686,2,"1, 2","S1-S6, 2-column sheet",0,0,0,0,yes,"Rotated label 'Simvastatin' inside S2, pharma-code note and 'Ref: Ver. 2.0' (removed)",PASS
+warfarin.pdf,15258,8,"2, 3, 5",S2 food/drink table; S3 dosage,2,0,0,0,yes,"3-column table read column by column (now row by row, split row joined); '6)' restored",PASS
+TOTAL (19 leaflets checked by eye + naproxen),,89,26 (29%),23 of 26 pages include Section 2 (warnings) or 3 (dosage); tables on 3 pages; inhaler instructions on 2 pages,4 of 26 pages,0 of 26 pages,2 of 26 pages,0 of 26 pages,19 of 19,"Extraction failure: 3 of 23 candidate leaflets failed and were replaced (Flamingo naproxen 101273, Boots aspirin 1910, gliclazide 13676); 0 of the 20 kept",19 PASS + naproxen on your run

@@ -1,0 +1,21 @@
+qid,medicine,question,gold_section,gold_phrases
+q01,Paracetamol,What is the most paracetamol an adult can take in one day?,Section 3,Do not take more than 8 tablets in 24 hours|Do not take more than 4 doses in any 24-hour period
+q02,Paracetamol,Is paracetamol safe if I have liver damage from drinking alcohol?,Section 2,liver problem caused by alcohol
+q03,Ibuprofen,Can I take ibuprofen late in my pregnancy?,Section 2,3 months of pregnancy
+q04,Amoxicillin,Can someone who is allergic to penicillin take amoxicillin?,Section 2,allergic to amoxicillin, penicillin|allergic to penicillin
+q05,Amoxicillin,How is the amoxicillin dose for children worked out?,Section 3,for each kilogram of body weight
+q06,Atorvastatin,How much grapefruit juice can I drink with atorvastatin?,Section 2,grapefruit juice
+q07,Cetirizine,Can I drink alcohol while taking cetirizine?,Section 2,between alcohol
+q08,Cetirizine,What dose of cetirizine should a 10 year old child take?,Section 3,5 mg twice daily
+q09,Ciprofloxacin,Can I have milk or yoghurt with ciprofloxacin?,Section 2,dairy products
+q10,Ciprofloxacin,Will ciprofloxacin make me get sunburned more easily?,Section 2,more sensitive to sunlight
+q11,Ciprofloxacin,I had problems with my tendons on an antibiotic before. Is ciprofloxacin OK for me?,Section 2,tendon problems
+q12,Metformin,Do I need to stop metformin before a scan with an iodine dye injection?,Section 2,contrast medi
+q13,Metformin,What should I do if I forget a dose of metformin?,Section 3,If you forget to take Metformin
+q14,Omeprazole,What time of day should I take omeprazole?,Section 3,take your tablets in the morning
+q15,Ramipril,Can ramipril give me a dry cough?,Section 4,tickly cough|dry cough
+q16,Ramipril,Is ramipril safe to take when pregnant?,Section 2,months of pregnancy|pregnant while on ramipril
+q17,Salbutamol,What is the maximum number of puffs of the salbutamol inhaler per day?,Section 3,maximum daily dose
+q18,Sertraline,Can I take St John's Wort together with sertraline?,Section 2,St. John's Wort|St John's Wort
+q19,Warfarin,Which foods with vitamin K change how warfarin works?,Section 2,Vitamin K
+q20,Warfarin,What should I do if I miss a dose of warfarin?,Section 3,missed dose|forget to take

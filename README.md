@@ -1,21 +1,57 @@
+# TrustMed
+
+نظام أسئلة وأجوبة عن نشرات الأدوية، بيشتغل offline (RAG)، وفيه NLI guardrail بيفحص كل claim بالجواب قبل ما يوصل للمستخدم.
+
+```
 trustmed/
 │
 ├── data/
-│   ├── raw_leaflets/          # ملفات الـ 20 نشرة طبية (PDFs)
-│   ├── vector_db/             # مجلد قاعدة البيانات المحلية المحفوظة
-│   └── benchmarks/            # ملفات التقييم (Benchmark A: 300 claims / Benchmark B: 100 Qs)
+│   ├── medical/
+│   │   ├── raw/                            # الـ 20 نشرة (PDF) + manifest.csv + excluded_leaflets.csv (§3.3)
+│   │   ├── raw_archive_before_corpus_fix/  # النشرات القديمة المكررة (مؤرشفة، مش محذوفة)
+│   │   └── processed/                      # ناتج ingestion.py: الـ chunks (JSON) + تقرير الفحص
+│   └── benchmarks/                         # هلأ: retrieval_pilot_questions.csv (20 سؤال تجريبي)
+│                                           # GP2 (§3.5): Benchmark A = 300 claim–evidence pairs،
+│                                           #   Benchmark B = 100 سؤال (80 إلهم جواب + 20 بدون)،
+│                                           #   Benchmark C = 50 جواب فيه أكتر من claim
 │
 ├── src/
-│   ├── config.py              # الإعدادات: أسماء الموديلات، العتبات (tau_e=0.6, tau_c=0.3)
-│   ├── ingestion.py           # دالة قراءة الـ PDF وتقطيعه لـ 200 توكن وحفظه في الـ DB
-│   ├── retrieval.py           # استرجاع المقاطع الأكثر صلة (Top-3)
-│   ├── llm.py                 # التواصل مع Llama 3.2 محلياً عبر Ollama
-│   └── guardrail.py           # تقطيع spaCy وفحص DeBERTa-v3 وقاعدة القرار
+│   ├── helpers/
+│   │   └── config.py           # الإعدادات: المسارات، أسماء الموديلات، الـ chunk (200 توكن، تداخل 40)
+│   │
+│   │   # Stage A: تجهيز النشرات (§3.3–3.6)
+│   ├── build_corpus.py         # بيبني مجموعة الـ 20 نشرة (20 مادة فعالة، 12 فئة) وبيكتب الـ manifest
+│   ├── ingestion.py            # قراءة الـ PDF بالترتيب، الأقسام الستة، الجداول، والتقطيع لـ chunks
+│   ├── populate_postgres.py    # embeddings (all-MiniLM-L6-v2) + PostgreSQL/pgvector + فهرس HNSW
+│   ├── inspect_postgres.py     # فحص اللي انحفظ بالداتابيس
+│   │
+│   │   # Stage B: البحث والتوليد (§3.7–3.8)
+│   ├── retrieval.py            # بيجيب أقرب k مقاطع (هلأ k = 3، والنهائي بينختار من {1, 3, 5, 8} حسب §3.8)
+│   ├── retrieval_check.py      # فحص البحث: Hit@1، Hit@3، MRR
+│   ├── generate.py             # Llama 3.2 3B محلياً عبر Ollama (temperature 0، seed 42، البرومبت المقيد)
+│   │
+│   │   # Stage C: التحقق (§3.9–3.10)
+│   └── guardrail.py            # تقطيع الجواب لـ claims (spaCy) + فحص DeBERTa-v3 NLI + قاعدة القرار بعتبتين τe و τc
 │
-├── evaluation/                # سكريبتات إخراج نتائج الفصل الخامس (Accuracy, F1, Latency)
-│   ├── evaluate_guardrail.py
-│   └── evaluate_retrieval.py
+├── docs/
+│   └── validation/             # فحص الاستخراج (§3.4): جدول النشرات، سجل الأخطاء، صور قبل/بعد
 │
-├── app.py                     # واجهة المستخدم التفاعلية (Streamlit)
-├── TrustMed_Prototype.ipynb   # دفتر التجارب السريعة
-└── requirements.txt           # قائمة المكتبات
+├── evaluation/                 # (GP2) سكريبتات نتائج الفصل الخامس
+├── app.py                      # (GP2) الواجهة (Streamlit)
+├── TrustMed_Prototype.ipynb    # دفتر التجارب
+├── requirements.txt
+└── README.md
+```
+
+## التشغيل
+```
+python src/build_corpus.py
+python src/ingestion.py
+python src/populate_postgres.py
+python src/retrieval_check.py
+```
+
+## ملاحظات
+- الداتابيس مش مجلد بالمشروع: PostgreSQL + pgvector شغّالة جوا WSL.
+- العتبات τe و τc مش أرقام ثابتة: بتنختار على الـ development split من Benchmark A (60:40). النقطة النهائية هي اللي بتقلّل الـ false acceptance، بشرط إنه الـ false rejection ما يزيد عن 25% (§3.12).
+- ملفات الـ PDF مش بالـ repo: build_corpus.py بينزّلها من emc، والروابط و SHA-256 موجودين بـ manifest.csv.
