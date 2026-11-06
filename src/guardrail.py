@@ -15,22 +15,78 @@ except ImportError:
     from src.helpers.config import settings
 
 
+# بداية قائمة موانع: "Do not take Amlodipine:" أو "Do not take X if:" (لازم تنتهي بنقطتين)
+_CONTRA_HEADER = re.compile(
+    r"\bdo\s+not\s+(?:take|use)\b[^.:•]{0,80}?:", re.IGNORECASE
+)
+# أول عبارة بعد القائمة بتعني إنها خلصت (بعدها النص مش موانع)
+_CONTRA_LIST_END = re.compile(
+    r"\bdo\s+not\s+(?:take|use)\b[^.]{0,80}\bif\s+any\s+of\s+the\s+above"
+    r"|\bif\s+you\s+are\s+not\s+sure"
+    r"|\bwarnings\s+and\s+precautions"
+    r"|\btalk\s+to\s+your\s+(?:doctor|pharmacist)"
+    r"|\bcheck\s+with\s+your\s+(?:doctor|pharmacist)"
+    r"|\btake\s+special\s+care"
+    r"|\bother\s+medicines\b"
+    r"|\bchildren\s+and\s+adolescents"
+    r"|\bpregnancy",
+    re.IGNORECASE,
+)
+# بداية بند: "if you/your ..." بأي حالة أحرف، أو "If ..." كبداية جملة (مثل "If the blood flow ...")
+_IF_YOU = re.compile(r"(?i:if\s+your?\b)|If\b")
+
+
 def normalize_leaflet_chunk(text: str, medicine: str = "this medicine") -> str:
     """
-    يحافظ على نطاق النفي (Negation Scope Preservation - Section 3.9) في قوائم الموانع الطبية
-    بحيث يرتبط 'Do not take [Medicine]' بكل شرط فرعي 'if you...' بعد فقدان التنسيق النقطي من PDF.
+    يحافظ على نطاق النفي (Negation Scope Preservation - Section 3.9) في قوائم الموانع:
+    بعد ما يضيع التنسيق النقطي من الـ PDF، كل بند 'if you ...' بقائمة 'Do not take X:'
+    بيصير جملة لحالها 'Do not take X if you ...' عشان الـ NLI يشوف النفي مع كل بند.
+
+    التعديل محصور جوا القائمة بس (من 'Do not take X:' لأول عبارة بتنهيها)، وما بيلمس
+    'if you' اللي جوا أقواس (e.g. ...). أي 'if you' برا القائمة، مثل
+    'Tell your doctor if you have...'، بيضل زي ما هو، لأنه تغييره بيخترع مانع ما بالنشرة.
     """
     if not text:
         return ""
     med_clean = re.sub(r"\s+\d+$", "", str(medicine)).strip() or "this medicine"
-    if re.search(r"do\s+not\s+take", text, re.IGNORECASE):
-        text = re.sub(
-            r"(?<!\bor)(?:\:\s+|\.\s+|\s+)(if you (?:are|have|suffer|ever)\b)",
-            f". Do not take {med_clean} \\1",
-            text,
-            flags=re.IGNORECASE,
-        )
-    return text
+
+    out, pos = [], 0
+    for header in _CONTRA_HEADER.finditer(text):
+        if header.start() < pos:  # جوا قائمة عالجناها
+            continue
+        start = header.end()
+        end_match = _CONTRA_LIST_END.search(text, start)
+        end = end_match.start() if end_match else len(text)
+
+        out.append(text[pos:start])
+        region = text[start:end]
+        pieces, last, depth = [], 0, 0
+        for i, ch in enumerate(region):
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth = max(depth - 1, 0)
+            elif depth == 0 and ch.lower() == "i":
+                m = _IF_YOU.match(region, i)
+                if m and (i == 0 or not region[i - 1].isalnum()):
+                    prefix = region[last:i].rstrip(" .;:•\n")
+                    if prefix:
+                        pieces.append(prefix + ".")
+                    last = i
+        tail = region[last:]
+        # كل بند بيبدأ بـ 'if you' بنحطله 'Do not take X' قدامه
+        items = [p for p in pieces] + [tail]
+        rebuilt = []
+        for item in items:
+            stripped = item.strip()
+            if _IF_YOU.match(stripped):
+                rebuilt.append(f"Do not take {med_clean} {stripped[0].lower()}{stripped[1:]}")
+            elif stripped:
+                rebuilt.append(stripped)
+        out.append(" " + " ".join(rebuilt) + (" " if end < len(text) else ""))
+        pos = end
+    out.append(text[pos:])
+    return "".join(out)
 
 
 # =====================================================================
@@ -302,6 +358,7 @@ class NLIGuardrail:
                 "C_score": 0.0,
                 "N_score": 1.0,
                 "passage_conflict": False,
+                "conflict_evidence": None,
                 "best_evidence": None,
                 "pair_details": [],
             }
@@ -318,7 +375,7 @@ class NLIGuardrail:
                 "medicine": best_chunk.get("medicine"),
                 "section": best_chunk.get("section"),
                 "page": best_chunk.get("page"),
-                "revision_date": best_chunk.get("revision_date", "2025"),
+                "revision_date": best_chunk.get("revision_date") or "unknown",
                 **scores,
             })
             e_agg = scores["entailment"]
@@ -341,7 +398,7 @@ class NLIGuardrail:
                     "medicine": ch.get("medicine"),
                     "section": ch.get("section"),
                     "page": ch.get("page"),
-                    "revision_date": ch.get("revision_date", "2025"),
+                    "revision_date": ch.get("revision_date") or "unknown",
                     "content": ch.get("content"),
                     **scores,
                 })
@@ -353,25 +410,21 @@ class NLIGuardrail:
             c_agg = best_contradicting["contradiction"]
             n_agg = best_supporting["neutral"]
 
-        # رصد التضارب الشرطي بين المقاطع عندما يتجاوز كل من E و C عتبتيهما من مقطعين مختلفين (Section 3.10)
+        # رصد التضارب بين المقاطع: E و C الاثنين فوق العتبة (Section 3.10).
+        # ما بنحلّه هون: حسب المقترح، لحد ما يخلص التحليل اليدوي التناقض هو اللي بيغلب،
+        # وكل حالة بتنسجّل (passage_conflict + المقطعين) عشان تنصنّف يدوياً:
+        # تناقض حقيقي ولا جملة شرطية انفهمت غلط. أي قاعدة استثناء لازم تنختار على الـ dev split.
         passage_conflict = (e_agg >= tau_e) and (c_agg >= tau_c)
+        conflict_evidence = None
+        if passage_conflict:
+            conflict_evidence = {
+                "supporting_chunk_id": best_supporting.get("chunk_id"),
+                "contradicting_chunk_id": best_contradicting.get("chunk_id"),
+                "same_chunk": best_supporting.get("chunk_id") == best_contradicting.get("chunk_id"),
+            }
 
-        # إذا كان هناك مقطع يدعم الادعاء بشكل مباشر وقوي جداً (E >= 0.85 وتناقضه الذاتي منخفض جداً < 0.10)،
-        # فإن ارتفاع C في مقطع آخر يعود لاختلاف الحالة الشرطية (مثل قرحة حالية مقابل قرحة سابقة كما شُرح في القسم 3.10)
-        direct_entailment_without_self_conflict = (
-            passage_conflict
-            and best_supporting["entailment"] >= 0.85
-            and best_supporting["contradiction"] < 0.10
-            and best_supporting["chunk_id"] != best_contradicting["chunk_id"]
-        )
-
-        if direct_entailment_without_self_conflict:
-            c_effective = best_supporting["contradiction"]
-        else:
-            c_effective = c_agg
-
-        # قاعدة القرار ذات العتبتين (Table 3.5)
-        if c_effective >= tau_c:
+        # قاعدة القرار ذات العتبتين (Table 3.5) — التناقض أولاً
+        if c_agg >= tau_c:
             status = "Contradicted"
             action = "SUPPRESS"
             primary_evidence = best_contradicting
@@ -389,16 +442,16 @@ class NLIGuardrail:
             "status": status,
             "action": action,
             "E_score": round(e_agg, 4),
-            "C_score": round(c_effective, 4),
-            "raw_max_C": round(c_agg, 4),
+            "C_score": round(c_agg, 4),
             "N_score": round(n_agg, 4),
             "thresholds": {"tau_e": tau_e, "tau_c": tau_c},
             "passage_conflict": passage_conflict,
+            "conflict_evidence": conflict_evidence,
             "citation": {
                 "medicine": primary_evidence.get("medicine"),
                 "section": primary_evidence.get("section"),
                 "page": primary_evidence.get("page"),
-                "revision_date": primary_evidence.get("revision_date", "2025"),
+                "revision_date": primary_evidence.get("revision_date") or "unknown",
                 "chunk_id": primary_evidence.get("chunk_id"),
                 "supporting_passage": primary_evidence.get("content", ""),
             },
@@ -529,9 +582,8 @@ if __name__ == "__main__":
     print("=" * 75)
 
     # 1. الاسترجاع (Stage B.1)
+    # الـ generator بيشوف نص النشرة الأصلي؛ normalize_leaflet_chunk بينطبق بس على الـ premise جوا classify_claim
     chunks = retriever.retrieve(query=question, medicine=medicine, top_k=3)
-    for ch in chunks:
-        ch["content"] = normalize_leaflet_chunk(ch["content"], ch.get("medicine", medicine))
     print(f"\n[Stage B.1] Retrieved {len(chunks)} chunks from PostgreSQL.")
 
     # 2. التوليد المقيد (Stage B.2)
