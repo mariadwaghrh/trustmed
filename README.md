@@ -51,6 +51,17 @@ python src/populate_postgres.py
 python src/retrieval_check.py
 ```
 
+## بناء Benchmark A (§3.5.1، 300 زوج claim–evidence)
+الدليل الكامل وطريقة التصنيف: [docs/annotation/benchmark_a_guideline.md](docs/annotation/benchmark_a_guideline.md).
+كل الملفات بتنحفظ بـ `data/benchmarks/benchmark_a/`، وبين كل خطوة في شغل يدوي إلنا:
+```
+python src/benchmark_a/select_evidence.py    # 1. drafting_sheet.csv: نكتب claim لكل مقطع
+python src/benchmark_a/build_candidates.py   # 2. candidates.csv: نراجع ونختار keep=y حسب Table 3.3
+python src/benchmark_a/make_sheets.py        # 3. أوراق تصنيف عمياء: كل item بيصنّفه تنتين
+python src/benchmark_a/agreement.py          # 4. kappa ≥ 0.70، نقاش، حَكَم، benchmark_a_final.csv
+python src/benchmark_a/split.py              # 5. dev/test 60:40 حسب النشرة + 5 folds
+```
+
 ## ملاحظات
 - الداتابيس مش مجلد بالمشروع: PostgreSQL + pgvector شغّالة جوا WSL.
 - العتبات τe و τc مش أرقام ثابتة: بتنختار على الـ development split من Benchmark A (60:40). النقطة النهائية هي اللي بتقلّل الـ false acceptance، بشرط إنه الـ false rejection ما يزيد عن 25% (§3.12).
