@@ -62,6 +62,15 @@ python src/benchmark_a/agreement.py          # 4. kappa ≥ 0.70، نقاش، ح
 python src/benchmark_a/split.py              # 5. dev/test 60:40 حسب النشرة + 5 folds
 ```
 
+## تقييم Benchmark A (RQ1 + RQ3، §3.12–3.13)
+بعد ما يطلع `benchmark_a_split.csv`. النتائج بتنحفظ بـ `evaluation/results/benchmark_a/`:
+```
+python evaluation/benchmark_a/score_pairs.py --model base    # درجات الـ NLI لكل زوج (وكمان --model small للمقارنة)
+python evaluation/benchmark_a/select_on_dev.py               # على الـ dev بس: checkpoint، temperature، τe و τc، 5-fold CV
+python evaluation/benchmark_a/final_test.py                  # الـ test مرة وحدة: النتائج النهائية + الرسومات
+```
+`final_test.py` بيرفض ينشغّل مرة تانية إلا مع `--rerun-reason` (وبيسجّل السبب).
+
 ## ملاحظات
 - الداتابيس مش مجلد بالمشروع: PostgreSQL + pgvector شغّالة جوا WSL.
 - العتبات τe و τc مش أرقام ثابتة: بتنختار على الـ development split من Benchmark A (60:40). النقطة النهائية هي اللي بتقلّل الـ false acceptance، بشرط إنه الـ false rejection ما يزيد عن 25% (§3.12).
