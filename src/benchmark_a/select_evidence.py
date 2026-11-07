@@ -19,6 +19,7 @@ import argparse
 import math
 import os
 import random
+import re
 from collections import defaultdict
 
 from common import (QUOTAS, SEED, bench_dir_arg, categorize, load_chunks,
@@ -34,8 +35,8 @@ FIELDS = [
 def main():
     parser = bench_dir_arg(argparse.ArgumentParser(description=__doc__,
                                                    formatter_class=argparse.RawDescriptionHelpFormatter))
-    parser.add_argument("--oversample", type=float, default=1.6,
-                        help="كم ضعف من المطلوب نرشّح (الافتراضي 1.6)")
+    parser.add_argument("--oversample", type=float, default=1.25,
+                        help="كم ضعف من المطلوب نرشّح (الافتراضي 1.25)")
     parser.add_argument("--force", action="store_true", help="اكتب فوق ورقة موجودة")
     args = parser.parse_args()
 
@@ -48,14 +49,22 @@ def main():
 
     # pool[category][medicine] = [(chunk, sentence), ...]  — جملة وحدة بالكتير من كل chunk لكل فئة
     pool = defaultdict(lambda: defaultdict(list))
+    seen = set()  # نفس الجملة ممكن تتكرر بـ chunkين متداخلين (overlap 40 token)
     for ch in chunks:
         by_cat = defaultdict(list)
         for sent in split_sentences(ch["content"]):
+            key = (ch["medicine"], sent.lower())
             cat = categorize(sent, ch["section"])
-            if cat:
+            if cat and key not in seen:
                 by_cat[cat].append(sent)
+        for cat, sents in list(by_cat.items()):
+            # الأفضل جملة فيها رقم (جرعة، مدة، حرارة) لأنها أوضح وبتعطي perturbation أحسن
+            with_num = [s for s in sents if re.search(r"\d", s)]
+            by_cat[cat] = with_num or sents
         for cat, sents in by_cat.items():
-            pool[cat][ch["medicine"]].append((ch, rng.choice(sents)))
+            choice = rng.choice(sents)
+            seen.add((ch["medicine"], choice.lower()))
+            pool[cat][ch["medicine"]].append((ch, choice))
 
     rows = []
     for cat, (n_supported, _, _) in QUOTAS.items():

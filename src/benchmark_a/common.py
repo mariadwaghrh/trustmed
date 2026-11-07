@@ -63,9 +63,12 @@ MAX_ENTITY_MISMATCH_SHARE = 0.10
 
 # تصنيف الجمل حسب الفئة: (الأقسام المسموحة، regex). الترتيب مهم: أول فئة بتنطبق بتاخد الجملة.
 CATEGORY_RULES = [
+    # جمل الحساسية ("allergic to ... other ingredients") بتروح للموانع مش للتخزين
     ("storage_excipients", {"Section 5", "Section 6", "Section 2"},
-     r"\b(store|storage|keep (?:this|it|out)|below \d+|°c|expiry|exp\b|contains? (?:lactose|sodium|sucrose|"
-     r"aspartame|glucose|less than 1 mmol)|the active substance|the other ingredients|excipient)"),
+     r"^(?!.*\ballergic\b).*\b(store|storage|keep (?:this|it|the)|below \d+|°c|temperature|moisture|light|"
+     r"original (?:package|container|bottle)|contains? (?:lactose|sodium|sucrose|"
+     r"aspartame|glucose|benzyl alcohol|soya|peanut)|the active substance|the other ingredients|excipient|"
+     r"each (?:film[- ]coated )?(?:tablet|capsule) contains)"),
     ("interactions", {"Section 2"},
      r"\b(other medicines|grapefruit|alcohol|food(?:,| and) drink|with food|interact|"
      r"(?:taking|take|used) (?:\w+ ){0,4}with)"),
@@ -110,8 +113,13 @@ def split_sentences(text: str) -> list[str]:
 # جمل عامة موجودة بكل النشرات وما فيها معلومة عن الدواء نفسه
 BOILERPLATE = re.compile(
     r"like all medicines|if you have any further questions|ask your doctor or pharmacist if you are not sure"
-    r"|reporting of side effects|yellow card|^\W*(?:very )?(?:common|uncommon|rare|not known)\b.{0,40}\bpeople\)?\W*$"
-    r"|this leaflet|keep this leaflet",
+    r"|reporting of side effects|report(?:ing)? side effects|yellow ?card|mhra\.gov"
+    r"|^\W*(?:very )?(?:common|uncommon|rare|very rare|not known)\b[^.]{0,40}\bpeople\)?\W*:?\W*$"
+    r"|this leaflet|keep this leaflet|expiry date refers to|out of the sight and reach of children"
+    r"|tell your doctor or pharmacist if you are taking,? (?:or )?have recently taken"
+    r"|the following side effects were seen|may affect the way the following medicines work"
+    r"|always take this medicine exactly|recommended doses? (?:is|are) given below|keep this card"
+    r"|essentially .sodium-free",
     re.IGNORECASE,
 )
 

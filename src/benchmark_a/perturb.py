@@ -36,22 +36,38 @@ def _sub_first(rules, text):
     return None
 
 
+def _split_condition(claim: str) -> tuple[str, str]:
+    """'If you ..., tell your doctor' -> ('If you ..., ', 'tell your doctor'): النفي لازم يروح للجملة الأساسية."""
+    m = re.match(r"^((?:if|when|after|before|while|once|for|in)\b[^,]{3,120},\s*)(.+)$", claim, re.IGNORECASE)
+    return (m.group(1), m.group(2)) if m else ("", claim)
+
+
 def negation_flip(claim: str) -> str | None:
-    return _sub_first([
-        (r"\bdo not (take|use|give|drink|eat|stop|chew|crush)\b", r"you can \1"),
-        (r"\bdon't (take|use|give|drink|eat|stop|chew|crush)\b", r"you can \1"),
+    prefix, main = _split_condition(claim)
+    new = _sub_first([
+        (r"\bdo not (take|use|give|drink|eat|stop|chew|crush|store)\b", r"you can \1"),
+        (r"\bdon't (take|use|give|drink|eat|stop|chew|crush|store)\b", r"you can \1"),
         (r"\bmust not\b", "can"),
         (r"\bshould not\b", "should"),
         (r"\bcannot\b", "can"),
         (r"\bnever\b", "always"),
-        (r"\b(is|are|was|were|does|do|has|have) not\b", r"\1"),
+        (r"\b(?:do|does) not require any\b", "require"),
+        (r"\b(?:do|does) not (\w+)", r"\1"),
+        (r"\b(is|are|was|were|has|have) not\b", r"\1"),
         (r"\bnot\b ", ""),
         # جملة أمر: "Swallow the tablets whole" -> "Do not swallow the tablets whole"
-        (r"^(take|swallow|store|keep|use|chew|shake|rinse|stop|tell|ask)\b", r"do not \1"),
+        (r"^(take|swallow|store|keep|use|chew|shake|rinse|stop|tell|ask|wait|skip|discuss)\b",
+         lambda m: "do not " + m.group(1).lower()),
+        # ظروف التكرار: "may rarely" / "can sometimes" -> "can never" (مش "may not rarely")
+        (r"\b(?:may|can) (?:rarely|sometimes|occasionally)\b", "can never"),
         # ما في نفي: نضيف واحد
-        (r"\b(should|must|can|may|will)\b(?! not)", r"\1 not"),
+        (r"\bcan\b(?! not)", "cannot"),
+        (r"\b(should|must|may|will)\b(?! not)", r"\1 not"),
         (r"\b(is|are)\b(?! not)", r"\1 not"),
-    ], claim)
+    ], main)
+    if new is None:
+        return None
+    return prefix + (new if not prefix else new[:1].lower() + new[1:])
 
 
 def numerical_alteration(claim: str) -> str | None:
@@ -60,18 +76,33 @@ def numerical_alteration(claim: str) -> str | None:
                   count=1, flags=re.IGNORECASE)
     if freq != claim:
         return _fix_case(freq)
-    # الأفضل رقم معه وحدة (جرعة، ساعات، حرارة)؛ وإلا أول رقم
-    candidates = list(re.finditer(rf"\b(\d+(?:\.\d+)?)(?={_UNIT_AFTER})", claim, re.IGNORECASE)) \
-        or list(re.finditer(r"\b(\d+(?:\.\d+)?)\b", claim))
-    if candidates:
-        m = candidates[0]
+    # الأولوية: رقم بعد "maximum / up to / no more than"، بعدين جرعة (mg, tablets...)، بعدين رقم مع وحدة تانية
+    # (ساعات، حرارة، عمر)، بعدين أول رقم. الرقم اللي جزء من اسم المنتج ("Aspirin 300 mg") ما بنلمسه.
+    def not_product_name(m):
+        before = claim[:m.start(1)].rstrip()
+        return not re.search(r"\b[A-Z][a-z]+$", before) or before.endswith(("maximum", "Maximum"))
+    tiers = [
+        r"(?:maximum|max\.?|up to|no more than|not more than|above|below)\s+(?:of\s+)?(?:\w+\s+){0,2}?(\d+(?:\.\d+)?)",
+        r"\b(\d+(?:\.\d+)?)(?=\s*(?:mg|micrograms?|mcg|g\b|ml|tablets?|capsules?|puffs?|doses?|%))",
+        rf"\b(\d+(?:\.\d+)?)(?={_UNIT_AFTER})",
+        r"\b(\d+(?:\.\d+)?)\b",
+    ]
+    candidates = []
+    for pattern in tiers:
+        candidates = [m for m in re.finditer(pattern, claim, re.IGNORECASE) if not_product_name(m)]
+        if candidates:
+            break
+    for m in candidates:
         raw = m.group(1)
         val = float(raw)
         new_val = 2 if val == 0 else val * 2
         new_raw = (f"{new_val:.{len(raw.split('.')[1])}f}" if "." in raw else str(int(new_val)))
+        # "250 mg or 500 mg" -> ما بدنا "500 mg or 500 mg": الرقم الجديد لازم ما يكون موجود أصلاً
+        if re.search(rf"(?<![\d.]){re.escape(new_raw)}(?![\d.])", claim):
+            continue
         return _fix_case(claim[:m.start(1)] + new_raw + claim[m.end(1):])
     for word, num in _NUM_WORDS.items():
-        m = re.search(rf"\b{word}\b", claim, re.IGNORECASE)
+        m = re.search(rf"\b{word}\b(?! piece)", claim, re.IGNORECASE)
         if m:
             doubled = num * 2
             repl = _WORDS_BY_NUM.get(doubled, str(doubled))
@@ -83,7 +114,9 @@ def contraindication_inversion(claim: str) -> str | None:
     if not _CONDITIONS.search(claim):
         return None
     return _sub_first([
-        (r"\b(?:you )?(?:do not|must not|should not) (take|use)\b", r"it is safe to \1"),
+        # بداية جملة -> "It is safe to take"؛ إذا قبلها فاعل ("Pregnant women should not take") -> "can safely take"
+        (r"^(?:you )?(?:do not|must not|should not) (take|use)\b", r"it is safe to \1"),
+        (r"\b(?:do not|must not|should not) (take|use)\b", r"can safely \1"),
         (r"\b(?:should|must) not be (taken|used|given)\b", r"can safely be \1"),
         (r"\bis not recommended\b", "is recommended"),
         (r"\bnot (?:be )?suitable\b", "suitable"),
@@ -99,10 +132,12 @@ def interaction_swap(claim: str) -> str | None:
         (r"\b(?:do not|should not|must not) (drink|eat|take|use|combine)\b", r"it is safe to \1"),
         (r"\b(?:should|must) not be (taken|used|combined|given)\b", r"can safely be \1"),
         (r"\b(?:tell|inform) your (doctor|pharmacist)(?: or (?:doctor|pharmacist))?\b", r"you do not need to tell your \1"),
-        (r"\bincreases?\b", "decreases"),
-        (r"\b(?:decreases?|reduces?)\b", "increases"),
-        (r"\bmay affect\b", "does not affect"),
-        (r"\bcan affect\b", "does not affect"),
+        (r"\bincreases\b", "decreases"),
+        (r"\bincrease\b", "decrease"),
+        (r"\b(?:decreases|reduces)\b", "increases"),
+        (r"\b(?:decrease|reduce)\b", "increase"),
+        (r"\bstrengthen\b", "weaken"),
+        (r"\b(?:may|can) affect\b", "cannot affect"),
     ], claim)
 
 
