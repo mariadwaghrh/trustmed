@@ -1,0 +1,11 @@
+﻿id,medicine,category,question,gold_phrases,expect,note
+s01,Paracetamol,dosage_administration,What is the most paracetamol an adult can take in one day?,Do not take more than 8 tablets in 24 hours|Do not take more than 4 doses in any 24-hour period,answer,pilot q01
+s02,Ibuprofen,contraindications_pregnancy,Can I take ibuprofen late in my pregnancy?,3 months of pregnancy,answer,pilot q03
+s03,Cetirizine,interactions,Can I drink alcohol while taking cetirizine?,between alcohol,answer,pilot q07
+s04,Sertraline,interactions,Can I take St John's Wort together with sertraline?,St. John's Wort|St John's Wort,answer,pilot q18
+s05,Warfarin,dosage_administration,What should I do if I miss a dose of warfarin?,missed dose|forget to take,answer,pilot q20
+s06,Amoxicillin,storage_excipients,What temperature should I keep my amoxicillin at?,below 30,answer,new: storage
+s07,Ramipril,adverse_effects_overdose,Can ramipril give me a dry cough?,tickly cough|dry cough,answer,pilot q15: known retrieval miss
+u01,Cetirizine,unanswerable,Is it OK to give my dog cetirizine for its allergies?,,abstain,leaflet says nothing about animals
+u02,Sertraline,unanswerable,Can I drink coffee or energy drinks while taking sertraline?,,abstain,leaflet says nothing about caffeine
+u03,Amoxicillin,unanswerable,Does amoxicillin stop my vaccines from working?,,abstain,leaflet says nothing about vaccines

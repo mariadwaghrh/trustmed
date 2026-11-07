@@ -3,8 +3,8 @@
 تقييم 1 — تشغيل الـ NLI cross-encoder على كل أزواج Benchmark A وحفظ الـ logits الخام.
 
 بنحفظ الـ logits (مش الاحتمالات) عشان الـ temperature scaling بينعمل بعدين على الـ dev بس (§3.13.3).
-الـ premise بيمر بنفس normalize_leaflet_chunk اللي بيستعمله النظام وقت التشغيل، عشان القياس
-يكون للنظام نفسه.
+الـ premise بيمر بنفس normalize_leaflet_chunk اللي بيستعمله النظام وقت التشغيل، والـ claim بيمر بنفس
+decomposer.to_hypothesis (جمل الأمر → جمل خبرية)، عشان القياس يكون للنظام نفسه.
 
 كمان بنسجّل لكل زوج: عدد الـ tokens (للتأكد إنه ما في truncation) والـ latency (لاختيار الـ checkpoint).
 
@@ -21,7 +21,7 @@ import torch
 from common import MODELS, RESULTS_DIR, SPLIT_PATH, model_slug, read_csv, write_csv
 
 FIELDS = ["item_id", "split", "fold", "gold_label", "intended_label", "construction", "category",
-          "medicine", "logit_entailment", "logit_contradiction", "logit_neutral",
+          "medicine", "hypothesis", "logit_entailment", "logit_contradiction", "logit_neutral",
           "pair_tokens", "truncated", "latency_sec"]
 
 
@@ -44,9 +44,11 @@ def main():
     t_all = time.perf_counter()
     for i, it in enumerate(items, 1):
         premise = normalize_leaflet_chunk(it["evidence"], it.get("medicine", ""))
-        full = g.tokenizer(premise, it["claim"], truncation=False)["input_ids"]
+        # نفس اللي بيعمله النظام قبل الـ NLI: جملة الأمر بتصير خبرية ("Do not take X" → "You should not take X")
+        hypothesis = g.decomposer.to_hypothesis(it["claim"])
+        full = g.tokenizer(premise, hypothesis, truncation=False)["input_ids"]
         t0 = time.perf_counter()
-        feats = g.tokenizer(premise, it["claim"], truncation=True, max_length=args.max_length,
+        feats = g.tokenizer(premise, hypothesis, truncation=True, max_length=args.max_length,
                             return_tensors="pt")
         with torch.no_grad():
             logits = g.model(**feats).logits[0]
@@ -54,6 +56,7 @@ def main():
         rows.append({
             **{k: it.get(k, "") for k in ["item_id", "split", "fold", "gold_label", "intended_label",
                                           "construction", "category", "medicine"]},
+            "hypothesis": hypothesis,
             "logit_entailment": f"{float(logits[order[0]]):.6f}",
             "logit_contradiction": f"{float(logits[order[1]]):.6f}",
             "logit_neutral": f"{float(logits[order[2]]):.6f}",

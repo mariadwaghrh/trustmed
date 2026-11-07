@@ -31,7 +31,9 @@ trustmed/
 │   ├── generate.py             # Llama 3.2 3B محلياً عبر Ollama (temperature 0، seed 42، البرومبت المقيد)
 │   │
 │   │   # Stage C: التحقق (§3.9–3.10)
-│   └── guardrail.py            # تقطيع الجواب لـ claims (spaCy) + فحص DeBERTa-v3 NLI + قاعدة القرار بعتبتين τe و τc
+│   ├── guardrail.py            # تقطيع الجواب لـ claims (spaCy) + فحص DeBERTa-v3 NLI + قاعدة القرار بعتبتين τe و τc
+│   │
+│   └── smoke_test.py           # 10 أسئلة ثابتة بعد كل تعديل: شو تغيّر عن الـ baseline؟
 │
 ├── docs/
 │   └── validation/             # فحص الاستخراج (§3.4): جدول النشرات، سجل الأخطاء، صور قبل/بعد
@@ -50,6 +52,17 @@ python src/ingestion.py
 python src/populate_postgres.py
 python src/retrieval_check.py
 ```
+
+## فحص سريع بعد كل تعديل (smoke test)
+10 أسئلة ثابتة (`data/benchmarks/smoke_test_questions.csv`): 7 إلهم جواب و3 ما إلهم.
+السكريبت بيقارن النتيجة بآخر baseline معتمد (`data/benchmarks/smoke_test_baseline.json`)، وبيحكي شو تغيّر:
+الـ chunks المسترجعة، نص الجواب، أو قرار الـ guardrail.
+```
+python src/smoke_test.py --fast            # retrieval بس، ثواني
+python src/smoke_test.py                   # الـ pipeline كامل، حوالي 5 دقايق على CPU
+python src/smoke_test.py --save-baseline   # إذا التغيير مقصود (صلّحنا شي)، بنعتمده
+```
+هاد مش تقييم: ما بنطلع منه أرقام للتقرير، بس بيكشف إذا تعديل كسر شي.
 
 ## بناء Benchmark A (§3.5.1، 300 زوج claim–evidence)
 الدليل الكامل وطريقة التصنيف: [docs/annotation/benchmark_a_guideline.md](docs/annotation/benchmark_a_guideline.md).
@@ -75,3 +88,12 @@ python evaluation/benchmark_a/final_test.py                  # الـ test مر�
 - الداتابيس مش مجلد بالمشروع: PostgreSQL + pgvector شغّالة جوا WSL.
 - العتبات τe و τc مش أرقام ثابتة: بتنختار على الـ development split من Benchmark A (60:40). النقطة النهائية هي اللي بتقلّل الـ false acceptance، بشرط إنه الـ false rejection ما يزيد عن 25% (§3.12).
 - ملفات الـ PDF مش بالـ repo: build_corpus.py بينزّلها من emc، والروابط و SHA-256 موجودين بـ manifest.csv.
+- قبل الـ NLI، كل claim بيتنظّف (`ClaimDecomposer` بـ guardrail.py):
+  - بتنشال بادئات زي "According to Passage 2" و "However".
+  - عنوان القائمة اللي بينتهي بـ ":" ما بينحسب claim.
+  - جملة الأمر بتصير خبرية: "Store below 30°C" ← "You should store it below 30°C".
+
+  السبب: موديل الـ NLI بيعطي جملة الأمر entailment ≈ 0 حتى لو منسوخة حرفياً من النشرة.
+  الـ claim الأصلي هو اللي بينعرض، ونص النشرة (premise) ما بيتغيّر.
+  نفس التنظيف بينطبق على Benchmark A (`score_pairs.py`) وعلى الـ whole-answer baseline، عشان المقارنة تكون عادلة.
+- السكريبتات بتشتغل بـ conda env اسمه `trustmed_env` (`conda activate trustmed_env`). الـ python العادي ما فيه psycopg2.

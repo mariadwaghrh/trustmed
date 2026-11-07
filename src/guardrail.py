@@ -114,11 +114,37 @@ class ClaimDecomposer:
         r"\b(?:if|unless|when|while|before|after|during|in\s+adults|in\s+children|for\s+adults|for\s+children|for\s+patients|especially\s+if)\b",
         re.IGNORECASE,
     )
+    # بادئات بتحكي "من وين" مش "شو": الـ NLI ما بيلاقي "Passage 2" بالنشرة، فبيصير الـ claim غير مدعوم.
+    # (الـ generator بيشوف المقاطع بعنوان [Passage N | ...]، فبيكتب "According to Passage 2, ...")
     META_PREFIX_PATTERN = re.compile(
-        r"^(?:(?:yes|no)\s*,\s*)?(?:according\s+to\s+(?:the\s+)?(?:provided\s+)?(?:medicine\s+)?leaflet(?:\s+context)?\s*,?\s*|"
-        r"based\s+on\s+(?:the\s+)?(?:provided\s+)?(?:leaflet\s+)?context\s*,?\s*)?",
+        r"^(?:(?:yes|no)\s*,\s*)?"
+        r"(?:(?:according\s+to|based\s+on|as\s+(?:stated|mentioned|described)\s+in)\s+(?:the\s+)?"
+        r"(?:(?:provided|given)\s+)?(?:(?:medicine|patient\s+information)\s+)?"
+        r"(?:leaflet(?:\s+context)?|context|information|passages?\s*\d+(?:\s*(?:,|and)\s*\d+)*)\s*,?\s*|"
+        r"passages?\s*\d+\s+(?:states?|says?|mentions?|explains?)\s+(?:that\s+)?)?",
         re.IGNORECASE,
     )
+    INLINE_REF_PATTERN = re.compile(r"\s*\((?:see\s+)?passages?\s*\d+(?:\s*(?:,|and)\s*\d+)*\)", re.IGNORECASE)
+    # روابط الكلام بأول الجملة ما إلها معنى بـ claim لحاله، و "However" بالذات بتخلي الـ NLI يشوف تناقض
+    # (smoke test s05: "However, if it's time ..., leave out the missed dose" أخدت C = 0.98، وبدونها 0.05)
+    DISCOURSE_PATTERN = re.compile(
+        r"^(?:however|also|additionally|in\s+addition|furthermore|moreover|therefore|so|but|and)\s*,?\s+",
+        re.IGNORECASE,
+    )
+    # علامة قائمة بأول السطر. الأرقام بس إذا بعدها نقطة أو قوس ("1." أو "2)")، عشان "2 tablets" ما يضيع منها الرقم
+    BULLET_PATTERN = re.compile(r"^\s*(?:[•\-\*–]\s*|\d+[.)]\s+)")
+
+    # أفعال بتنحكى بالنشرات بدون مفعول ("Store below 30°C"). لما نحوّلها لـ "You should store ..."
+    # بنزيد "it" عشان الجملة تكون سليمة: "You should store it below 30°C" (E = 0.98، وبدون it بس 0.26)
+    TRANSITIVE_IMPERATIVES = {
+        "store", "keep", "take", "use", "swallow", "shake", "give", "dispose", "apply",
+        "inhale", "chew", "dissolve", "crush", "throw",
+    }
+    # فعل أمر بأول الجملة بيقراه spaCy أحياناً اسم ("Store" → NN)، فبنتعرف عليه من القائمة هاي
+    IMPERATIVE_VERBS = TRANSITIVE_IMPERATIVES | {
+        "talk", "tell", "ask", "check", "avoid", "stop", "read", "remember", "contact", "seek",
+        "follow", "make", "leave", "continue", "wait", "drink", "eat", "go", "see", "speak",
+    }
     BOILERPLATE_CLAUSE_PATTERN = re.compile(
         r"^(?:if\s+you\s+are\s+not\s+sure\s*,?\s*(?:talk|speak|check)\s+(?:to|with)\s+your\s+doctor\s+or\s+pharmacist\.?|"
         r"check\s+with\s+your\s+doctor\s+or\s+pharmacist\s+if\s+you\s+are\s+not\s+sure\.?|"
@@ -135,10 +161,73 @@ class ClaimDecomposer:
         يزيل بادئات الإجابة الحوارية ('No, ' / 'Yes, ') التي تسبب تحيزاً معجمياً نحو Contradiction في نماذج NLI
         مع الحفاظ الكامل على النفي الفعلي داخل الجملة الخبرية (مثل 'you should not take...').
         """
-        cleaned = self.META_PREFIX_PATTERN.sub("", text.strip()).strip()
+        cleaned = self.INLINE_REF_PATTERN.sub("", text.strip())
+        cleaned = self.META_PREFIX_PATTERN.sub("", cleaned).strip()
+        cleaned = self.DISCOURSE_PATTERN.sub("", cleaned).strip()
         if cleaned and cleaned[0].islower():
             cleaned = cleaned[0].upper() + cleaned[1:]
         return cleaned
+
+    # -----------------------------------------------------------------
+    # صيغة الـ hypothesis اللي بتروح للـ NLI
+    # -----------------------------------------------------------------
+    def to_hypothesis(self, claim: str) -> str:
+        """
+        بيحوّل جمل الأمر لجمل خبرية قبل الـ NLI، بدون ما يغيّر المعنى:
+          "Store in the original pack below 30°C."  → "You should store it in the original pack below 30°C."
+          "If midnight has passed, do not take that dose." → "If midnight has passed, you should not take that dose."
+
+        ليش: موديل الـ NLI متدرب على جمل خبرية (MNLI/SNLI)، وبيعطي جملة الأمر entailment ≈ 0 حتى
+        لو كانت منسوخة حرفياً من النشرة (smoke test s06: 0.00 → 0.98 بعد التحويل).
+        الـ claim الأصلي بيضل هو اللي بينعرض وبينحفظ؛ هاد بس النص اللي بيشوفه الـ cross-encoder.
+        الـ premise (نص النشرة) ما بنلمسه.
+        """
+        if not claim or not claim.strip():
+            return claim
+        doc = self.nlp(claim.strip())
+        return " ".join(self._declarative(sent) for sent in doc.sents).strip()
+
+    def _declarative(self, sent) -> str:
+        text = sent.text.strip()
+        root = sent.root
+        if any(c.dep_ in ("nsubj", "nsubjpass", "expl", "csubj") for c in root.children):
+            return text  # إلها فاعل: مش جملة أمر
+        lemma = root.lemma_.lower()
+        is_verb = root.tag_ == "VB"
+        # "Store in ..." بأول الجملة: spaCy بيقراها اسم
+        if not is_verb and root.i == sent.start and root.text.lower() in self.IMPERATIVE_VERBS:
+            is_verb, lemma = True, root.text.lower()
+        if not is_verb:
+            return text
+
+        base = sent.start_char
+        do_aux = next((c for c in root.children if c.dep_ == "aux" and c.lower_ == "do" and c.i < root.i), None)
+        neg = next((c for c in root.children if c.dep_ == "neg" and c.i < root.i), None)
+
+        if do_aux is not None and neg is not None:
+            # "do not take" / "don't take" → "you should not take"
+            start, end, insert = do_aux.idx - base, root.idx - base, "you should not "
+        elif neg is not None and neg.lower_ == "never":
+            start = end = neg.idx - base
+            insert = "you should "
+        else:
+            start = end = root.idx - base
+            insert = "you should "
+
+        verb_and_rest = text[end:]
+        verb_and_rest = verb_and_rest[:1].lower() + verb_and_rest[1:]  # "Store"/"Never" بعد "you should"
+        # فعل متعدّي بدون مفعول وبعده حرف جر: "store in" → "store it in"
+        has_object = any(c.dep_ in ("dobj", "obj", "ccomp", "xcomp", "attr") for c in root.children)
+        nxt = sent.doc[root.i + 1] if root.i + 1 < sent.end else None
+        if (lemma in self.TRANSITIVE_IMPERATIVES and not has_object and nxt is not None
+                and (nxt.pos_ in ("ADP", "ADV") or nxt.dep_ in ("prep", "prt", "advmod"))):
+            cut = len(root.text) if end == root.idx - base else (root.idx - base) - end + len(root.text)
+            verb_and_rest = verb_and_rest[:cut] + " it" + verb_and_rest[cut:]
+
+        prefix = text[:start]
+        if not prefix.strip():
+            insert = insert[0].upper() + insert[1:]
+        return prefix + insert + verb_and_rest
 
     def _has_own_subject_and_verb(self, token) -> bool:
         """يتحقق مما إذا كان الفعل المعطوف يمتلك فاعلاً صريحاً مستقلاً وفعلًا مصرفاً (Section 3.9)."""
@@ -180,13 +269,27 @@ class ClaimDecomposer:
             return {"claims": [], "guard_failures": 0, "sentence_count": 0}
 
         cleaned_lines = []
+        heading, headings_used = None, 0
         for raw_line in answer_text.split("\n"):
-            line = re.sub(r"^[\s•\-\*\d\.\)]+", "", raw_line).strip()
+            bullet = self.BULLET_PATTERN.match(raw_line)
+            line = raw_line[bullet.end():] if bullet else raw_line
             line = self._clean_claim_surface(line)
-            if line:
-                if line[-1] not in ".!?":
-                    line += "."
-                cleaned_lines.append(line)
+            if not line:
+                continue
+            # سطر بينتهي بـ ":" هو عنوان لقائمة، مش ادعاء ("If you forget to take Warfarin Tablets:").
+            # إذا البند اللي تحته ناقص ("- a stomach ulcer") بنلزقه بالعنوان عشان النفي والشرط ما يضيعوا (§3.9)؛
+            # وإذا البند جملة كاملة، العنوان بيتشال.
+            if line.endswith(":"):
+                heading = line[:-1].strip()
+                headings_used += 1
+                continue
+            if heading and bullet and (line[0].islower() or len(line.split()) < 4):
+                line = f"{heading} {line[0].lower()}{line[1:]}"
+            elif not bullet:
+                heading = None
+            if line[-1] not in ".!?":
+                line += "."
+            cleaned_lines.append(line)
 
         normalized_text = " ".join(cleaned_lines)
         doc = self.nlp(normalized_text)
@@ -247,6 +350,7 @@ class ClaimDecomposer:
             "claims": final_claims,
             "guard_failures": guard_failures,
             "sentence_count": len(sentences),
+            "list_headings": headings_used,
         }
 
     def decompose(self, answer_text: str) -> list[str]:
@@ -341,17 +445,24 @@ class NLIGuardrail:
         retrieved_chunks: list[dict],
         tau_e: float = None,
         tau_c: float = None,
+        hypothesis: str = None,
     ) -> dict:
         """
         يفحص ادعاءً واحداً مقابل جميع المقاطع المسترجعة (m x k pairs)
         ويجمع الدرجات ويطبق قاعدة العتبتين (Table 3.5).
+
+        hypothesis: النص اللي بيروح للـ NLI. إذا ما انعطى، بيطلع من الـ claim عن طريق
+        decomposer.to_hypothesis (جمل الأمر → جمل خبرية). الـ claim نفسه بيضل زي ما هو بالنتيجة.
         """
         tau_e = self.tau_e if tau_e is None else tau_e
         tau_c = self.tau_c if tau_c is None else tau_c
+        if hypothesis is None:
+            hypothesis = self.decomposer.to_hypothesis(claim)
 
         if not retrieved_chunks:
             return {
                 "claim": claim,
+                "hypothesis": hypothesis,
                 "status": "Insufficiently supported",
                 "action": "SUPPRESS",
                 "E_score": 0.0,
@@ -368,7 +479,7 @@ class NLIGuardrail:
             concat_text = " ".join(
                 [normalize_leaflet_chunk(c["content"], c.get("medicine", "")) for c in retrieved_chunks]
             )
-            scores = self.score_pair(concat_text, claim)
+            scores = self.score_pair(concat_text, hypothesis)
             best_chunk = retrieved_chunks[0]
             pair_details.append({
                 "chunk_id": best_chunk.get("id"),
@@ -392,7 +503,7 @@ class NLIGuardrail:
 
             for ch in chunks_to_use:
                 norm_premise = normalize_leaflet_chunk(ch["content"], ch.get("medicine", ""))
-                scores = self.score_pair(norm_premise, claim)
+                scores = self.score_pair(norm_premise, hypothesis)
                 pair_details.append({
                     "chunk_id": ch.get("id"),
                     "medicine": ch.get("medicine"),
@@ -439,6 +550,7 @@ class NLIGuardrail:
 
         return {
             "claim": claim,
+            "hypothesis": hypothesis,
             "status": status,
             "action": action,
             "E_score": round(e_agg, 4),
@@ -545,10 +657,17 @@ class NLIGuardrail:
         Baseline 2 — Whole-Answer Verification (Section 3.11):
         يتعامل مع الإجابة الكاملة كفرضية واحدة (بدون تفكيك إلى ادعاءات ذرية)
         مقابل كل مقطع مسترجع بشكل منفصل وبنفس قاعدة التجميع لضبط الطول (Length-controlled).
+
+        الجواب بيمر بنفس التنظيف تبع الـ claim-level (شيل "According to Passage 2"، العناوين،
+        وتحويل جمل الأمر)، وبعدين بينفحص كنص واحد. هيك الفرق الوحيد بين الطريقتين هو
+        التفكيك نفسه، وهاد اللي RQ4 بدّه يقيسه.
         """
         t0 = time.perf_counter()
+        claims = self.decomposer.decompose(draft_answer)
+        hypothesis = (" ".join(self.decomposer.to_hypothesis(c) for c in claims)
+                      if claims else draft_answer)
         whole_result = self.classify_claim(
-            draft_answer, retrieved_chunks, tau_e=tau_e, tau_c=tau_c
+            draft_answer, retrieved_chunks, tau_e=tau_e, tau_c=tau_c, hypothesis=hypothesis
         )
         final_action = "RELEASE" if whole_result["action"] == "RELEASE" else "ABSTAIN"
         user_response = (

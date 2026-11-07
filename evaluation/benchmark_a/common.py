@@ -9,6 +9,11 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
+# الطباعة على Windows (cp1252) ما بتتحمل الإيموجي والعربي
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8")
+
 SPLIT_PATH = os.path.join(ROOT, "data", "benchmarks", "benchmark_a", "benchmark_a_split.csv")
 RESULTS_DIR = os.path.join(ROOT, "evaluation", "results", "benchmark_a")
 
