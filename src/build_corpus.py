@@ -4,9 +4,10 @@
 #
 # شو بيعمل:
 #   1) بينقل مجلد النشرات القديم لأرشيف (ما بيحذف إشي)
-#   2) بيعمل مجلد جديد فيه 20 نشرة = 20 دوا مختلف (متل جدول 3.1 بالبروبوزل)
+#   2) بيعمل مجلد جديد فيه 31 نشرة = 31 دوا مختلف بـ 23 فئة (جدول 3.1 + توسيع نوفمبر 2026)
 #        - 12 نشرة من القدام (من كل دوا مكرر خلّينا الأحدث)
 #        - 8 نشرات جديدة: دوا تاني من نفس الفئة العلاجية
+#        - 11 نشرة من 11 فئة جديدة (نوفمبر 2026، بموافقة المشرف: 6 ثم 5)
 #   3) بيكتب manifest.csv فيه كل الحقول اللي طلبها §3.3.2
 #   4) بيكتب excluded_leaflets.csv: شو انشال وليش (§3.3.1: "the choice is recorded")
 #
@@ -39,7 +40,7 @@ EMC_SMPC = "https://www.medicines.org.uk/emc/product/{}/smpc"
 HEADERS = {"User-Agent": "Mozilla/5.0"}
 
 # ---------------------------------------------------------------------
-# الـ 20 نشرة. كل المعلومات تحققنا منها من صفحات emc (2 نوفمبر 2026).
+# النشرات. كل المعلومات تحققنا منها من صفحات emc (2 نوفمبر 2026).
 # old_file = اسم الملف بالمجلد القديم (للنشرات اللي ضلت) أو None (نشرة جديدة)
 # ---------------------------------------------------------------------
 CORPUS = [
@@ -165,6 +166,113 @@ CORPUS = [
          note="Second product for the class. Chosen over Milpharm fluoxetine (emc 11909, revised 12/2020): more recent. "
               "Front-page 'Eight important things' box indexed after manual inspection (§3.4): it states that fluoxetine "
               "is not for children and adolescents under 18, which sections 1-6 do not say"),
+
+    # =================================================================
+    # توسيع الـ corpus (نوفمبر 2026، بموافقة المشرف): 6 نشرات من 6 فئات جديدة.
+    # الهدف تنوّع أكبر (§3.3.1) + تداخلات مع أدوية موجودة، عشان الـ retrieval يصير أصعب وأقرب للواقع.
+    # القاعدة نفسها: من بين المرشحين اللي نجحوا بالفحص (نص مقروء + الأقسام الستة)، الأحدث مراجعة.
+    # كل المعلومات من صفحات emc (PIL + SmPC section 7/8) بتاريخ 9 نوفمبر 2026.
+    # =================================================================
+    # ---- Thyroid hormone (1) ----
+    dict(file="levothyroxine.pdf", old_file=None, emc_id=5682,
+         medicine_name="Levothyroxine 50 and 100 micrograms Tablets", strength="50 micrograms; 100 micrograms",
+         form="Tablet", active_substance="levothyroxine sodium (anhydrous)", therapeutic_class="Thyroid hormone",
+         mah="Mercury Pharma Group Ltd (ADVANZ Pharma)", pl_number="PL 10972/0032", revision_date="October 2026",
+         note="Corpus expansion (11/2026). Most recent of the checked candidates: emc 12781 (Glenmark, March 2025), "
+              "emc 6441 (Wockhardt, 04/2023). PL number from section 8 of the SmPC of emc product 5682 "
+              "(the 100 micrograms strength); the leaflet covers both strengths. "
+              "Why: dose timing (empty stomach) and interactions with calcium and iron"),
+    # ---- Corticosteroid (1) ----
+    dict(file="prednisolone.pdf", old_file=None, emc_id=102585,
+         medicine_name="Prednisolone 5 mg Soluble Tablets", strength="5 mg", form="Soluble tablet",
+         active_substance="prednisolone", therapeutic_class="Corticosteroid",
+         mah="Milpharm Limited", pl_number="PL 16363/0794", revision_date="10/2025",
+         front_matter="index",
+         note="Corpus expansion (11/2026). Chosen over Prednesol (emc 14675, March 2024) and Phoenix prednisolone "
+              "(emc 11713, June 2020): more recent. Front 'headlines' box indexed after manual inspection (§3.4): "
+              "it says 'You may need to reduce the dose gradually' and 'Don't stop taking this medicine without "
+              "talking to your doctor', which sections 1-6 do not say in these words. "
+              "Why: gradual dose reduction, steroid card, conditional warnings"),
+    # ---- Macrolide antibiotic (1) ----
+    dict(file="clarithromycin.pdf", old_file=None, emc_id=7085,
+         medicine_name="Clarithromycin 250 mg and 500 mg film-coated tablets", strength="250 mg; 500 mg",
+         form="Film-coated tablet", active_substance="clarithromycin", therapeutic_class="Macrolide antibiotic",
+         mah="Milpharm Limited", pl_number="PL 16363/0413", revision_date="10/2026",
+         note="Corpus expansion (11/2026). Chosen over emc 10640 (03/2024) and emc 14997 (KRKA, 08/2023): more recent. "
+              "PL number from the SmPC of emc product 7085 (250 mg); the leaflet covers 250 mg and 500 mg. "
+              "Why: dense interactions, including simvastatin and atorvastatin, which are in the corpus"),
+    # ---- Antiplatelet (1) ----
+    dict(file="clopidogrel.pdf", old_file=None, emc_id=5207,
+         medicine_name="Clopidogrel 75 mg film-coated tablets", strength="75 mg", form="Film-coated tablet",
+         active_substance="clopidogrel", therapeutic_class="Antiplatelet",
+         mah="Milpharm Limited", pl_number="PL 16363/0391", revision_date="10/2025",
+         note="Corpus expansion (11/2026). Chosen over emc 2147 (February 2025), emc 15874 (February 2024) and "
+              "emc 14736 (KRKA, 10/2023): more recent. "
+              "Why: bleeding warnings and interactions with omeprazole, warfarin, aspirin and NSAIDs in the corpus"),
+    # ---- Opioid analgesic (1) ----
+    dict(file="tramadol.pdf", old_file=None, emc_id=14589,
+         medicine_name="Tramadol Hydrochloride 50 mg Capsules", strength="50 mg", form="Capsule, hard",
+         active_substance="tramadol hydrochloride", therapeutic_class="Opioid analgesic",
+         mah="Amarox Limited", pl_number="PL 49445/0117", revision_date="10/2026",
+         note="Corpus expansion (11/2026). Chosen over Brown & Burk tramadol (emc 11799, 01/2026) and emc 7123 "
+              "(10/2025): more recent. "
+              "Why: addiction and maximum-dose warnings, serotonin interaction with sertraline and fluoxetine"),
+    # ---- Loop diuretic (1) ----
+    dict(file="furosemide.pdf", old_file=None, emc_id=12129,
+         medicine_name="Furosemide 40 mg tablets", strength="40 mg", form="Tablet",
+         active_substance="furosemide", therapeutic_class="Loop diuretic",
+         mah="Ipca Laboratories UK Ltd", pl_number="PL 28278/0014", revision_date="05/2025",
+         note="Corpus expansion (11/2026). Plain furosemide; the co-amilofruse products returned by the emc search "
+              "(emc 597, 598, 2374, 2380, 2674, 14299) are furosemide + amiloride combinations and were not used. "
+              "Same leaflet and revision as the 20 mg product (emc 14911). "
+              "Why: dehydration, potassium and blood-pressure warnings"),
+    # ---- التوسيع التاني (نوفمبر 2026، آخر زيادة): 5 فئات جديدة كمان → 31 نشرة ----
+    # ---- Bisphosphonate (1) ----
+    dict(file="alendronic_acid.pdf", old_file=None, emc_id=100151,
+         medicine_name="Alendronic Acid 70 mg Tablets", strength="70 mg", form="Tablet",
+         active_substance="alendronic acid (as sodium alendronate)", therapeutic_class="Bisphosphonate",
+         mah="Generics (U.K.) Limited t/a Viatris", pl_number="PL 04569/0625", revision_date="05/2026",
+         note="Corpus expansion (11/2026). Chosen over emc 5206 (01/2026): more recent; emc 101969 PDF not "
+              "available (HTTP 404). Why: strict administration (full glass of water, stay upright 30 minutes), "
+              "once-weekly dosing"),
+    # ---- Antimetabolite (DMARD) (1) ----
+    dict(file="methotrexate.pdf", old_file=None, emc_id=9945,
+         medicine_name="Methotrexate 2.5 mg Tablets", strength="2.5 mg", form="Tablet",
+         active_substance="methotrexate", therapeutic_class="Antimetabolite (DMARD)",
+         mah="Cipla (EU) Limited", pl_number="PLGB 36390/0387", revision_date="10/2026",
+         note="Corpus expansion (11/2026). Chosen over Mercury methotrexate (emc 511, September 2026) and emc 11716 "
+              "(April 2022): more recent; emc 4608 PDF not available (HTTP 404). Why: once-weekly dosing (taking it "
+              "daily is a serious error), pregnancy contraindication, interactions with NSAIDs in the corpus"),
+    # ---- Antiepileptic (1) ----
+    dict(file="lamotrigine.pdf", old_file=None, emc_id=8564,
+         medicine_name="Lamotrigine Mylan 25 mg, 50 mg, 100 mg and 200 mg Tablets",
+         strength="25 mg; 50 mg; 100 mg; 200 mg", form="Tablet", active_substance="lamotrigine",
+         therapeutic_class="Antiepileptic", mah="Generics [UK] Limited t/a Mylan",
+         pl_number="PL 04569/0616-0619", revision_date="07/2026",
+         note="Corpus expansion (11/2026). Same revision as Milpharm lamotrigine (emc 4736/4739, 07/2026); this one "
+              "chosen because the Milpharm PDF has print-artwork text ('Pharmacode position...') inside the sections "
+              "(§3.4). PL numbers from section 8 of the SmPC of emc product 8564: PL 04569/0616 to 0619, one per "
+              "strength (written as a range to fit the database column). "
+              "Why: serious rash warning, gradual dose increase, pregnancy and contraceptive interactions"),
+    # ---- Beta-blocker (1) ----
+    dict(file="bisoprolol.pdf", old_file=None, emc_id=14905,
+         medicine_name="Bisoprolol 5 mg and 10 mg film-coated tablets", strength="5 mg; 10 mg",
+         form="Film-coated tablet", active_substance="bisoprolol fumarate", therapeutic_class="Beta-blocker",
+         mah="Ipca Laboratories UK Ltd", pl_number="PL 28278/0009", revision_date="10/2025",
+         note="Corpus expansion (11/2026). Replaces Flamingo bisoprolol (emc 14148, 10/2026), which failed extraction "
+              "validation (§3.4): its two-sided print layout put sections 5-6 before section 1, so sections 1-4 "
+              "could not be found. Chosen over emc 465 (08/2025): more recent. PL number from the SmPC of emc "
+              "product 14905 (5 mg); the leaflet covers 5 mg and 10 mg. "
+              "Why: do not stop suddenly, caution with asthma (salbutamol in the corpus), heart conditions"),
+    # ---- Azole antifungal (1) ----
+    dict(file="fluconazole.pdf", old_file=None, emc_id=4437,
+         medicine_name="Fluconazole 50 mg, 200 mg Capsules", strength="50 mg; 200 mg", form="Capsule, hard",
+         active_substance="fluconazole", therapeutic_class="Azole antifungal",
+         mah="Sun Pharma UK Limited", pl_number="PL 14894/0143", revision_date="January 2024",
+         note="Corpus expansion (11/2026). Same revision as the 150 mg leaflet (emc 4438); this one chosen for its "
+              "wider indications and dose table. PL number from the SmPC of emc product 4437 (50 mg); the leaflet "
+              "covers 50 mg and 200 mg. Why: dense interactions with warfarin, simvastatin, atorvastatin, "
+              "clopidogrel and other corpus medicines"),
 ]
 
 # النشرات القديمة اللي انشالت وليش (§3.3.1)
@@ -186,6 +294,18 @@ EXCLUDED = [
      "six sections cannot be detected. Alliance aspirin (emc 8627) used instead"),
     ("gliclazide__candidate_emc13676.pdf (not downloaded)", 13676,
      "Candidate rejected during selection (§3.4): the PDF text could not be read. KRKA gliclazide (emc 14497) used instead"),
+    ("tramadol__candidate_emc101106.pdf (not downloaded)", 101106,
+     "Candidate rejected during selection (§3.4): only 3 of the 6 standard section headings could be detected. "
+     "Amarox tramadol (emc 14589) used instead"),
+    ("furosemide__candidate_emc11522.pdf (not downloaded)", 11522,
+     "Candidate rejected during selection (§3.3.1): solution for injection, not an oral medicine. "
+     "Ipca furosemide tablets (emc 12129) used instead"),
+    ("bisoprolol__replaced_emc14148.pdf", 14148,
+     "Failed extraction validation (§3.4): two-sided print layout; reading order put sections 5-6 before section 1, "
+     "so sections 1-4 were not found. Replaced by Ipca bisoprolol (emc 14905)"),
+    ("fluconazole__candidate_emc4720.pdf (not downloaded)", 4720,
+     "Candidate rejected during selection (§3.4): single-page print artwork with a technical specification table, "
+     "and no revision date could be read from the text. Sun Pharma fluconazole (emc 4437) used instead"),
 ]
 
 # اسم ونسخة أداة القراءة — البروبوزل (§3.4) بيطلب نسجلها بالـ manifest
@@ -236,14 +356,15 @@ def main():
         print(f"📦 Old leaflets archived (nothing deleted):\n   {ARCHIVE_DIR}")
     os.makedirs(RAW_DIR, exist_ok=True)
 
-    # 2) تجهيز الـ 20 نشرة
+    # 2) تجهيز النشرات
     print(f"\n📚 Building the corpus in: {RAW_DIR}\n")
     # إذا في manifest من تشغيل قبل، منعرف منه كل ملف من وين إجا (عشان نبدّل النشرة إذا تغيّر مصدرها)
-    previous = {}
+    previous, previous_rows = {}, {}
     prev_path = os.path.join(RAW_DIR, "manifest.csv")
     if os.path.exists(prev_path):
         with open(prev_path, encoding="utf-8") as f:
-            previous = {r.get("filename"): r.get("source_url", "") for r in csv.DictReader(f)}
+            previous_rows = {r.get("filename"): r for r in csv.DictReader(f)}
+        previous = {fn: r.get("source_url", "") for fn, r in previous_rows.items()}
     problems = []
     for i, item in enumerate(CORPUS, 1):
         dst = os.path.join(RAW_DIR, item["file"])
@@ -267,7 +388,7 @@ def main():
             msg = f"downloaded ({info})" if ok else f"❌ DOWNLOAD FAILED ({info})"
             if not ok:
                 problems.append((item["file"], url))
-        print(f"  [{i:2d}/20] {tag} {item['file']:30s} {msg}")
+        print(f"  [{i:2d}/{len(CORPUS)}] {tag} {item['file']:30s} {msg}")
 
     # 3) الـ manifest (§3.3.2)
     rows = []
@@ -275,7 +396,12 @@ def main():
         path = os.path.join(RAW_DIR, item["file"])
         if not is_valid_pdf(path):
             continue
-        if item["old_file"]:
+        sha = sha256_of(path)
+        prev_row = previous_rows.get(item["file"], {})
+        if prev_row.get("download_date") and prev_row.get("sha256") == sha:
+            # نفس الملف من تشغيل قبل: تاريخ التنزيل بيضل زي ما هو (ما بنكتب تاريخ اليوم على نشرة قديمة)
+            download_date = prev_row["download_date"]
+        elif item["old_file"]:
             # تاريخ التنزيل الأصلي = تاريخ الملف القديم
             download_date = datetime.date.fromtimestamp(os.path.getmtime(path)).isoformat()
         else:
@@ -286,7 +412,7 @@ def main():
             "therapeutic_class": item["therapeutic_class"], "marketing_authorisation_holder": item["mah"],
             "pl_number": item["pl_number"], "revision_date": item["revision_date"],
             "source_url": EMC_PDF.format(item["emc_id"]), "emc_product_page": EMC_PAGE.format(item["emc_id"]),
-            "download_date": download_date, "sha256": sha256_of(path), "parser": PARSER,
+            "download_date": download_date, "sha256": sha, "parser": PARSER,
             "front_matter": item.get("front_matter", ""),
             "selection_note": item["note"],
         })
@@ -312,7 +438,7 @@ def main():
     classes = sorted({r["therapeutic_class"] for r in rows})
     substances = {r["active_substance"] for r in rows}
     print("\n" + "=" * 70)
-    print(f"✅ Leaflets ready     : {len(rows)} / 20")
+    print(f"✅ Leaflets ready     : {len(rows)} / {len(CORPUS)}")
     print(f"✅ Active substances  : {len(substances)} different (no duplicates)" if len(substances) == len(rows)
           else f"⚠️ Active substances : {len(substances)} for {len(rows)} leaflets — check duplicates!")
     print(f"✅ Therapeutic classes: {len(classes)}")
