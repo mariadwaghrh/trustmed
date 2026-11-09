@@ -7,7 +7,7 @@ trustmed/
 │
 ├── data/
 │   ├── medical/
-│   │   ├── raw/                            # الـ 20 نشرة (PDF) + manifest.csv + excluded_leaflets.csv (§3.3)
+│   │   ├── raw/                            # الـ 31 نشرة (PDF) + manifest.csv + excluded_leaflets.csv (§3.3)
 │   │   ├── raw_archive_before_corpus_fix/  # النشرات القديمة المكررة (مؤرشفة، مش محذوفة)
 │   │   └── processed/                      # ناتج ingestion.py: الـ chunks (JSON) + تقرير الفحص
 │   └── benchmarks/                         # هلأ: retrieval_pilot_questions.csv (20 سؤال تجريبي)
@@ -20,8 +20,9 @@ trustmed/
 │   │   └── config.py           # الإعدادات: المسارات، أسماء الموديلات، الـ chunk (200 توكن، تداخل 40)
 │   │
 │   │   # Stage A: تجهيز النشرات (§3.3–3.6)
-│   ├── build_corpus.py         # بيبني مجموعة الـ 20 نشرة (20 مادة فعالة، 12 فئة) وبيكتب الـ manifest
+│   ├── build_corpus.py         # بيبني مجموعة الـ 31 نشرة (31 مادة فعالة، 23 فئة، 837 chunk) وبيكتب الـ manifest
 │   ├── ingestion.py            # قراءة الـ PDF بالترتيب، الأقسام الستة، الجداول، والتقطيع لـ chunks
+│   ├── explain_ingestion.py    # للتعلّم: بيوري شو بيعمل ingestion.py بنشرة وحدة، خطوة خطوة (ما بيحفظ إشي)
 │   ├── populate_postgres.py    # embeddings (all-MiniLM-L6-v2) + PostgreSQL/pgvector + فهرس HNSW
 │   ├── inspect_postgres.py     # فحص اللي انحفظ بالداتابيس
 │   │
