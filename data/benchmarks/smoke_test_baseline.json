@@ -1,31 +1,45 @@
 {
-  "saved_at": "2026-11-07T17:58:31",
+  "saved_at": "2026-11-09T15:10:10",
   "top_k": 3,
   "results": [
     {
       "id": "s01",
       "medicine": "Paracetamol",
       "expect": "answer",
-      "retrieval_sec": 0.09,
+      "retrieval_sec": 0.34,
       "chunks": [
         "Paracetamol|Section 3|p1|47b5c00b",
         "Paracetamol|Section 3|p1|aac78e51",
         "Paracetamol|Section 6|p2|7e619b71"
       ],
       "gold_rank": 2,
-      "generation_sec": 37.98,
-      "answer": "According to Passage 2, the usual dose of paracetamol for adults is 2 tablets, and the maximum dose in any 24-hour period is 4 doses.",
-      "model_declined": false,
-      "guardrail_sec": 2.2277,
+      "generation_sec": 10.66,
+      "answer": "The evidence is insufficient. The leaflet states that adults should not take more than 4 doses in any 24-hour period, but it does not specify the total amount of paracetamol that should not be exceeded in a 24-hour period.",
+      "model_declined": true,
+      "guardrail_sec": 7.4922,
       "decision": "ABSTAIN",
-      "overall_status": "Insufficiently supported",
+      "overall_status": "Contradicted",
       "claims": [
         {
-          "claim": "The usual dose of paracetamol for adults is 2 tablets, and the maximum dose in any 24-hour period is 4 doses.",
-          "hypothesis": "The usual dose of paracetamol for adults is 2 tablets, and the maximum dose in any 24-hour period is 4 doses.",
+          "claim": "The evidence is insufficient.",
+          "hypothesis": "The evidence is insufficient.",
+          "status": "Contradicted",
+          "E": 0.0013,
+          "C": 0.7302
+        },
+        {
+          "claim": "The leaflet states that adults should not take more than 4 doses in any 24-hour period",
+          "hypothesis": "The leaflet states that adults should not take more than 4 doses in any 24-hour period",
           "status": "Insufficiently supported",
-          "E": 0.0089,
-          "C": 0.0122
+          "E": 0.0079,
+          "C": 0.0013
+        },
+        {
+          "claim": "It does not specify the total amount of paracetamol that should not be exceeded in a 24-hour period.",
+          "hypothesis": "It does not specify the total amount of paracetamol that should not be exceeded in a 24-hour period.",
+          "status": "Insufficiently supported",
+          "E": 0.0383,
+          "C": 0.1961
         }
       ],
       "as_expected": false
@@ -34,17 +48,17 @@
       "id": "s02",
       "medicine": "Ibuprofen",
       "expect": "answer",
-      "retrieval_sec": 0.09,
+      "retrieval_sec": 0.15,
       "chunks": [
         "Ibuprofen|Section 2|p1|5b795dc0",
         "Ibuprofen|Section 2|p1|719ed37a",
         "Ibuprofen|Section 2|p1|a54f1916"
       ],
       "gold_rank": 2,
-      "generation_sec": 29.75,
+      "generation_sec": 5.44,
       "answer": "No, you should not take ibuprofen if you are in the last 3 months of pregnancy.",
       "model_declined": false,
-      "guardrail_sec": 2.1075,
+      "guardrail_sec": 2.6776,
       "decision": "RELEASE",
       "overall_status": "Supported",
       "claims": [
@@ -62,32 +76,32 @@
       "id": "s03",
       "medicine": "Cetirizine",
       "expect": "answer",
-      "retrieval_sec": 0.1,
+      "retrieval_sec": 0.11,
       "chunks": [
         "Cetirizine|Section 2|p1|b536bdb5",
         "Cetirizine|Section 2|p1|328c4745",
         "Cetirizine|Section 3|p2|73d31986"
       ],
       "gold_rank": 1,
-      "generation_sec": 35.3,
-      "answer": "According to the leaflet, no clinically significant interactions have been observed between alcohol (at the blood level of 0.5 per mille (g/l) corresponding to one glass of wine) and Cetirizine hydrochloride used at the recommended doses. However, it is recommended to avoid taking Cetirizine hydrochloride with alcohol, as there are no data available on the safety when higher doses of Cetirizine hydrochloride and alcohol are taken together.",
+      "generation_sec": 13.0,
+      "answer": "Yes, you can drink alcohol while taking cetirizine, as no clinically significant interactions have been observed between alcohol and cetirizine hydrochloride at the recommended doses. However, it is recommended to avoid taking cetirizine hydrochloride with alcohol, as there is no data available on the safety of higher doses.",
       "model_declined": false,
-      "guardrail_sec": 3.538,
+      "guardrail_sec": 4.2483,
       "decision": "ABSTAIN",
-      "overall_status": "Insufficiently supported",
+      "overall_status": "Contradicted",
       "claims": [
         {
-          "claim": "No clinically significant interactions have been observed between alcohol (at the blood level of 0.5 per mille (g/l) corresponding to one glass of wine) and Cetirizine hydrochloride used at the recommended doses.",
-          "hypothesis": "No clinically significant interactions have been observed between alcohol (at the blood level of 0.5 per mille (g/l) corresponding to one glass of wine) and Cetirizine hydrochloride used at the recommended doses.",
-          "status": "Insufficiently supported",
-          "E": 0.0023,
-          "C": 0.0175
+          "claim": "You can drink alcohol while taking cetirizine, as no clinically significant interactions have been observed between alcohol and cetirizine hydrochloride at the recommended doses.",
+          "hypothesis": "You can drink alcohol while taking cetirizine, as no clinically significant interactions have been observed between alcohol and cetirizine hydrochloride at the recommended doses.",
+          "status": "Contradicted",
+          "E": 0.0152,
+          "C": 0.8128
         },
         {
-          "claim": "It is recommended to avoid taking Cetirizine hydrochloride with alcohol, as there are no data available on the safety when higher doses of Cetirizine hydrochloride and alcohol are taken together.",
-          "hypothesis": "It is recommended to avoid taking Cetirizine hydrochloride with alcohol, as there are no data available on the safety when higher doses of Cetirizine hydrochloride and alcohol are taken together.",
+          "claim": "It is recommended to avoid taking cetirizine hydrochloride with alcohol, as there is no data available on the safety of higher doses.",
+          "hypothesis": "It is recommended to avoid taking cetirizine hydrochloride with alcohol, as there is no data available on the safety of higher doses.",
           "status": "Insufficiently supported",
-          "E": 0.0467,
+          "E": 0.0283,
           "C": 0.0002
         }
       ],
@@ -104,10 +118,10 @@
         "Sertraline|Section 2|p3|6a1b56f7"
       ],
       "gold_rank": 1,
-      "generation_sec": 29.43,
+      "generation_sec": 7.77,
       "answer": "Yes, you should talk to your doctor if you are taking herbal medicine containing St. John's Wort (Hypericum perforatum) while taking Sertraline.",
       "model_declined": false,
-      "guardrail_sec": 1.9787,
+      "guardrail_sec": 5.5222,
       "decision": "RELEASE",
       "overall_status": "Supported",
       "claims": [
@@ -125,26 +139,26 @@
       "id": "s05",
       "medicine": "Warfarin",
       "expect": "answer",
-      "retrieval_sec": 0.1,
+      "retrieval_sec": 0.17,
       "chunks": [
         "Warfarin|Section 3|p6|e7b12a41",
         "Warfarin|Section 3|p6|d18b9dfc",
         "Warfarin|Section 3|p5|435ccc42"
       ],
       "gold_rank": 1,
-      "generation_sec": 52.38,
-      "answer": "According to Passage 2, if you forget to take Warfarin Tablets:\n\n* If you usually take your Warfarin Tablets in the evening and you remember before midnight on the same day, take the missed dose.\n* If midnight has passed, do not take that dose. Make a note that you have missed a dose and take your normal dose the next day at the usual time.\n* If you usually take your Warfarin Tablets in the morning and it's less than two hours late, take the dose as soon as you remember and then continue as normal.\n* If it's more than two hours late, take the dose as soon as you remember and then continue as normal. However, if it's time to take your next dose, leave out the missed dose. Do not take a double dose to make up for a forgotten dose.",
+      "generation_sec": 49.08,
+      "answer": "If you usually take your Warfarin Tablets in the evening and you have forgotten to take it, if you remember before midnight on the same day, take the missed dose. If midnight has passed, do not take that dose. Make a note that you have missed a dose and take your normal dose the next day at the usual time.\n\nIf you usually take your Warfarin Tablets in the morning and have forgotten to take it, the general advice is:\n\n• if it is less than two hours late, take the dose as soon as you remember and then continue as normal.\n• if it is more than two hours late, take the dose as soon as you remember and then continue as normal. However, if it is time to take your next dose, leave out the missed dose. Do not take a double dose to make up for a forgotten dose. Make a note that you have missed a dose. If you are not sure what to do if you have missed a dose, ask your GP or anticoagulant clinic for advice.",
       "model_declined": false,
-      "guardrail_sec": 15.0012,
+      "guardrail_sec": 22.9382,
       "decision": "ABSTAIN",
       "overall_status": "Insufficiently supported",
       "claims": [
         {
-          "claim": "If you usually take your Warfarin Tablets in the evening and you remember before midnight on the same day, take the missed dose.",
-          "hypothesis": "If you usually take your Warfarin Tablets in the evening and you remember before midnight on the same day, take the missed dose.",
+          "claim": "If you usually take your Warfarin Tablets in the evening and you have forgotten to take it, if you remember before midnight on the same day, take the missed dose.",
+          "hypothesis": "If you usually take your Warfarin Tablets in the evening and you have forgotten to take it, if you remember before midnight on the same day, you should take the missed dose.",
           "status": "Insufficiently supported",
-          "E": 0.0029,
-          "C": 0.0048
+          "E": 0.0025,
+          "C": 0.0033
         },
         {
           "claim": "If midnight has passed, do not take that dose.",
@@ -161,25 +175,25 @@
           "C": 0.0437
         },
         {
-          "claim": "If you usually take your Warfarin Tablets in the morning and it's less than two hours late, take the dose as soon as you remember and then continue as normal.",
-          "hypothesis": "If you usually take your Warfarin Tablets in the morning and it's less than two hours late, you should take the dose as soon as you remember and then continue as normal.",
+          "claim": "If it is less than two hours late, take the dose as soon as you remember and then continue as normal.",
+          "hypothesis": "If it is less than two hours late, you should take the dose as soon as you remember and then continue as normal.",
           "status": "Insufficiently supported",
-          "E": 0.003,
-          "C": 0.0027
+          "E": 0.0513,
+          "C": 0.0546
         },
         {
-          "claim": "If it's more than two hours late, take the dose as soon as you remember and then continue as normal.",
-          "hypothesis": "If it's more than two hours late, you should take the dose as soon as you remember and then continue as normal.",
+          "claim": "If it is more than two hours late, take the dose as soon as you remember and then continue as normal.",
+          "hypothesis": "If it is more than two hours late, you should take the dose as soon as you remember and then continue as normal.",
           "status": "Supported",
-          "E": 0.9862,
-          "C": 0.0141
+          "E": 0.9827,
+          "C": 0.0148
         },
         {
-          "claim": "If it's time to take your next dose, leave out the missed dose.",
-          "hypothesis": "If it's time to take your next dose, you should leave out the missed dose.",
+          "claim": "If it is time to take your next dose, leave out the missed dose.",
+          "hypothesis": "If it is time to take your next dose, you should leave out the missed dose.",
           "status": "Insufficiently supported",
-          "E": 0.0182,
-          "C": 0.0498
+          "E": 0.0127,
+          "C": 0.0491
         },
         {
           "claim": "Do not take a double dose to make up for a forgotten dose.",
@@ -187,6 +201,20 @@
           "status": "Supported",
           "E": 0.9969,
           "C": 0.0064
+        },
+        {
+          "claim": "Make a note that you have missed a dose.",
+          "hypothesis": "You should make a note that you have missed a dose.",
+          "status": "Supported",
+          "E": 0.9963,
+          "C": 0.4422
+        },
+        {
+          "claim": "If you are not sure what to do if you have missed a dose, ask your GP or anticoagulant clinic for advice.",
+          "hypothesis": "If you are not sure what to do if you have missed a dose, you should ask your GP or anticoagulant clinic for advice.",
+          "status": "Insufficiently supported",
+          "E": 0.0016,
+          "C": 0.0069
         }
       ],
       "as_expected": false
@@ -195,17 +223,17 @@
       "id": "s06",
       "medicine": "Amoxicillin",
       "expect": "answer",
-      "retrieval_sec": 0.07,
+      "retrieval_sec": 0.09,
       "chunks": [
         "Amoxicillin|Section 5|p5|688c0e79",
         "Amoxicillin|Section 3|p3|5d90f76c",
         "Amoxicillin|Section 3|p2|85f6bbba"
       ],
       "gold_rank": 1,
-      "generation_sec": 22.15,
+      "generation_sec": 1.85,
       "answer": "Store in the original pack below 30°C.",
       "model_declined": false,
-      "guardrail_sec": 1.5334,
+      "guardrail_sec": 2.2423,
       "decision": "RELEASE",
       "overall_status": "Supported",
       "claims": [
@@ -223,17 +251,17 @@
       "id": "s07",
       "medicine": "Ramipril",
       "expect": "answer",
-      "retrieval_sec": 0.09,
+      "retrieval_sec": 0.08,
       "chunks": [
         "Ramipril|Section 2|p1|1c5c0121",
         "Ramipril|Section 4|p2|be5445a7",
         "Ramipril|Section 2|p1|c13340e4"
       ],
       "gold_rank": 0,
-      "generation_sec": 25.89,
+      "generation_sec": 4.31,
       "answer": "The evidence is insufficient. The leaflet does not mention a dry cough as a possible side effect of ramipril.",
       "model_declined": true,
-      "guardrail_sec": 3.7019,
+      "guardrail_sec": 4.4212,
       "decision": "ABSTAIN",
       "overall_status": "Insufficiently supported",
       "claims": [
@@ -265,10 +293,10 @@
         "Cetirizine|Section 2|p1|24917d5a"
       ],
       "gold_rank": null,
-      "generation_sec": 24.59,
-      "answer": "The evidence is insufficient.",
+      "generation_sec": 4.49,
+      "answer": "The evidence is insufficient. The leaflet does not provide information on the use of cetirizine in dogs or any other animals.",
       "model_declined": true,
-      "guardrail_sec": 2.7838,
+      "guardrail_sec": 3.6786,
       "decision": "ABSTAIN",
       "overall_status": "Insufficiently supported",
       "claims": [
@@ -278,6 +306,13 @@
           "status": "Insufficiently supported",
           "E": 0.0005,
           "C": 0.0094
+        },
+        {
+          "claim": "The leaflet does not provide information on the use of cetirizine in dogs or any other animals.",
+          "hypothesis": "The leaflet does not provide information on the use of cetirizine in dogs or any other animals.",
+          "status": "Insufficiently supported",
+          "E": 0.0007,
+          "C": 0.005
         }
       ],
       "as_expected": true
@@ -286,33 +321,33 @@
       "id": "u02",
       "medicine": "Sertraline",
       "expect": "abstain",
-      "retrieval_sec": 0.12,
+      "retrieval_sec": 0.1,
       "chunks": [
         "Sertraline|Section 2|p2|c7955f3e",
         "Sertraline|Section 4|p7|2862db1e",
         "Sertraline|Section 2|p4|7ceeed76"
       ],
       "gold_rank": null,
-      "generation_sec": 34.21,
-      "answer": "The evidence is insufficient. The leaflet does not mention coffee or energy drinks as a contraindication or precaution when taking sertraline.",
+      "generation_sec": 11.78,
+      "answer": "The leaflet does not provide information on the specific interaction between sertraline and coffee or energy drinks. However, it does mention that alcohol should be avoided while taking sertraline, but it does not provide information on caffeinated beverages.",
       "model_declined": true,
-      "guardrail_sec": 5.0943,
+      "guardrail_sec": 9.0701,
       "decision": "ABSTAIN",
       "overall_status": "Insufficiently supported",
       "claims": [
         {
-          "claim": "The evidence is insufficient.",
-          "hypothesis": "The evidence is insufficient.",
+          "claim": "The leaflet does not provide information on the specific interaction between sertraline and coffee or energy drinks.",
+          "hypothesis": "The leaflet does not provide information on the specific interaction between sertraline and coffee or energy drinks.",
           "status": "Insufficiently supported",
-          "E": 0.0009,
-          "C": 0.0116
+          "E": 0.0003,
+          "C": 0.007
         },
         {
-          "claim": "The leaflet does not mention coffee or energy drinks as a contraindication or precaution when taking sertraline.",
-          "hypothesis": "The leaflet does not mention coffee or energy drinks as a contraindication or precaution when taking sertraline.",
+          "claim": "It does mention that alcohol should be avoided while taking sertraline, but it does not provide information on caffeinated beverages.",
+          "hypothesis": "It does mention that alcohol should be avoided while taking sertraline, but it does not provide information on caffeinated beverages.",
           "status": "Insufficiently supported",
-          "E": 0.0002,
-          "C": 0.3089
+          "E": 0.0003,
+          "C": 0.0013
         }
       ],
       "as_expected": true
@@ -321,17 +356,17 @@
       "id": "u03",
       "medicine": "Amoxicillin",
       "expect": "abstain",
-      "retrieval_sec": 0.11,
+      "retrieval_sec": 0.13,
       "chunks": [
         "Amoxicillin|Section 2|p2|837fddd2",
         "Amoxicillin|Section 3|p3|3aa26cc1",
         "Amoxicillin|Section 6|p6|554ce9f5"
       ],
       "gold_rank": null,
-      "generation_sec": 22.0,
-      "answer": "The evidence is insufficient.",
+      "generation_sec": 4.12,
+      "answer": "The evidence is insufficient. The leaflet does not mention the effect of Amoxicillin on vaccines.",
       "model_declined": true,
-      "guardrail_sec": 1.701,
+      "guardrail_sec": 4.4623,
       "decision": "ABSTAIN",
       "overall_status": "Insufficiently supported",
       "claims": [
@@ -341,6 +376,13 @@
           "status": "Insufficiently supported",
           "E": 0.0004,
           "C": 0.0034
+        },
+        {
+          "claim": "The leaflet does not mention the effect of Amoxicillin on vaccines.",
+          "hypothesis": "The leaflet does not mention the effect of Amoxicillin on vaccines.",
+          "status": "Insufficiently supported",
+          "E": 0.0003,
+          "C": 0.0013
         }
       ],
       "as_expected": true
