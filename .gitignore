@@ -8,13 +8,14 @@ __pycache__/
 venv/
 .venv/
 
-# ---- النشرات (PDF): حقوقها للشركات، و build_corpus.py بينزّلها من جديد ----
-# (الروابط و SHA-256 موجودين بـ manifest.csv، وهو بينرفع)
-data/medical/raw/*.pdf
+# ---- النشرات (PDF) ----
+# الـ 31 نشرة بـ data/medical/raw بينرفعوا (من 11 نوفمبر): الـ repo خاص، وهيك الفريق كله
+# بيشتغل على نفس الملفات بالزبط (بصماتهم SHA-256 بـ manifest.csv). حقوقها للشركات، فإذا
+# صار الـ repo عام لازم ترجع تنشال. النسخ القديمة المكررة ما بترفع:
 data/medical/raw_archive_before_corpus_fix/
 data/raw_leaflets/
 
 # ---- ملفات بتنعمل من جديد لما تشغلي الكود ----
-data/medical/processed/
+# data/medical/processed بينرفع كامل: الـ chunks، تقرير الـ ingestion، والنص اللي قبل القسم الأول.
 data/processed/
 data/vector_db/

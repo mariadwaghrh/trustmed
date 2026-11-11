@@ -1,0 +1,32 @@
+filename,medicine,chunks,S1,S2,S3,S4,S5,S6,toc_removed,unassigned_chars,front_page_chunks,ifu_chunks,tables_read_by_row,revision_date,revision_source,warnings
+alendronic_acid.pdf,Alendronic Acid,21,2,7,3,6,1,2,True,654,0,0,0,05/2026,leaflet,OK
+amlodipine.pdf,Amlodipine,18,1,6,3,5,1,2,True,629,0,0,0,06/2025,leaflet,OK
+amoxicillin.pdf,Amoxicillin,24,1,5,5,8,1,4,True,648,0,0,0,10/2025,leaflet,OK
+apixaban.pdf,Apixaban,28,2,7,7,8,1,3,True,660,0,0,0,September 2026,leaflet,OK
+aspirin.pdf,Aspirin,20,2,9,3,3,1,2,True,657,0,0,0,March 2025,leaflet,OK
+atorvastatin.pdf,Atorvastatin,28,1,10,2,6,2,7,True,860,0,0,0,10/2025,leaflet,OK
+bisoprolol.pdf,Bisoprolol,22,1,7,5,4,1,4,True,655,0,0,0,10/2025,leaflet,OK
+cetirizine.pdf,Cetirizine,17,1,5,3,4,1,3,True,741,0,0,0,02/2024,leaflet,OK
+ciprofloxacin.pdf,Ciprofloxacin,38,2,19,3,9,1,4,True,690,0,0,0,March 2026,leaflet,OK
+clarithromycin.pdf,Clarithromycin,26,1,9,5,7,1,3,True,714,0,0,0,10/2026,leaflet,OK
+clopidogrel.pdf,Clopidogrel,23,3,8,3,5,1,3,True,668,0,0,0,10/2025,leaflet,OK
+fluconazole.pdf,Fluconazole,28,3,10,6,5,1,3,True,664,0,0,3,January 2024,leaflet,OK
+fluoxetine.pdf,Fluoxetine,37,2,18,5,6,1,2,True,2215,3,0,0,07/2022,leaflet,OK
+furosemide.pdf,Furosemide,21,1,9,2,6,1,2,True,594,0,0,0,05/2025,leaflet,OK
+gliclazide.pdf,Gliclazide,24,1,12,4,4,1,2,True,665,0,0,0,06/2022,leaflet,OK
+ibuprofen.pdf,Ibuprofen,45,1,19,10,11,1,3,True,677,0,0,0,10/2025,leaflet,OK
+lamotrigine.pdf,Lamotrigine,39,2,15,6,12,1,3,False,976,0,0,0,07/2026,leaflet,OK
+levothyroxine.pdf,Levothyroxine,25,1,12,6,3,1,2,True,881,0,0,0,October 2026,leaflet,OK
+metformin.pdf,Metformin,25,2,11,4,4,1,3,True,825,0,0,0,03/2025,leaflet,OK
+methotrexate.pdf,Methotrexate,37,1,18,5,10,1,2,True,657,0,0,0,10/2026,leaflet,OK
+naproxen.pdf,Naproxen,26,1,11,3,7,1,3,True,656,0,0,0,10/2025,leaflet,OK
+omeprazole.pdf,Omeprazole,27,2,9,6,7,1,2,True,735,0,0,0,November 2025,leaflet,OK
+paracetamol.pdf,Paracetamol,12,1,5,2,2,1,1,True,594,0,0,0,July 2025,leaflet,OK
+phenoxymethylpenicillin.pdf,Phenoxymethylpenicillin,17,2,4,3,4,2,2,True,737,0,0,0,October 2023,leaflet,OK
+prednisolone.pdf,Prednisolone,24,1,9,3,5,1,2,True,1718,3,0,0,10/2025,leaflet,OK
+ramipril.pdf,Ramipril,30,2,12,3,8,1,4,True,658,0,0,0,July 2026,leaflet,OK
+salbutamol.pdf,Salbutamol,25,1,4,7,2,2,2,True,838,0,7,7,January 2026,leaflet,OK
+sertraline.pdf,Sertraline,40,2,18,4,11,1,4,True,691,0,0,0,June 2026,leaflet,OK
+simvastatin.pdf,Simvastatin,30,3,12,3,6,1,5,True,766,0,0,0,05/2026,leaflet,OK
+tramadol.pdf,Tramadol,33,1,15,5,7,2,3,False,1034,0,0,0,10/2026,leaflet,OK
+warfarin.pdf,Warfarin,27,1,15,3,5,1,2,True,658,0,0,2,April 2026,leaflet,OK
