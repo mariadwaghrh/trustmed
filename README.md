@@ -22,7 +22,6 @@ trustmed/
 │   │   # Stage A: تجهيز النشرات (§3.3–3.6)
 │   ├── build_corpus.py         # بيبني مجموعة الـ 31 نشرة (31 مادة فعالة، 23 فئة، 837 chunk) وبيكتب الـ manifest
 │   ├── ingestion.py            # قراءة الـ PDF بالترتيب، الأقسام الستة، الجداول، والتقطيع لـ chunks
-│   ├── explain_ingestion.py    # للتعلّم: بيوري شو بيعمل ingestion.py بنشرة وحدة، خطوة خطوة (ما بيحفظ إشي)
 │   ├── populate_postgres.py    # embeddings (all-MiniLM-L6-v2) + PostgreSQL/pgvector + فهرس HNSW
 │   ├── inspect_postgres.py     # فحص اللي انحفظ بالداتابيس
 │   │
@@ -38,6 +37,8 @@ trustmed/
 │
 ├── docs/
 │   └── validation/             # فحص الاستخراج (§3.4): جدول النشرات، سجل الأخطاء، صور قبل/بعد
+│
+├── explanation/                # للفريق بس، مش جزء من النظام: دليل لفهم كل سكربت + أداة بتشرح الـ ingestion خطوة خطوة
 │
 ├── evaluation/                 # (GP2) سكريبتات نتائج الفصل الخامس
 ├── app.py                      # (GP2) الواجهة (Streamlit)

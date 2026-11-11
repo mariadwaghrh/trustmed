@@ -1,14 +1,15 @@
-# D:\Trustmed\src\explain_ingestion.py
+# D:\Trustmed\explanation\explain_ingestion.py
 # =====================================================================
-# Learning tool: shows what ingestion.py does to ONE leaflet, step by step,
-# with the real output of each step. Nothing is saved; nothing in the corpus changes.
+# Study tool for the team. It is not part of the system and nothing imports it.
+# It shows what src/ingestion.py does to ONE leaflet, step by step, with the real
+# output of each step. Nothing is saved; nothing in the corpus changes.
 #
 # Usage:
-#   python src/explain_ingestion.py                    (paracetamol, the shortest leaflet)
-#   python src/explain_ingestion.py warfarin           (any leaflet name from data/medical/raw)
-#   python src/explain_ingestion.py warfarin --section 3
+#   python explanation/explain_ingestion.py                    (paracetamol, the shortest leaflet)
+#   python explanation/explain_ingestion.py warfarin           (any leaflet name from data/medical/raw)
+#   python explanation/explain_ingestion.py warfarin --section 3
 #
-# Read it next to ingestion.py: each step below names the function that does it.
+# Read it next to src/ingestion.py: each step below names the function that does it.
 # =====================================================================
 import os
 import re
@@ -16,7 +17,8 @@ import sys
 import argparse
 import textwrap
 
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+# The system's code lives in src/, one folder up from here.
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
