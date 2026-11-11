@@ -57,11 +57,33 @@
 ## 3. `src/ingestion.py` (991 سطر، الأكبر)
 
 - **شو بيعمل:** بيقرا الـ PDF بترتيب القراءة الصح (عمود عمود)، بيلاقي الأقسام الستة، وبيقطّع كل قسم لـ chunks.
-- **شوفوه بعينكم:** `python explanation/explain_ingestion.py warfarin --section 3`
+- **شوفوه بعينكم:** الأداة بتعرض 8 خطوات على نشرة حقيقية. الأسهل خطوة خطوة:
+  - `python explanation/explain_ingestion.py paracetamol` : كل الخطوات على أقصر نشرة.
+  - `python explanation/explain_ingestion.py warfarin --step 3` : الجداول، قبل وبعد.
+  - `python explanation/explain_ingestion.py fluoxetine --step 6` : الصفحة الأولى اللي بتنحفظ.
+  - `python explanation/explain_ingestion.py salbutamol --step 6` : تعليمات البخاخ.
+  - `python explanation/explain_ingestion.py warfarin --step 5 --section 2` : الـ chunks تبعت قسم معيّن.
 - **صح إذا:**
   - `data/medical/processed/ingestion_report.csv`: 31 نشرة، كل وحدة فيها الأقسام الستة، وعمود warnings كله OK.
   - مجموع الـ chunks: 837.
 - **بالتفصيل:** `find_section_headings` و `chunk_section_text_cleanly`
+
+**الخطوات الثمانية:**
+
+1. بنقرا الـ PDF بترتيب القراءة الصح، عمود عمود.
+2. بنشيل اللي مش من النشرة: أرقام الصفحات وعلامات الطباعة.
+3. الجداول بنقراها صف صف، وكل صف بينكتب بسطر واحد مع عناوين أعمدته.
+4. بنلاقي الأقسام الستة، وبنشيل قائمة المحتويات.
+5. بنقطّع كل قسم لـ chunks: 200 token مع تداخل 40.
+6. اللي برّا الأقسام الستة: المقدمة ما بتنحفظ إلا إذا فيها معلومة مش موجودة بالأقسام، وتعليمات الجهاز بتصير قسم لحالها.
+7. كل chunk بتاخد معها اسم الدوا، القسم، الصفحة، وتاريخ المراجعة.
+8. بنكتب تقرير فحص لكل نشرة.
+
+**كيف تعاملتوا مع الجداول؟**
+الـ PDF بيخزّن الجدول عمود عمود، فاسم الأكل بيبعد عن النصيحة تبعته. إحنا بنلاقي الجدول وبنقراه صف صف، وبنكتب كل صف هيك: `عنوان العمود: الخانة | عنوان العمود: الخانة`. مثال من warfarin: `Increases effect of Warfarin: Large amounts of alcohol | What to do: Only drink small amounts whilst taking warfarin.`
+
+**شو بيصير بالنص اللي قبل القسم الأول؟**
+ما بينحفظ، لأنه مقدمة عامة بتتكرر بكل نشرة. بينحط بملف `unassigned_text.json` عشان حدا يراجعه بالعين. الاستثناء نشرتين (fluoxetine و prednisolone): المقدمة فيها معلومة مش موجودة بالأقسام، فانحفظت كقسم اسمه "Front page".
 
 **ليش بنشيل قائمة المحتويات؟**
 لأنها بتكرر عناوين الأقسام الستة، فالكود ممكن يحسبها هي العناوين الحقيقية.
