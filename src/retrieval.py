@@ -1,5 +1,6 @@
 # D:\Trustmed\src\retrieval.py
 import subprocess
+import time
 import psycopg2
 from sentence_transformers import SentenceTransformer
 
@@ -46,18 +47,26 @@ class PostgresRetriever:
         return detected_ip if detected_ip else DB_HOST
 
     def _connect(self):
-        for host_candidate in [self.wsl_ip, DB_HOST, "localhost"]:
-            try:
-                return psycopg2.connect(
-                    host=host_candidate,
-                    port=DB_PORT,
-                    dbname=DB_NAME,
-                    user=DB_USER,
-                    password=DB_PASSWORD,
-                    connect_timeout=3
-                )
-            except Exception:
-                continue
+        # _ensure_wsl_postgres keeps WSL awake for only 5 minutes (sleep 300). After that WSL can shut
+        # down and take PostgreSQL with it, which broke runs longer than 5 minutes. So if no host
+        # answers, start PostgreSQL again and retry, instead of failing.
+        for attempt in range(3):
+            for host_candidate in [self.wsl_ip, DB_HOST, "localhost"]:
+                try:
+                    return psycopg2.connect(
+                        host=host_candidate,
+                        port=DB_PORT,
+                        dbname=DB_NAME,
+                        user=DB_USER,
+                        password=DB_PASSWORD,
+                        connect_timeout=3
+                    )
+                except Exception:
+                    continue
+            if attempt < 2:
+                print("   (PostgreSQL not answering: starting it again in WSL...)")
+                self.wsl_ip = self._ensure_wsl_postgres()
+                time.sleep(5)
         raise RuntimeError("Could not connect to PostgreSQL in WSL or localhost.")
 
     def retrieve(self, query: str, medicine: str = None, top_k: int = None) -> list[dict]:

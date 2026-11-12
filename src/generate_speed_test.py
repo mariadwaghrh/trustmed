@@ -33,25 +33,10 @@ NS = 1e9                 # Ollama بيرجع الأوقات بالنانو ثا�
 
 
 def timed_answer(generator, question, chunks):
-    """بيرجع الجواب + أرقام السرعة من Ollama نفسه."""
-    chain = generator.prompt_template | generator.llm
-    t0 = time.perf_counter()
-    resp = chain.invoke({"context": generator.format_context(chunks), "question": question})
-    wall = time.perf_counter() - t0
-    meta = getattr(resp, "response_metadata", {}) or {}
-    prompt_tok = meta.get("prompt_eval_count") or 0
-    answer_tok = meta.get("eval_count") or 0
-    read_s = (meta.get("prompt_eval_duration") or 0) / NS
-    write_s = (meta.get("eval_duration") or 0) / NS
-    return {
-        "answer": resp.content.strip(),
-        "prompt_tokens": prompt_tok,
-        "answer_tokens": answer_tok,
-        "reading_sec": round(read_s, 1),
-        "writing_sec": round(write_s, 1),
-        "total_sec": round(wall, 1),
-        "writing_speed_tok_per_sec": round(answer_tok / write_s, 2) if write_s else 0,
-    }
+    """The answer plus Ollama's own speed numbers (now computed inside generate.py, so both scripts agree)."""
+    r = generator.generate_with_stats(question, chunks)
+    r.pop("hit_length_cap", None)   # keep the same CSV columns as before
+    return r
 
 
 def run():

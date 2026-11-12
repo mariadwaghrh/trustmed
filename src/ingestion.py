@@ -2,31 +2,28 @@
 # =====================================================================
 # TrustMed — Stage A: Ingestion (Section 3.4 of the proposal)
 #
-# الخطوات:
-#   1) نقرأ النص من الـ PDF بترتيب القراءة الصحيح (عمودين)        -> extract_ordered_blocks
-#   2) ننظف سطور الطباعة (Half Fold: 300 mm ...)                  -> is_artwork_line / clean_line
-#   3) نلاقي عناوين الأقسام الستة، ونشيل الفهرس (In this leaflet)   -> find_section_headings
-#   4) نقطع كل قسم chunks (200 توكن، تداخل 40)                      -> chunk_section_text_cleanly
-#   5) نسجل لكل chunk: القسم، صفحة البداية والنهاية، تاريخ المراجعة
-#   6) نطلع تقرير فحص لكل نشرة (ingestion_report.csv)
+# What this file does: turns each leaflet PDF into small, labelled text pieces
+# ("chunks") that the search engine can find later.
 #
-# التغيير عن النسخة القديمة (ليش):
-#   - القديمة كانت تتلخبط بالفهرس: بنشرتين (Atorvastatin 2, Ramipril 2) كل
-#     القسم 2 انحط تحت Section 6. هلأ الفهرس بينكشف وبينشال قبل التقسيم.
-#   - القديمة كانت تعطي كل chunks القسم نفس رقم الصفحة (أول صفحة بالقسم).
-#     هلأ كل chunk إله page و page_end الحقيقيين.
-#   - تاريخ المراجعة بينقرأ من النشرة نفسها بدل ما يكون مكتوب باليد.
-#   - النص اللي قبل القسم 1 (المقدمة) ما بيروح للـ index، بس بيتسجل بملف
-#     (Section 3.4: "logged for manual inspection rather than discarded silently").
+# The pipeline, in order (function names on the right):
+#   1) Read the PDF text in the correct reading order (two columns)   -> extract_ordered_blocks
+#   2) Remove printer marks that are not part of the leaflet           -> clean_line, _artwork_filter
+#      (e.g. "Half Fold: 300 mm", barcodes, approval boxes)
+#   3) Find the six standard section headings, and drop the            -> find_section_headings
+#      "What is in this leaflet" table of contents
+#   4) Cut each section into chunks of 200 tokens, overlapping by 40   -> chunk_section_text_cleanly
+#   5) Label every chunk: section, first and last page, revision date  -> chunk_document
+#   6) Write a check report for every leaflet (ingestion_report.csv)   -> run_full_ingestion
 #
-# تصليحات فحص الاستخراج (§3.4) على الـ 20 نشرة — كل وحدة لقيناها بصفحة حقيقية:
-#   - الجداول بتنقرأ صف صف (Warfarin: جدول الأكل والشرب كان ينقرأ عمود عمود)
-#   - العناوين العريضة بتقسم الصفحة لشرايح (Omeprazole: الـ header كان ينحشر بنص جملة)
-#   - النص العمودي (أكواد المطبعة) بينشال (Paracetamol, Simvastatin)
-#   - الـ header/footer المكرر بنفس المكان بكل الصفحات بينشال (جملة البروبوزل بالحرف)
-#   - جدول توقيعات المطبعة بينشال (Phenoxymethylpenicillin)
-#   - الكلمات القصيرة الحقيقية ("or", "it", "6)") ما عادت تنشال
-#   - تعليمات استعمال البخاخ بعد القسم 6 بتاخد اسم "Instructions for use" (Salbutamol)
+# Why so many special rules: every rule below was added because the §3.4 extraction
+# check found a real error in a real leaflet. The leaflet that caused each rule is named
+# next to it, so the rule can be traced back to the error log
+# (docs/validation/extraction_error_log.csv).
+#
+# Output files (data/medical/processed/):
+#   trustmed_leaflets_chunks.json  the chunks (input for populate_postgres.py)
+#   unassigned_text.json           text found before section 1 (kept for manual inspection)
+#   ingestion_report.csv           one row per leaflet: chunks per section, warnings
 # =====================================================================
 import sys
 import os
@@ -51,66 +48,69 @@ except ImportError:
         EMBEDDING_MODEL_NAME, CHUNK_SIZE, CHUNK_OVERLAP, MAX_TOKEN_LIMIT
     )
 
-# الـ tokenizer لازم يكون نفس تبع موديل الـ embedding (all-MiniLM-L6-v2)
-# ملاحظة: شلنا تحميل موديل الـ embedding من هون، لأنه ما كان مستخدم بهاد الملف
-# (الـ embedding بيصير بـ populate_postgres.py)، فكان بس بيبطّئ التشغيل.
+# Token counts must use the same tokenizer as the embedding model (all-MiniLM-L6-v2),
+# otherwise a "200-token" chunk could be too long for the model.
+# Only the tokenizer is loaded here; the embedding itself happens in populate_postgres.py.
 print(f"🚀 Loading tokenizer ({EMBEDDING_MODEL_NAME})...")
 tokenizer = AutoTokenizer.from_pretrained(EMBEDDING_MODEL_NAME)
 
 
 # =====================================================================
-# 1) تنظيف سطور الطباعة (artwork / printer marks)
+# 1) Cleaning printer marks out of single lines
 # =====================================================================
-# هاي سطور بتكون بملف الطباعة مش بالنشرة نفسها، ولقيناها فعلاً بالـ chunks:
+# Print-ready PDFs contain text for the printer, not for the patient. These were found inside chunks:
 #   "Half Fold: 300 mm", "Black A/s: 130 x 600 mm", "150mm 150mm",
 #   "Product Name Packaging Development ... Artist: 40397",
 #   "Black Version: 08 Date & Time: 27.02.2025 ... Submission Code: N06739_u12"
-# انتبهي: ما بنشيل أي "mm" — قياسات الحبة (مثلاً "9.70 mm length") معلومات حقيقية.
+# Careful: not every "mm" is a printer mark. Tablet sizes ("9.70 mm length") are real information.
+
+# Printer marks that appear in the middle of a line: removed, the rest of the line is kept.
 ARTWORK_INLINE = re.compile(
     r"half\s*fold\s*:?\s*\d+\s*mm"
     r"|black\s+a/s\s*:?\s*\d+\s*x\s*\d+\s*mm"
     r"|\b\d{2,4}\s?mm(?:\s+\d{2,4}\s?mm)+\b"
-    # أكواد نسخة الطباعة اللي لقيناها جوا الجمل: "before you V040 have", "P1540397"
+    # Artwork version codes found inside sentences: "before you V040 have", "P1540397"
     r"|\bV0\d{2}\b|\bP15[0-9X]{5}\b"
-    # مقاس ورقة الطباعة جوا جملة ("folded size 150 x 300 mm") — 3 خانات، فقياس الحبة ما بيتأثر
+    # Paper size inside a sentence ("folded size 150 x 300 mm"). Needs 3 digits, so tablet sizes are safe.
     r"|\b\d{3}\s*x\s*\d{3,4}\s*mm\b",
     re.IGNORECASE,
 )
+# Lines that are printer information from start to end: the whole line is dropped.
 ARTWORK_LINE = re.compile(
     r"^(?:pharmacode.*|black|cyan|magenta|yellow|"
     r"\d{2,4}\s?mm|"
     r"(?:black\s+)?version\s*:.*|date\s*&\s*time.*|submission\s+code\s*:.*|"
     r"product\s+name.*|packaging\s+development.*|team\s+leader.*|dimensions\s+\d.*|"
     r"initiator.*|artist\s*:.*|additional\s+information\s*:.*|supersede\s+item\s+code.*|"
-    # صندوق معلومات المطبعة (Ramipril 2): "Component", "Item Code", "No. of Colours : 01", "Sign / Date"
+    # Printer information box (old Ramipril 2): "Component", "Item Code", "No. of Colours : 01", "Sign / Date"
     r"component|item\s+code.*|no\.?\s+of\s+colou?rs.*|sign\s*/\s*date|"
     r"\d{1,2}\.\d{1,2}\.\d{4}\s*&.*|uk\s+national|reason\s+of\s+issue.*|version\s+no\.?.*|"
     r"customer\s*/\s*country.*|reviewed\s*/\s*approved.*|"
-    # مقاس الورقة والوجه/الضهر ("150 x 600 mm", "Front page") وخانات فاضية بالتصميم ("XXXX")
+    # Paper size and side labels ("150 x 600 mm", "Front page"), and empty design boxes ("XXXX")
     r"\d{2,4}\s*x\s*\d{2,4}\s*mm|front\s+page|back\s+page|x{3,}|"
-    # أسفل الصفحة: "Page 1 of 6" و "Aspirin 300mg PIL UK 014"
+    # Page footers: "Page 1 of 6" and "Aspirin 300mg PIL UK 014"
     r"page\s+\d+\s+(?:of|/)\s+\d+|.{0,40}\bpil\s+uk\s+\d{2,4}|"
-    # رقم نسخة الملف بآخر النشرة (Simvastatin: "Ref: Ver. 2.0")
+    # File version number at the end of a leaflet (Simvastatin: "Ref: Ver. 2.0")
     r"(?:ref\s*:\s*)?ver\.?\s*\d+(?:\.\d+)*)$",
     re.IGNORECASE,
 )
-# بعض الـ PDFs بتكتب "ff", "fi", "fl" كحرف واحد مدموج (ligature): "side eﬀects", "leaﬂet".
-# لازم نرجعها حروف عادية، وإلا البحث والعناوين ما بيتعرفوا عليها.
+# Some PDFs store "ff", "fi", "fl" as a single joined character (a ligature): "side eﬀects", "leaﬂet".
+# They are turned back into normal letters, otherwise searches and heading detection miss them.
 LIGATURES = str.maketrans({"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi",
                            "ﬄ": "ffl", "ﬅ": "st", "ﬆ": "st"})
-# سطر كله كود طباعة (حروف كبيرة وأرقام بس، 7 خانات أو أكتر): "H1K73QAJ6", "M0319LAMUKNA-P1-002"
-# (case-sensitive عمداً، وبس إذا السطر كله كود — هيك "CYP2C9" و "E1521" جوا الجمل بيضلوا)
+# A line that is only a printer code (capitals and digits, 7+ characters): "H1K73QAJ6", "M0319LAMUKNA-P1-002".
+# Case-sensitive on purpose, and only when the whole line is the code, so "CYP2C9" or "E1521" in a sentence stay.
 CODE_ONLY_LINE = re.compile(r"^(?=[A-Z0-9\-_]*\d)[A-Z0-9][A-Z0-9\-_]{6,}$")
 
 
-# سطر قصير بينشال بس إذا ما فيه ولا حرف ولا رقم ("•", "-", "(") أو رقم لحاله ("3", "12", "3.").
-# القديم كان يشيل أي سطر طوله حرفين، فكان يضيع كلمات حقيقية انكسرت لسطر لحالها:
-# "or" (Omeprazole, Simvastatin)، "of"، "it" (Salbutamol)، و"6)" من "(listed in section 6)" (Warfarin).
+# A short line is dropped only if it has no letter or digit ("•", "-", "(") or is a lone number ("3", "12", "3.").
+# An earlier rule dropped every 2-character line and lost real words that the PDF broke onto their own line:
+# "or" (Omeprazole, Simvastatin), "of", "it" (Salbutamol), and "6)" from "(listed in section 6)" (Warfarin).
 LONE_NUMBER = re.compile(r"^\d{1,2}\.?$")
 
 
 def clean_line(line: str) -> str:
-    """ينظف سطر واحد: يوحّد المسافات ويشيل علامات الطباعة. بيرجع "" إذا السطر كله زبالة."""
+    """Clean one line: fix ligatures and spaces, remove printer marks. Returns "" if nothing useful is left."""
     line = re.sub(r"\s+", " ", line.translate(LIGATURES).strip())
     line = ARTWORK_INLINE.sub(" ", line)
     line = re.sub(r"\s+", " ", line).strip()
@@ -121,18 +121,22 @@ def clean_line(line: str) -> str:
 
 
 # =====================================================================
-# 2) استخراج النص بترتيب القراءة (نفس فكرتك القديمة — هي كانت صح)
+# 2) Reading the text in the right order
 # =====================================================================
+# A PDF stores text as "blocks" with x/y positions, not in reading order. Leaflets are usually
+# printed in two (sometimes four) columns, so the blocks must be re-ordered: left column top to
+# bottom, then right column.
 def detect_columns(text_blocks, page_width, page_height, max_block_width=None):
     """
-    بيلاقي الأعمدة من "الفراغات" بين النص:
-    لكل نقطة x بنجمع طول النص اللي فوقها. الأعمدة هي المناطق اللي فيها نص كتير،
-    والفراغ اللي بينهم هو الفاصل. القطع الصغيرة (متل مسطرة الألوان) ما بتأثر لأنها قصيرة.
-    بيرجع [(x_start, x_end), ...] من الشمال لليمين.
+    Find the columns of a page from the empty gaps between text.
+    For every x position, add up the height of the text above it. Columns are the x ranges with
+    a lot of text; the gaps between them separate the columns. Small items (like a colour bar)
+    do not matter because they are short.
+    Returns [(x_start, x_end), ...] from left to right.
     """
     width = int(page_width) + 1
     coverage = [0.0] * width
-    limit = max_block_width or 0.55 * page_width   # بلوك عريض (عنوان على عرض الصفحة) ما بيحدد عمود
+    limit = max_block_width or 0.55 * page_width   # a very wide block (a full-width title) does not define a column
     for x0, y0, x1, y1, _ in text_blocks:
         if (x1 - x0) > limit:
             continue
@@ -144,7 +148,7 @@ def detect_columns(text_blocks, page_width, page_height, max_block_width=None):
         if c >= threshold and start is None:
             start = x
         elif c < threshold and start is not None:
-            if x - start >= 60:                 # العمود لازم يكون عريض شوي على الأقل
+            if x - start >= 60:                 # a column must be at least a little wide
                 columns.append((start, x))
             start = None
     return columns
@@ -157,11 +161,11 @@ def _median(values):
 
 def layout_columns(text_blocks, page_width, page_height):
     """
-    بيرجع (الأعمدة, عرض البلوك اللي منعتبره "عريض").
-    حالة خاصة (Naproxen / Phenoxymethylpenicillin): ورقة فيها وجهين، كل وجه عمودين.
-    سطور المقدمة والفهرس العريضة بتسكّر الفراغ بين عمودين، فبيطلعوا عمود واحد عريض.
-    إذا عمود طلع أعرض بكتير من التانيين، منعيد الحساب بدون البلوكات العريضة،
-    ومنقبل التقسيم الجديد بس إذا طلعت كل الأعمدة بعرض متقارب.
+    Returns (columns, width above which a block counts as "spanning").
+    Special case (Naproxen, Phenoxymethylpenicillin): a sheet with two sides, each with two columns.
+    Wide intro and table-of-contents lines bridge the gap between two columns, so they look like
+    one wide column. If one column is much wider than the others, the columns are recomputed
+    without the wide blocks, and the new split is accepted only if all columns come out about equally wide.
     """
     cols = detect_columns(text_blocks, page_width, page_height)
     default_span = 0.55 * page_width
@@ -177,7 +181,7 @@ def layout_columns(text_blocks, page_width, page_height):
 
 
 def order_by_columns(text_blocks, columns, page_width, span_width=None):
-    """البلوكات العريضة أولاً، بعدين كل عمود من فوق لتحت، والأعمدة من الشمال لليمين."""
+    """Spanning blocks first, then each column top to bottom, columns from left to right."""
     span = span_width or 0.55 * page_width
     spanning, per_col = [], [[] for _ in columns]
     for b in text_blocks:
@@ -185,7 +189,7 @@ def order_by_columns(text_blocks, columns, page_width, span_width=None):
             spanning.append(b)
             continue
         center = (b[0] + b[2]) / 2
-        # أقرب عمود لنص البلوك
+        # the column closest to the block's centre
         idx = min(range(len(columns)),
                   key=lambda i: 0 if columns[i][0] <= center <= columns[i][1]
                   else min(abs(center - columns[i][0]), abs(center - columns[i][1])))
@@ -196,27 +200,28 @@ def order_by_columns(text_blocks, columns, page_width, span_width=None):
     return ordered
 
 
-LAST_LAYOUT_NOTES = []   # الصفحات اللي أعمدتها مش متساوية بآخر نشرة انقرأت (للتقرير)
-LAST_TABLES = []         # الجداول اللي انقرأت صف صف بآخر نشرة: [(page, kind, rows)] (للتقرير)
+LAST_LAYOUT_NOTES = []   # pages of the last leaflet read whose columns were uneven (for the report)
+LAST_TABLES = []         # tables of the last leaflet read row by row: [(page, kind, rows)] (for the report)
 
 
-# صناديق تعليمات المطبعة (برا النشرة نفسها) — بنشيل البلوك كله.
-# لقيناها بـ Fluoxetine ("Front & Back Printing... 60 GSM Paper") و Gliclazide (صندوق KRKA بالسلوفيني).
+# Printer instruction boxes (outside the leaflet itself): the whole block is dropped.
+# Found in Fluoxetine ("Front & Back Printing... 60 GSM Paper") and Gliclazide (a KRKA box in Slovenian).
 ARTWORK_BLOCK = re.compile(
     r"record\s+number|front\s*&\s*back\s+printing|folded\s+size|\bgsm\s+paper|printing\s+clarity|"
-    # "pharma code" بمسافة كمان (Simvastatin: "small pharma code may appear on the front / back panel")
+    # "pharma code" with a space too (Simvastatin: "small pharma code may appear on the front / back panel")
     r"article\s+no\b|article\s+name|\bphc\b|pharma\s?code|black\s+u\b|woodfree|merilo|measure:\s*1:1|"
     r"dimenzije|izdelal|navodila|smer\s+branja|direction\s+of\s+reading|emb\.\s*mat|"
-    # "148 mm ± 0,5" = مقاس ورقة KRKA (فاصلة عشرية أوروبية). قياس حبة إنجليزي "5.2 mm ± 0.2 mm" ما بيتأثر
+    # "148 mm ± 0,5" is a KRKA paper size (European decimal comma). An English tablet size "5.2 mm ± 0.2 mm" is safe.
     r"(?:prva|druga)\s+stran|smer\s+vlaken|direction\s+on\s+fibre|packaging\s+design|\d+\s*mm\s*±\s*\d+,\d",
     re.IGNORECASE,
 )
-# سطر بيحدد آخر وجه النشرة بملف المطبعة: "150 x 600 mm / Front page" — اللي تحته جدول المطبعة (Fluoxetine)
+# A line marking the last side of the leaflet in a print file: "150 x 600 mm / Front page".
+# Everything below it is the printer's table (Fluoxetine).
 PANEL_LABEL = re.compile(r"\b\d{3}\s*x\s*\d{3,4}\s*mm\b[\s\S]{0,20}\b(?:front|back)\s+page\b", re.IGNORECASE)
 PHARMACODE_NUMBER = re.compile(r"^\s*\d{4,8}\s*$")
-# جدول التوقيعات بورقة البروفة (Phenoxymethylpenicillin): "Prepared By", "Sign.", "Date :", "Regulatory"...
-# كانت هالكلمات تنحشر بين العمودين جوا الأقسام 2 و3 و4. بنشيل البلوك بس إذا *كل* سطوره من هالنوع،
-# هيك "Marketing Authorisation Holder" أو جملة فيها "Date" ما بتتأثر.
+# The sign-off table of a proof sheet (Phenoxymethylpenicillin): "Prepared By", "Sign.", "Date :", "Regulatory"...
+# These words were landing between the two columns inside sections 2, 3 and 4. A block is dropped only if
+# *every* line is of this kind, so "Marketing Authorisation Holder" or a sentence with "Date" is not affected.
 APPROVAL_LINE = re.compile(
     r"^(?:sign\.?|date\s*:?|prepared\s+by|reviewed\s*(?:&|and)\s*checked\s+by|approved\s+by|"
     r"(?:pkg\.?\s+)?development|regulatory|marketing|c?qa|mah|artwork|ref\.?\s*artwork\s*:.*|"
@@ -228,10 +233,10 @@ APPROVAL_LINE = re.compile(
 
 def _artwork_filter(page, blocks):
     """
-    بيشيل اللي برا النشرة نفسها (§3.4 فحص القراءة لقى هدول):
-      1) أي بلوك برا الـ TrimBox (حدود الورقة الحقيقية) إذا ملف المطبعة محددها (Apixaban, Gliclazide)
-      2) كل اللي تحت سطر "NNN x NNN mm / Front page" (جدول المطبعة بالـ Fluoxetine)
-      3) أرقام الباركود الصغيرة بأعلى/أسفل الصفحة ("8870", "955709")
+    Drop blocks that are outside the leaflet itself (all found by the §3.4 reading check):
+      1) any block outside the TrimBox (the real paper edge) when the print file defines one (Apixaban, Gliclazide)
+      2) everything below a "NNN x NNN mm / Front page" line (the printer's table in Fluoxetine)
+      3) small barcode numbers at the top or bottom of the page ("8870", "955709")
     """
     W, H = page.rect.width, page.rect.height
     trim, media = page.trimbox, page.mediabox
@@ -252,9 +257,10 @@ def _artwork_filter(page, blocks):
 
 
 # ---------------------------------------------------------------------
-# 2-ب) قراءة البلوكات مع سطورها
+# 2b) Reading blocks together with their lines
 # ---------------------------------------------------------------------
-# نفس تقسيم get_text("blocks") بالزبط (فحصناه على الـ 20 نشرة)، بس مع مكان كل سطر واتجاهه وإذا هو bold
+# Same block split as get_text("blocks") (checked on the original 20 leaflets), but each line also keeps
+# its position, its direction and whether it is bold.
 TEXT_FLAGS = getattr(pymupdf, "TEXTFLAGS_BLOCKS", 0) or None
 
 
@@ -270,11 +276,11 @@ def _center(box):
 
 def _read_blocks(page):
     """
-    بلوكات الصفحة: [{"bbox", "text", "lines": [{"bbox", "text", "bold"}]}]
-    السطور المايلة/العمودية بتنشال: بالـ 20 نشرة كل سطر عمودي كان علامة مطبعة
-    ("Pharmacode", "Half Fold: 300 mm", "ZEN-A-0278325-3t-GB-EX")، ولا مرة كان نص من النشرة.
-    (بالـ Paracetamol كان كود المطبعة العمودي يلزق بآخر القسم 6، وبالـ Simvastatin كلمة
-    "Simvastatin" العمودية كانت تنحشر بنص القسم 2.)
+    The blocks of one page: [{"bbox", "text", "lines": [{"bbox", "text", "bold"}]}]
+    Rotated or vertical lines are dropped: in the original 20 leaflets every vertical line was a printer
+    mark ("Pharmacode", "Half Fold: 300 mm", "ZEN-A-0278325-3t-GB-EX"), never leaflet text.
+    (In Paracetamol a vertical printer code was glued to the end of section 6; in Simvastatin the vertical
+    word "Simvastatin" landed in the middle of section 2.)
     """
     blocks = []
     for b in page.get_text("dict", flags=TEXT_FLAGS)["blocks"]:
@@ -285,7 +291,7 @@ def _read_blocks(page):
             text = "".join(s["text"] for s in l["spans"])
             if not text.strip():
                 continue
-            if l["dir"][0] < 0.99:                      # مش أفقي من الشمال لليمين
+            if l["dir"][0] < 0.99:                      # not horizontal, left to right
                 rotated = True
                 continue
             spans = [s for s in l["spans"] if s["text"].strip()]
@@ -299,9 +305,9 @@ def _read_blocks(page):
 
 def _mark_running_headers(pages_blocks):
     """
-    §3.4 بالبروبوزل: "Running headers and footers are removed by discarding blocks that repeat
-    at the same coordinates across pages". بلوك قصير بنفس النص (الأرقام ما بتفرق، يعني
-    "Page 1 of 6" = "Page 2 of 6") وبنفس المكان على صفحتين أو أكثر = header/footer.
+    §3.4 of the proposal: "Running headers and footers are removed by discarding blocks that repeat
+    at the same coordinates across pages". A short block with the same text (digits ignored, so
+    "Page 1 of 6" = "Page 2 of 6") in the same place on two or more pages is a header or footer.
     """
     items = []
     for pn, blocks in enumerate(pages_blocks):
@@ -318,24 +324,25 @@ def _mark_running_headers(pages_blocks):
 
 
 def prepare_document(doc):
-    """معلومات على مستوى النشرة كلها (بتنحسب مرة وحدة قبل ما نرتب الصفحات)."""
+    """Information about the whole leaflet, computed once before the pages are ordered."""
     pages_blocks = [_read_blocks(doc[i]) for i in range(len(doc))]
     _mark_running_headers(pages_blocks)
     return {"blocks": pages_blocks, "table": None, "tables": []}
 
 
 # ---------------------------------------------------------------------
-# 2-ج) الجداول: صف صف بدل عمود عمود
+# 2c) Tables: read row by row instead of column by column
 # ---------------------------------------------------------------------
-# البروبوزل (§3.4): "Multi-column layouts, nested warning boxes, and dosage tables can produce badly
-# ordered output". بالـ Warfarin الجدول انقرأ عمود عمود: "Cranberry juice" بمكان و
-# "Don't drink cranberry juice" بمكان تاني، وعمود كامل طلع بعد فقرة "Check with your doctor first".
-# الحل: find_tables (نفس خوارزمية pdfplumber، اللي البروبوزل حاطه كـ fallback) ومنقرأ الجدول صف صف.
+# The proposal (§3.4): "Multi-column layouts, nested warning boxes, and dosage tables can produce badly
+# ordered output". In Warfarin the food table was read column by column: "Cranberry juice" ended up in
+# one place and "Don't drink cranberry juice" in another, and a whole column came after the paragraph
+# "Check with your doctor first".
+# The fix: find_tables (the same algorithm as pdfplumber, the proposal's fallback parser), read row by row.
 SECTION_HEADING_LINE = re.compile(r"^\s*[1-6]\s*[.)]?\s+(?:what|how|possible|contents)\b", re.IGNORECASE)
 
 
 def _table_columns(t):
-    """حدود كل عمود [(x0, x1)] من خلايا الجدول"""
+    """The x range [(x0, x1)] of every table column, taken from its cells."""
     cols = []
     for j in range(t.col_count):
         cells = [r.cells[j] for r in t.rows if j < len(r.cells) and r.cells[j]]
@@ -355,8 +362,9 @@ def _col_index(line, cols):
 
 def _data_table_rows(lines, cols):
     """
-    صفوف جدول البيانات. جدول الـ Warfarin ما فيه خطوط بين الصفوف، فمنعرف بداية كل صف
-    من بداية الفقرات بالأعمدة (ما عدا آخر عمود "What to do" اللي ممكن يكون فيه أكتر من فقرة).
+    The rows of a data table. The Warfarin table has no lines between rows, so each row start is found
+    from where paragraphs begin in the columns (except the last column, "What to do", which can hold
+    more than one paragraph per row).
     """
     n = len(cols)
     heights = sorted(l["bbox"][3] - l["bbox"][1] for l in lines)
@@ -390,12 +398,13 @@ def _format_row(header, cells):
 
 def _linearise_tables(page, page_num, blocks, state):
     """
-    بيرجع (البلوكات بدون سطور الجداول, [بلوك لكل جدول بسطوره المرتبة]).
-    منقبل بس 3 أنواع، والباقي (إطار البوستر كله مثلاً) ما منلمسه:
-      1) جدول بيانات: أول صف عناوين قصيرة bold بكل الأعمدة -> كل صف: "عنوان: خلية | عنوان: خلية"
-      2) تكملة جدول بيانات من الصفحة اللي قبل (نفس الأعمدة، بأول الصفحة) -> نفس العناوين،
-         والصف اللي انقطع بين الصفحتين بيتلزق ("green leafy" + "vegetables contain large amounts of vitamin K")
-      3) جدول تخطيط صغير (مربعات خطوات البخاخ بـ Salbutamol) -> خلية خلية من الشمال لليمين
+    Returns (the blocks without the table lines, [one block per table with its lines in order]).
+    Only 3 kinds of table are accepted; anything else (for example a frame around the whole page) is left alone:
+      1) a data table: the first row holds short bold headers in every column -> each row becomes
+         "header: cell | header: cell"
+      2) the rest of a data table from the previous page (same columns, at the top of the page) -> same headers,
+         and a row split across the two pages is joined back ("green leafy" + "vegetables contain large amounts of vitamin K")
+      3) a small layout table (the inhaler step boxes in Salbutamol) -> cell by cell, left to right
     """
     try:
         found = page.find_tables().tables
@@ -436,7 +445,7 @@ def _linearise_tables(page, page_num, blocks, state):
             for k, cells in enumerate(rows):
                 if (continues and k == 0 and not cells[0] and anchors and anchors[0] - y0 <= 15
                         and prev.get("last") is not None):
-                    prev_lines, idx, prev_cells = prev["last"]          # الصف المقطوع: بنكمّله بمكانه
+                    prev_lines, idx, prev_cells = prev["last"]          # the split row: completed in its original place
                     for j, c in enumerate(cells):
                         prev_cells[j] = (prev_cells[j] + " " + c).strip()
                     prev_lines[idx] = _format_row(header, prev_cells)
@@ -444,12 +453,12 @@ def _linearise_tables(page, page_num, blocks, state):
                 out.append(_format_row(header, cells))
                 last = (out, len(out) - 1, cells)
         else:
-            # جدول تخطيط: بس إذا صف واحد فيه خليتين أو أكتر. حدود الصفوف من find_tables مش دايماً
-            # مظبوطة (جدول الدول بآخر Sertraline طلعت حدوده مزحوطة)، بس بصف واحد ما بتفرق.
+            # Layout table: only a single row with two or more cells. Row edges from find_tables are not
+            # always exact (the country table at the end of Sertraline came out shifted), but with one row it doesn't matter.
             if t.row_count != 1 or sum(1 for c in t.rows[0].cells if c) < 2:
                 continue
             kind = "layout"
-            cells = [c for r in t.rows for c in r.cells if c]          # بالترتيب: صف صف، من الشمال لليمين
+            cells = [c for r in t.rows for c in r.cells if c]          # in order: row by row, left to right
             per_cell = [[] for _ in cells]
             for l in tlines:
                 cx, cy = _center(l["bbox"])
@@ -461,7 +470,7 @@ def _linearise_tables(page, page_num, blocks, state):
             for cl in per_cell:
                 out += [l["text"] for l in sorted(cl, key=lambda l: (l["bbox"][1], l["bbox"][0]))]
 
-        # سطور الجدول بتطلع من بلوكاتها الأصلية (والبلوك بيصغر عحسب اللي ضل فيه)
+        # The table lines are taken out of their original blocks (a block shrinks to what is left in it)
         ids = {id(l) for l in tlines}
         remaining = []
         for b in blocks:
@@ -482,10 +491,10 @@ def _linearise_tables(page, page_num, blocks, state):
 
 def ordered_page_blocks(page, page_num: int = 0, state: dict = None):
     """
-    بيرجع بلوكات الصفحة بالترتيب الصحيح: [(x0, y0, x1, y1, [lines]), ...]
-    إذا الصفحة عمودين: كل "شريحة" بين العناوين العريضة بتنقرأ العمود الشمال بعدين اليمين.
-    state = معلومات النشرة كلها (prepare_document). None = الصفحة لحالها.
-    (منفصلة عن extract_ordered_blocks عشان نقدر نرسم الترتيب على الصفحة ونفحصه بالعين — §3.4)
+    The blocks of one page in reading order: [(x0, y0, x1, y1, [lines]), ...]
+    On a two-column page, each "slice" between full-width titles is read left column first, then right.
+    state = information about the whole leaflet (prepare_document). None = this page on its own.
+    (Kept separate from extract_ordered_blocks so the order can be drawn on the page and checked by eye, §3.4.)
     """
     if state is None:
         state = {"blocks": {page_num: _read_blocks(page)}, "table": None, "tables": []}
@@ -493,13 +502,13 @@ def ordered_page_blocks(page, page_num: int = 0, state: dict = None):
     kept = []
     for b in _artwork_filter(page, state["blocks"][page_num]):
         if b.get("running"):
-            continue                                   # header/footer مكرر بنفس المكان بكل الصفحات
+            continue                                   # header/footer repeated in the same place on every page
         if len(b["text"]) < 600 and ARTWORK_BLOCK.search(b["text"]):
-            continue                                   # صندوق مطبعة: بنشيله كامل
+            continue                                   # printer box: dropped whole
         lines = [{**l, "text": clean_line(l["text"])} for l in b["lines"]]
         lines = [l for l in lines if l["text"]]
         if not lines or all(APPROVAL_LINE.match(l["text"]) for l in lines):
-            continue                                   # جدول توقيعات المطبعة
+            continue                                   # printer sign-off table
         kept.append({"bbox": b["bbox"], "lines": lines})
 
     kept, table_blocks = _linearise_tables(page, page_num, kept, state)
@@ -509,26 +518,26 @@ def ordered_page_blocks(page, page_num: int = 0, state: dict = None):
     for b in text_blocks:
         in_left, in_right = b[2] <= mid_x + 25, b[0] >= mid_x - 25
         if in_left and in_right:
-            # بلوك صغير قريب من النص (متل "or" بين عناوين الشركات المصنعة): بيروح للعمود الأقرب
-            # لمركزه، وبينقرأ مرة وحدة بس (القديم كان يحطه بالعمودين)
+            # A small block near the middle (like "or" between manufacturer names) goes to the column nearest
+            # its centre, and is read only once (an earlier version put it in both columns).
             (left_col if (b[0] + b[2]) / 2 < mid_x else right_col).append(b)
         elif in_left:
             left_col.append(b)
         elif in_right:
             right_col.append(b)
 
-    # صفحة فيها 3 أعمدة أو أكثر (متل Ibuprofen 2: ورقة كبيرة فيها 4 أعمدة)
+    # A page with 3 or more columns (like the old Ibuprofen 2: a large sheet with 4 columns)
     columns, span_width = layout_columns(text_blocks, page.rect.width, page.rect.height)
     widths = [c[1] - c[0] for c in columns]
     if len(columns) >= 3 and max(widths) >= 1.7 * min(widths):
-        LAST_LAYOUT_NOTES.append(page_num + 1)   # عمود عريض مش طبيعي: ممكن عمودين لزقوا ببعض
+        LAST_LAYOUT_NOTES.append(page_num + 1)   # an unusually wide column: two columns may have merged
     if len(columns) >= 3:
         return order_by_columns(text_blocks, columns, page.rect.width, span_width)
     if len(left_col) >= 2 and len(right_col) >= 2:
-        # البلوك العريض (عنوان، صندوق على عرض الصفحة) بيقسم الصفحة لشرايح من فوق لتحت.
-        # كل شريحة: العمود الشمال بعدين اليمين. القديم كان يحط كل العريض أول الصفحة، وكان يقرأ
-        # الـ header اللي فوق العنوان بآخر العمود الشمال (Omeprazole: "PACKAGE LEAFLET: INFORMATION
-        # FOR THE USER" كان ينحشر بنص جملة تحذير بالقسم 2).
+        # A full-width block (a title, a box across the page) cuts the page into slices from top to bottom.
+        # Each slice: left column, then right column. An earlier version put every wide block at the top of the
+        # page, and read the header above the title at the end of the left column (Omeprazole: "PACKAGE LEAFLET:
+        # INFORMATION FOR THE USER" landed in the middle of a warning sentence in section 2).
         spanning = sorted((b for b in text_blocks if b not in left_col and b not in right_col), key=lambda it: it[1])
         ordered, cut = [], float("-inf")
         for s in spanning + [None]:
@@ -543,11 +552,12 @@ def ordered_page_blocks(page, page_num: int = 0, state: dict = None):
 
 
 def extract_ordered_blocks(pdf_path: str):
-    """بيرجع list من السطور بالترتيب الصحيح: [{"page": 1, "text": "..."}, ...]"""
+    """All the lines of one PDF in reading order: [{"page": 1, "text": "..."}, ...]"""
     LAST_LAYOUT_NOTES.clear()
     doc = pymupdf.open(pdf_path)
     state = prepare_document(doc)
-    # كل الصفحات أولاً، بعدين منجمع السطور: جدول بيكمل بالصفحة اللي بعدها بيعدّل آخر صف بالصفحة اللي قبل
+    # Order every page first, then collect the lines: a table that continues on the next page
+    # may still change the last row of the previous page.
     pages = [ordered_page_blocks(doc[n], n, state) for n in range(len(doc))]
     ordered = [{"page": n + 1, "text": l} for n, blocks in enumerate(pages) for *_, lines in blocks for l in lines]
     LAST_TABLES[:] = state["tables"]
@@ -557,8 +567,8 @@ def extract_ordered_blocks(pdf_path: str):
 
 def build_document_text(lines):
     """
-    بنحط كل السطور بنص واحد (مفصولة بـ \\n) ومنسجل وين بيبلش كل سطر وبأي صفحة.
-    هيك لما نقطع chunk بنقدر نعرف صفحته الحقيقية من مكان أول وآخر حرف فيه.
+    Join all lines into one text (separated by \\n) and remember where each line starts and on which page.
+    This way, when a chunk is cut, its real pages can be found from the positions of its first and last characters.
     """
     parts, line_starts, line_pages = [], [], []
     pos = 0
@@ -571,21 +581,22 @@ def build_document_text(lines):
 
 
 def page_at(char_pos: int, line_starts, line_pages) -> int:
+    """The page that the character at char_pos is on."""
     i = bisect.bisect_right(line_starts, char_pos) - 1
     return line_pages[max(i, 0)] if line_pages else 1
 
 
 # =====================================================================
-# 3) إيجاد عناوين الأقسام الستة
+# 3) Finding the six section headings
 # =====================================================================
-# عنوان القسم بالنشرات الأوروبية (EMA/MHRA) دائماً بيكون من هدول الستة.
-# الفرق عن القديم: [^\n.:]{1,60}? بدل .*?  — القديم كان ممكن "يبلع" نص طويل
-# بين عنوانين، فيروح عنوان القسم الحقيقي وما ينكشف.
-# اسم الدواء ممكن يكون فيه نقطة عشرية ("Warfarin 0.5 mg") فمسموح "." بس بين رقمين
-# ومسموح ينقسم الاسم على سطرين ("WHAT PHENOXYMETHYLPENICILLIN\nTABLET IS AND WHAT IT IS USED FOR")
+# UK/EU (EMA/MHRA) leaflets always use these six section titles.
+# _NAME is the medicine name inside a heading. It uses [^\n.:]{1,60}? instead of .*? so that it
+# cannot "swallow" a long stretch of text between two headings and hide the real heading.
+# A dot is allowed only between two digits (a decimal: "Warfarin 0.5 mg"), and the name may wrap
+# onto a second line ("WHAT PHENOXYMETHYLPENICILLIN\nTABLET IS AND WHAT IT IS USED FOR").
 _NAME = r"(?:[^\n.:]|\n|(?<=\d)\.(?=\d)){1,100}?"
 SECTION_TITLES = {
-    # بيقبل: "...and what it is used for" / "...and what it is taken for" (Aspirin) / "...and what are they used for"
+    # Accepts "...and what it is used for", "...and what it is taken for" (Aspirin), "...and what are they used for"
     1: rf"what\s+{_NAME}\s+(?:is|are)\s+(?:and\s+what\s+(?:(?:it|they)\s+(?:is|are)|(?:is|are)\s+(?:it|they))\s+(?:used|taken)\s+for"
        rf"|(?:used|taken)\s+for|for)\b",
     2: r"(?:what\s+you\s+need\s+to\s+know\s+before\s+(?:you\s+)?(?:take|use|taking|using|are\s+given|give)"
@@ -593,28 +604,30 @@ SECTION_TITLES = {
     3: r"how\s+to\s+(?:take|use)\b",
     4: r"possible\s+side[\s\-]*effects\b",
     5: r"(?:how\s+to\s+store|storing\s+(?:this|the|your)\s+medicine)\b",
-    6: r"(?:contents\s+of\s+the\s+pack|further\s+information)\b",
+    # "Contents of the pack", and also the singular "Content of the pack" (lamotrigine Mylan, emc 8564)
+    6: r"(?:contents?\s+of\s+the\s+pack|further\s+information)\b",
 }
 
-# إذا قبل الكلام هاي الكلمات، فهو إحالة مش عنوان: "see section 4", "told you how to take"
+# If one of these words comes just before a title, it is a cross-reference, not a heading:
+# "see section 4", "told you how to take".
 CROSS_REF_BEFORE = re.compile(
-    # \b = لازم تكون كلمة كاملة: "listed in" إحالة، بس "Simvastatin" أو "Penicillin" لأ
+    # \b means a whole word: "listed in" is a cross-reference, but "Simvastatin" or "Penicillin" is not
     r"\b(?:see|in|under|refer\s+to|listed\s+in|section|any|other|report|get|shown|told|know|"
     r"instructions\s+on|questions\s+on|advice\s+on|remember|forget)\s*[\"“'(]?\s*$",
     re.IGNORECASE,
 )
 
-TOC_MAX_GAP = 100   # بالفهرس العناوين ورا بعض مباشرة (فرق صغير جداً بالحروف)
-TOC_MIN_RUN = 3     # لازم 3 عناوين على الأقل ورا بعض حتى نعتبره فهرس
+TOC_MAX_GAP = 100   # in a table of contents the titles follow each other closely (a small gap in characters)
+TOC_MIN_RUN = 3     # at least 3 titles in a row before it counts as a table of contents
 
 
 def find_heading_candidates(text: str):
-    """بيرجع كل الأماكن اللي ممكن تكون عنوان قسم: [(start, end, section_num, numbered)]"""
+    """Every place that could be a section heading: [(start, end, section_num, numbered)]"""
     cands = []
     for num, title in SECTION_TITLES.items():
-        # (أ) عنوان مرقم: "2. What you need to know..." — مسموح بأي مكان بالسطر
+        # (a) a numbered heading, "2. What you need to know...": allowed anywhere in a line
         numbered = re.compile(rf"(?<![\w/.]){num}\s?[.)]\s+(?:{title})", re.IGNORECASE)
-        # (ب) عنوان بدون رقم أو "2 What..." — بس إذا كان ببداية السطر
+        # (b) a heading without a number, or "2 What...": only at the start of a line
         line_start = re.compile(rf"(?m)^[ \t]*(?:{num}[ \t]+)?(?:{title})", re.IGNORECASE)
 
         for pat, is_numbered in ((numbered, True), (line_start, False)):
@@ -625,7 +638,7 @@ def find_heading_candidates(text: str):
                 starts_with_num = bool(re.match(rf"\s*{num}\b", m.group(0)))
                 cands.append((m.start(), m.end(), num, is_numbered or starts_with_num))
 
-    # إذا نفس المكان طلع مرتين (مرقم وبداية سطر)، منخلي واحد
+    # If the same place was found twice (numbered and line-start), keep one
     cands.sort(key=lambda c: (c[0], -c[3]))
     dedup = []
     for c in cands:
@@ -637,10 +650,10 @@ def find_heading_candidates(text: str):
 
 def mark_toc(cands):
     """
-    الفهرس = 3 عناوين أو أكثر قريبين من بعض كتير (بغض النظر عن ترتيبهم،
-    لأنه أحياناً الفهرس بيطلع ملخبط من العمودين).
-    إذا رقم تكرر جوا نفس المجموعة، التكرار هو بداية النص الحقيقي مش الفهرس
-    (متل: "...6. Contents of the pack  1. What Atorvastatin is..." ورا الفهرس مباشرة).
+    A table of contents = 3 or more titles very close together (in any order, because the two columns
+    sometimes scramble it).
+    If a number repeats inside the same group, the repeat is the start of the real text, not the contents list
+    (like "...6. Contents of the pack  1. What Atorvastatin is..." right after the contents list).
     """
     is_toc = [False] * len(cands)
     i = 0
@@ -659,7 +672,7 @@ def mark_toc(cands):
 
 
 def pick_in_order(cands, is_toc):
-    """العناوين الحقيقية لازم تمشي بالترتيب 1 -> 6 (هيك تكرار عنوان جوا النص ما بيرجعنا لورا)."""
+    """Real headings must go in order 1 -> 6, so a title repeated inside the text never takes us backwards."""
     headings, current = [], 0
     for k, c in enumerate(cands):
         if not is_toc[k] and c[2] > current:
@@ -670,23 +683,32 @@ def pick_in_order(cands, is_toc):
 
 def find_section_headings(text: str):
     """
-    بيرجع:
-      headings  : العناوين الحقيقية بالترتيب [(start, section_num)]
-      toc_spans : أماكن الفهرس اللي انشال [(start, end)]
+    Returns:
+      headings  : the real headings in order [(start, section_num)]
+      toc_spans : where the table of contents was, to be removed [(start, end)]
     """
     all_cands = find_heading_candidates(text)
 
-    # إذا النشرة مرقمة (4 أقسام أو أكثر إلها رقم)، منعتمد أولاً على العناوين المرقمة بس
+    # If the leaflet numbers its headings (4 or more sections have a number), trust the numbered ones first
     numbered_secs = {c[2] for c in all_cands if c[3]}
     cands = [c for c in all_cands if c[3]] if len(numbered_secs) >= 4 else all_cands
 
     is_toc = mark_toc(cands)
     headings = pick_in_order(cands, is_toc)
 
-    # إذا ضل قسم ناقص، منجرب نلاقيه كعنوان بدون رقم ببداية سطر
+    # If a section is still missing, try to find it as an unnumbered heading at the start of a line
     missing = {n for n in range(1, 7)} - {h[1] for h in headings}
     if missing and cands is not all_cands:
-        extra = [c for c in all_cands if not c[3] and c[2] in missing]
+        # A missing heading must come after the heading of the section before it. Without this check,
+        # the unnumbered "Contents of the pack" line of the contents list (before section 1) was taken
+        # as section 6, which blocked sections 1-5 (lamotrigine Mylan, emc 8564; error log E27).
+        found_at = {num: pos for pos, num in headings}
+
+        def after_previous(c):
+            prev = [found_at[n] for n in found_at if n < c[2]]
+            return not prev or c[0] > max(prev)
+
+        extra = [c for c in all_cands if not c[3] and c[2] in missing and after_previous(c)]
         if extra:
             cands = sorted(cands + extra, key=lambda c: c[0])
             is_toc = mark_toc(cands)
@@ -695,7 +717,7 @@ def find_section_headings(text: str):
     toc_spans = []
     for k, c in enumerate(cands):
         if is_toc[k]:
-            # الفهرس بينتهي بآخر السطر — أو قبل العنوان اللي بعده إذا كان على نفس السطر
+            # A contents entry ends at the end of its line, or before the next title if it is on the same line
             line_end = text.find("\n", c[1])
             end = line_end if line_end != -1 else len(text)
             if k + 1 < len(cands):
@@ -708,7 +730,7 @@ def find_section_headings(text: str):
 
 
 def remove_spans(text_start: int, text_end: int, spans):
-    """بيرجع أجزاء النص [start, end) بعد ما نشيل منها الفهرس."""
+    """The pieces of text [start, end) that are left after removing the table of contents."""
     pieces, cur = [], text_start
     for s, e in sorted(spans):
         if e <= cur or s >= text_end:
@@ -722,12 +744,14 @@ def remove_spans(text_start: int, text_end: int, spans):
 
 
 # =====================================================================
-# 4) تقطيع القسم chunks (نفس طريقتك — بس هلأ بترجع مكان الـ chunk كمان)
+# 4) Cutting a section into chunks
 # =====================================================================
 def chunk_section_text_cleanly(section_text: str, chunk_size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP):
     """
-    بيرجع [(chunk_text, token_count, start_char, end_char)]
-    start_char/end_char = مكان الـ chunk جوا section_text (عشان نعرف الصفحة).
+    Cut one section into overlapping chunks: [(chunk_text, token_count, start_char, end_char)]
+    start_char/end_char = where the chunk sits inside section_text (used to find its pages).
+    With chunk_size 200 and overlap 40, each chunk starts 160 tokens after the previous one,
+    so a sentence on a boundary appears whole in at least one chunk.
     """
     encoded = tokenizer(section_text, add_special_tokens=False,
                         return_offsets_mapping=True, truncation=False)
@@ -742,7 +766,7 @@ def chunk_section_text_cleanly(section_text: str, chunk_size: int = CHUNK_SIZE, 
         start_char = offsets[i][0]
         end_char = offsets[end_idx - 1][1]
 
-        # ما نقطع كلمة من النص
+        # Never cut through the middle of a word: move both edges out to the nearest space
         while start_char > 0 and not section_text[start_char - 1].isspace():
             start_char -= 1
         while end_char < len(section_text) and not section_text[end_char].isspace():
@@ -751,12 +775,13 @@ def chunk_section_text_cleanly(section_text: str, chunk_size: int = CHUNK_SIZE, 
         chunk_str = section_text[start_char:end_char].strip()
         n_tok = len(tokenizer.encode(chunk_str, add_special_tokens=False))
 
-        # حد الموديل 256 توكن
+        # The embedding model reads at most 256 tokens: shorten the chunk if widening it went past that
         if n_tok > MAX_TOKEN_LIMIT:
             end_char = offsets[min(i + MAX_TOKEN_LIMIT - 2, len(offsets) - 1)][1]
             chunk_str = section_text[start_char:end_char].strip()
             n_tok = len(tokenizer.encode(chunk_str, add_special_tokens=False))
 
+        # A tiny leftover piece (under 15 tokens) is skipped, unless it is the only chunk of the section
         if n_tok >= 15 or not out:
             out.append((re.sub(r"\s+", " ", chunk_str), n_tok, start_char, end_char))
 
@@ -766,7 +791,7 @@ def chunk_section_text_cleanly(section_text: str, chunk_size: int = CHUNK_SIZE, 
 
 
 # =====================================================================
-# 5) تاريخ المراجعة من النشرة نفسها
+# 5) The revision date, read from the leaflet itself
 # =====================================================================
 MONTHS = r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
 REVISION_PATTERN = re.compile(
@@ -779,15 +804,16 @@ REVISION_PATTERN = re.compile(
 
 
 def extract_revision_date(text: str) -> str:
-    """بيرجع أول تاريخ مراجعة بيلاقيه (مثلاً '10/2025' أو 'March 2026')، أو 'unknown'."""
+    """The first revision date found (for example '10/2025' or 'March 2026'), or 'unknown'."""
     m = REVISION_PATTERN.search(text)
     return re.sub(r"\s+", "", m.group(1)) if m and "/" in m.group(1) else (m.group(1) if m else "unknown")
 
 
 def load_manifest(raw_dir: str) -> dict:
     """
-    بيقرأ manifest.csv (اللي بيعمله build_corpus.py) -> {filename: row}
-    منه منجيب رقم الترخيص (PL) والمادة الفعالة لكل chunk، وتاريخ المراجعة إذا ما انقرأ من النشرة.
+    Read manifest.csv (written by build_corpus.py) -> {filename: row}
+    It gives every chunk its licence number (PL) and active substance, and the revision date
+    if the leaflet's own date could not be read.
     """
     path = os.path.join(raw_dir, "manifest.csv")
     if not os.path.exists(path):
@@ -796,8 +822,8 @@ def load_manifest(raw_dir: str) -> dict:
         return {r["filename"]: r for r in csv.DictReader(f) if r.get("filename")}
 
 
-# تعليمات استعمال الجهاز بعد القسم 6 (Salbutamol: القسم 3 بيحكي "The instructions on how to use the
-# inhaler are at the end of the leaflet"). هاي مش "Contents of the pack"، فبتاخد اسمها الخاص.
+# Device instructions after section 6 (Salbutamol: section 3 says "The instructions on how to use the
+# inhaler are at the end of the leaflet"). This is not "Contents of the pack", so it gets its own name.
 IFU_HEADING = re.compile(
     r"(?im)^[ \t]*(?:how\s+to\s+use\s+(?:the\s+|your\s+)?[^\n]{0,40}?"
     r"(?:inhaler|device|pen|injector|spray|nebuli[sz]er)\b|instructions\s+for\s+use\b)"
@@ -806,15 +832,15 @@ IFU_SECTION = "Instructions for use"
 
 
 # =====================================================================
-# 6) معالجة نشرة واحدة
+# 6) Processing one leaflet
 # =====================================================================
 def chunk_document(lines, medicine_name: str, filename: str, manifest: dict = None):
-    """بيرجع (chunks, report_row, unassigned_text)"""
+    """Turn the ordered lines of one leaflet into chunks. Returns (chunks, report_row, unassigned_text)."""
     text, line_starts, line_pages = build_document_text(lines)
     headings, toc_spans = find_section_headings(text)
     meta = (manifest or {}).get(filename, {})
 
-    # إذا في تعليمات استعمال بعد القسم 6، بتصير قسم لحالها (بنفس طريقة تقسيم الأقسام)
+    # Device instructions after section 6 become a section of their own (split the same way as the others)
     sections = [(start, f"Section {num}") for start, num in headings]
     if headings and headings[-1][1] == 6:
         m = IFU_HEADING.search(text, headings[-1][0] + 1)
@@ -841,20 +867,20 @@ def chunk_document(lines, medicine_name: str, filename: str, manifest: dict = No
                     "page": page_at(piece_start + s, line_starts, line_pages),
                     "page_end": page_at(max(piece_start + e - 1, piece_start), line_starts, line_pages),
                     "revision_date": revision,
-                    "pl_number": meta.get("pl_number", ""),              # للـ citation (§3.3.2)
+                    "pl_number": meta.get("pl_number", ""),              # for the citation (§3.3.2)
                     "active_substance": meta.get("active_substance", ""),
                     "token_count": n_tok,
                     "content": chunk_text,
                 })
 
-    # النص اللي قبل أول قسم (المقدمة) — ما بيروح للـ index بس بيتسجل
+    # Text before the first section (the intro) is not indexed, only logged
     first = headings[0][0] if headings else len(text)
     unassigned = " ".join(text[s:e] for s, e in remove_spans(0, first, toc_spans)).strip()
     unassigned = re.sub(r"\s+", " ", unassigned)
 
-    # استثناء بقرار يدوي مسجّل بالـ manifest (§3.4: "logged for manual inspection"):
-    # إذا المقدمة فيها معلومة مش موجودة بالفصول الستة (متل صندوق fluoxetine: "not for use under 18")
-    # منحطها بالـ index تحت اسم "Front page".
+    # Exception, decided by hand and recorded in the manifest (§3.4: "logged for manual inspection"):
+    # if the intro says something that sections 1-6 do not (like the fluoxetine box: "not for use under 18"),
+    # it is indexed as the section "Front page".
     front_chunks = []
     if (meta.get("front_matter") or "").strip().lower() == "index":
         for p_start, p_end in remove_spans(0, first, toc_spans):
@@ -870,6 +896,7 @@ def chunk_document(lines, medicine_name: str, filename: str, manifest: dict = No
                     })
         chunks = front_chunks + chunks
 
+    # Checks for the report: any missing section, missing date or large intro is a warning
     found = sorted({h[1] for h in headings})
     missing = [n for n in range(1, 7) if n not in found]
     warnings = []
@@ -898,6 +925,7 @@ def chunk_document(lines, medicine_name: str, filename: str, manifest: dict = No
 
 
 def resolve_raw_data_dir():
+    """The folder with the leaflet PDFs (data/medical/raw, or the older data/raw_leaflets)."""
     if os.path.exists(RAW_DATA_DIR) and any(f.lower().endswith(".pdf") for f in os.listdir(RAW_DATA_DIR)):
         return RAW_DATA_DIR
     fallback = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data", "raw_leaflets"))
@@ -905,11 +933,12 @@ def resolve_raw_data_dir():
 
 
 def run_full_ingestion():
+    """Process every PDF in the raw folder and write the chunks, the intro log and the report."""
     os.makedirs(PROCESSED_DIR, exist_ok=True)
     raw_dir = resolve_raw_data_dir()
     pdf_files = sorted(f for f in os.listdir(raw_dir) if f.lower().endswith(".pdf"))
 
-    # (شلنا كود "تخطي الملفات المكررة" — build_corpus.py بيضمن إنه ما في تكرار أصلاً)
+    # No duplicate check here: build_corpus.py already guarantees one leaflet per active substance
     manifest = load_manifest(raw_dir)
     print(f"\n📂 Found {len(pdf_files)} PDF files in {raw_dir}"
           f"  |  manifest: {len(manifest)} entries\n")
@@ -919,7 +948,7 @@ def run_full_ingestion():
         medicine = filename.replace(".pdf", "").replace("_", " ").title()
         try:
             lines = extract_ordered_blocks(os.path.join(raw_dir, filename))
-        except Exception as e:  # noqa: BLE001  (ملف خربان أو تنزيل ناقص: منكمّل بالباقي ومنحكي وين المشكلة)
+        except Exception as e:  # noqa: BLE001  (a broken file or incomplete download: carry on with the rest, say where)
             print(f"  [{idx}/{len(pdf_files)}] ❌ {filename}: could not read this PDF ({e}). "
                   f"Delete it and run build_corpus.py again.")
             reports.append({"filename": filename, "medicine": medicine, "chunks": 0,
@@ -945,7 +974,7 @@ def run_full_ingestion():
     with open(os.path.join(PROCESSED_DIR, "unassigned_text.json"), "w", encoding="utf-8") as f:
         json.dump(unassigned_log, f, indent=2, ensure_ascii=False)
     with open(os.path.join(PROCESSED_DIR, "ingestion_report.csv"), "w", newline="", encoding="utf-8") as f:
-        fields = []                       # كل الأعمدة (سطر النشرة الخربانة فيه أعمدة أقل)
+        fields = []                       # every column (the row of a broken PDF has fewer columns)
         for r in reports:
             fields += [k for k in r if k not in fields]
         w = csv.DictWriter(f, fieldnames=fields)

@@ -1,0 +1,16 @@
+filename,emc_id,reason
+amoxicillin_1.pdf,526,Duplicate active substance (amoxicillin). Kept amoxicillin_2.pdf: more recent revision (10/2025 vs 02/2025)
+paracetamol_2.pdf,14044,Duplicate active substance (paracetamol). Kept paracetamol_1.pdf: more recent revision (07/2025 vs 01/2025)
+ibuprofen_2.pdf,8086,Duplicate active substance (ibuprofen). Kept ibuprofen_1.pdf: more recent revision (10/2025 vs October 2024)
+atorvastatin_1.pdf,13311,Duplicate active substance (atorvastatin). Kept atorvastatin_2.pdf: more recent revision (10/2025 vs 10/2024)
+ramipril_2.pdf,4745,Duplicate active substance (ramipril). Kept ramipril_1.pdf: more recent revision (July 2026 vs 10/2025)
+warfarin_2.pdf,4444,Duplicate active substance (warfarin). Kept warfarin_1.pdf: more recent revision (April 2026 vs 12/2021)
+metformin_2.pdf,11980,Duplicate active substance (metformin). Kept metformin_1.pdf: more recent revision (03/2025 vs September 2022)
+sertraline_2.pdf,3501,Duplicate active substance (sertraline). Kept sertraline_1.pdf: more recent revision (June 2026 vs 07/2025)
+naproxen__replaced_emc101273.pdf,101273,"Failed extraction validation (§3.4): section 1 and 2 headings are drawn as graphics, not text, so no parser (PyMuPDF or the pdfplumber fallback) can find them. Replaced by Milpharm naproxen (emc 530)"
+aspirin__candidate_emc1910.pdf (not downloaded),1910,"Candidate rejected during selection (§3.4): section headings do not use the standard EMA wording, so the six sections cannot be detected. Alliance aspirin (emc 8627) used instead"
+gliclazide__candidate_emc13676.pdf (not downloaded),13676,Candidate rejected during selection (§3.4): the PDF text could not be read. KRKA gliclazide (emc 14497) used instead
+tramadol__candidate_emc101106.pdf (not downloaded),101106,Candidate rejected during selection (§3.4): only 3 of the 6 standard section headings could be detected. Amarox tramadol (emc 14589) used instead
+furosemide__candidate_emc11522.pdf (not downloaded),11522,"Candidate rejected during selection (§3.3.1): solution for injection, not an oral medicine. Ipca furosemide tablets (emc 12129) used instead"
+bisoprolol__replaced_emc14148.pdf,14148,"Failed extraction validation (§3.4): two-sided print layout; reading order put sections 5-6 before section 1, so sections 1-4 were not found. Replaced by Ipca bisoprolol (emc 14905)"
+fluconazole__candidate_emc4720.pdf (not downloaded),4720,"Candidate rejected during selection (§3.4): single-page print artwork with a technical specification table, and no revision date could be read from the text. Sun Pharma fluconazole (emc 4437) used instead"

@@ -15,22 +15,78 @@ except ImportError:
     from src.helpers.config import settings
 
 
+# بداية قائمة موانع: "Do not take Amlodipine:" أو "Do not take X if:" (لازم تنتهي بنقطتين)
+_CONTRA_HEADER = re.compile(
+    r"\bdo\s+not\s+(?:take|use)\b[^.:•]{0,80}?:", re.IGNORECASE
+)
+# أول عبارة بعد القائمة بتعني إنها خلصت (بعدها النص مش موانع)
+_CONTRA_LIST_END = re.compile(
+    r"\bdo\s+not\s+(?:take|use)\b[^.]{0,80}\bif\s+any\s+of\s+the\s+above"
+    r"|\bif\s+you\s+are\s+not\s+sure"
+    r"|\bwarnings\s+and\s+precautions"
+    r"|\btalk\s+to\s+your\s+(?:doctor|pharmacist)"
+    r"|\bcheck\s+with\s+your\s+(?:doctor|pharmacist)"
+    r"|\btake\s+special\s+care"
+    r"|\bother\s+medicines\b"
+    r"|\bchildren\s+and\s+adolescents"
+    r"|\bpregnancy",
+    re.IGNORECASE,
+)
+# بداية بند: "if you/your ..." بأي حالة أحرف، أو "If ..." كبداية جملة (مثل "If the blood flow ...")
+_IF_YOU = re.compile(r"(?i:if\s+your?\b)|If\b")
+
+
 def normalize_leaflet_chunk(text: str, medicine: str = "this medicine") -> str:
     """
-    يحافظ على نطاق النفي (Negation Scope Preservation - Section 3.9) في قوائم الموانع الطبية
-    بحيث يرتبط 'Do not take [Medicine]' بكل شرط فرعي 'if you...' بعد فقدان التنسيق النقطي من PDF.
+    يحافظ على نطاق النفي (Negation Scope Preservation - Section 3.9) في قوائم الموانع:
+    بعد ما يضيع التنسيق النقطي من الـ PDF، كل بند 'if you ...' بقائمة 'Do not take X:'
+    بيصير جملة لحالها 'Do not take X if you ...' عشان الـ NLI يشوف النفي مع كل بند.
+
+    التعديل محصور جوا القائمة بس (من 'Do not take X:' لأول عبارة بتنهيها)، وما بيلمس
+    'if you' اللي جوا أقواس (e.g. ...). أي 'if you' برا القائمة، مثل
+    'Tell your doctor if you have...'، بيضل زي ما هو، لأنه تغييره بيخترع مانع ما بالنشرة.
     """
     if not text:
         return ""
     med_clean = re.sub(r"\s+\d+$", "", str(medicine)).strip() or "this medicine"
-    if re.search(r"do\s+not\s+take", text, re.IGNORECASE):
-        text = re.sub(
-            r"(?<!\bor)(?:\:\s+|\.\s+|\s+)(if you (?:are|have|suffer|ever)\b)",
-            f". Do not take {med_clean} \\1",
-            text,
-            flags=re.IGNORECASE,
-        )
-    return text
+
+    out, pos = [], 0
+    for header in _CONTRA_HEADER.finditer(text):
+        if header.start() < pos:  # جوا قائمة عالجناها
+            continue
+        start = header.end()
+        end_match = _CONTRA_LIST_END.search(text, start)
+        end = end_match.start() if end_match else len(text)
+
+        out.append(text[pos:start])
+        region = text[start:end]
+        pieces, last, depth = [], 0, 0
+        for i, ch in enumerate(region):
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth = max(depth - 1, 0)
+            elif depth == 0 and ch.lower() == "i":
+                m = _IF_YOU.match(region, i)
+                if m and (i == 0 or not region[i - 1].isalnum()):
+                    prefix = region[last:i].rstrip(" .;:•\n")
+                    if prefix:
+                        pieces.append(prefix + ".")
+                    last = i
+        tail = region[last:]
+        # كل بند بيبدأ بـ 'if you' بنحطله 'Do not take X' قدامه
+        items = [p for p in pieces] + [tail]
+        rebuilt = []
+        for item in items:
+            stripped = item.strip()
+            if _IF_YOU.match(stripped):
+                rebuilt.append(f"Do not take {med_clean} {stripped[0].lower()}{stripped[1:]}")
+            elif stripped:
+                rebuilt.append(stripped)
+        out.append(" " + " ".join(rebuilt) + (" " if end < len(text) else ""))
+        pos = end
+    out.append(text[pos:])
+    return "".join(out)
 
 
 # =====================================================================
@@ -58,11 +114,37 @@ class ClaimDecomposer:
         r"\b(?:if|unless|when|while|before|after|during|in\s+adults|in\s+children|for\s+adults|for\s+children|for\s+patients|especially\s+if)\b",
         re.IGNORECASE,
     )
+    # بادئات بتحكي "من وين" مش "شو": الـ NLI ما بيلاقي "Passage 2" بالنشرة، فبيصير الـ claim غير مدعوم.
+    # (الـ generator بيشوف المقاطع بعنوان [Passage N | ...]، فبيكتب "According to Passage 2, ...")
     META_PREFIX_PATTERN = re.compile(
-        r"^(?:(?:yes|no)\s*,\s*)?(?:according\s+to\s+(?:the\s+)?(?:provided\s+)?(?:medicine\s+)?leaflet(?:\s+context)?\s*,?\s*|"
-        r"based\s+on\s+(?:the\s+)?(?:provided\s+)?(?:leaflet\s+)?context\s*,?\s*)?",
+        r"^(?:(?:yes|no)\s*,\s*)?"
+        r"(?:(?:according\s+to|based\s+on|as\s+(?:stated|mentioned|described)\s+in)\s+(?:the\s+)?"
+        r"(?:(?:provided|given)\s+)?(?:(?:medicine|patient\s+information)\s+)?"
+        r"(?:leaflet(?:\s+context)?|context|information|passages?\s*\d+(?:\s*(?:,|and)\s*\d+)*)\s*,?\s*|"
+        r"passages?\s*\d+\s+(?:states?|says?|mentions?|explains?)\s+(?:that\s+)?)?",
         re.IGNORECASE,
     )
+    INLINE_REF_PATTERN = re.compile(r"\s*\((?:see\s+)?passages?\s*\d+(?:\s*(?:,|and)\s*\d+)*\)", re.IGNORECASE)
+    # روابط الكلام بأول الجملة ما إلها معنى بـ claim لحاله، و "However" بالذات بتخلي الـ NLI يشوف تناقض
+    # (smoke test s05: "However, if it's time ..., leave out the missed dose" أخدت C = 0.98، وبدونها 0.05)
+    DISCOURSE_PATTERN = re.compile(
+        r"^(?:however|also|additionally|in\s+addition|furthermore|moreover|therefore|so|but|and)\s*,?\s+",
+        re.IGNORECASE,
+    )
+    # علامة قائمة بأول السطر. الأرقام بس إذا بعدها نقطة أو قوس ("1." أو "2)")، عشان "2 tablets" ما يضيع منها الرقم
+    BULLET_PATTERN = re.compile(r"^\s*(?:[•\-\*–]\s*|\d+[.)]\s+)")
+
+    # أفعال بتنحكى بالنشرات بدون مفعول ("Store below 30°C"). لما نحوّلها لـ "You should store ..."
+    # بنزيد "it" عشان الجملة تكون سليمة: "You should store it below 30°C" (E = 0.98، وبدون it بس 0.26)
+    TRANSITIVE_IMPERATIVES = {
+        "store", "keep", "take", "use", "swallow", "shake", "give", "dispose", "apply",
+        "inhale", "chew", "dissolve", "crush", "throw",
+    }
+    # فعل أمر بأول الجملة بيقراه spaCy أحياناً اسم ("Store" → NN)، فبنتعرف عليه من القائمة هاي
+    IMPERATIVE_VERBS = TRANSITIVE_IMPERATIVES | {
+        "talk", "tell", "ask", "check", "avoid", "stop", "read", "remember", "contact", "seek",
+        "follow", "make", "leave", "continue", "wait", "drink", "eat", "go", "see", "speak",
+    }
     BOILERPLATE_CLAUSE_PATTERN = re.compile(
         r"^(?:if\s+you\s+are\s+not\s+sure\s*,?\s*(?:talk|speak|check)\s+(?:to|with)\s+your\s+doctor\s+or\s+pharmacist\.?|"
         r"check\s+with\s+your\s+doctor\s+or\s+pharmacist\s+if\s+you\s+are\s+not\s+sure\.?|"
@@ -79,10 +161,73 @@ class ClaimDecomposer:
         يزيل بادئات الإجابة الحوارية ('No, ' / 'Yes, ') التي تسبب تحيزاً معجمياً نحو Contradiction في نماذج NLI
         مع الحفاظ الكامل على النفي الفعلي داخل الجملة الخبرية (مثل 'you should not take...').
         """
-        cleaned = self.META_PREFIX_PATTERN.sub("", text.strip()).strip()
+        cleaned = self.INLINE_REF_PATTERN.sub("", text.strip())
+        cleaned = self.META_PREFIX_PATTERN.sub("", cleaned).strip()
+        cleaned = self.DISCOURSE_PATTERN.sub("", cleaned).strip()
         if cleaned and cleaned[0].islower():
             cleaned = cleaned[0].upper() + cleaned[1:]
         return cleaned
+
+    # -----------------------------------------------------------------
+    # صيغة الـ hypothesis اللي بتروح للـ NLI
+    # -----------------------------------------------------------------
+    def to_hypothesis(self, claim: str) -> str:
+        """
+        بيحوّل جمل الأمر لجمل خبرية قبل الـ NLI، بدون ما يغيّر المعنى:
+          "Store in the original pack below 30°C."  → "You should store it in the original pack below 30°C."
+          "If midnight has passed, do not take that dose." → "If midnight has passed, you should not take that dose."
+
+        ليش: موديل الـ NLI متدرب على جمل خبرية (MNLI/SNLI)، وبيعطي جملة الأمر entailment ≈ 0 حتى
+        لو كانت منسوخة حرفياً من النشرة (smoke test s06: 0.00 → 0.98 بعد التحويل).
+        الـ claim الأصلي بيضل هو اللي بينعرض وبينحفظ؛ هاد بس النص اللي بيشوفه الـ cross-encoder.
+        الـ premise (نص النشرة) ما بنلمسه.
+        """
+        if not claim or not claim.strip():
+            return claim
+        doc = self.nlp(claim.strip())
+        return " ".join(self._declarative(sent) for sent in doc.sents).strip()
+
+    def _declarative(self, sent) -> str:
+        text = sent.text.strip()
+        root = sent.root
+        if any(c.dep_ in ("nsubj", "nsubjpass", "expl", "csubj") for c in root.children):
+            return text  # إلها فاعل: مش جملة أمر
+        lemma = root.lemma_.lower()
+        is_verb = root.tag_ == "VB"
+        # "Store in ..." بأول الجملة: spaCy بيقراها اسم
+        if not is_verb and root.i == sent.start and root.text.lower() in self.IMPERATIVE_VERBS:
+            is_verb, lemma = True, root.text.lower()
+        if not is_verb:
+            return text
+
+        base = sent.start_char
+        do_aux = next((c for c in root.children if c.dep_ == "aux" and c.lower_ == "do" and c.i < root.i), None)
+        neg = next((c for c in root.children if c.dep_ == "neg" and c.i < root.i), None)
+
+        if do_aux is not None and neg is not None:
+            # "do not take" / "don't take" → "you should not take"
+            start, end, insert = do_aux.idx - base, root.idx - base, "you should not "
+        elif neg is not None and neg.lower_ == "never":
+            start = end = neg.idx - base
+            insert = "you should "
+        else:
+            start = end = root.idx - base
+            insert = "you should "
+
+        verb_and_rest = text[end:]
+        verb_and_rest = verb_and_rest[:1].lower() + verb_and_rest[1:]  # "Store"/"Never" بعد "you should"
+        # فعل متعدّي بدون مفعول وبعده حرف جر: "store in" → "store it in"
+        has_object = any(c.dep_ in ("dobj", "obj", "ccomp", "xcomp", "attr") for c in root.children)
+        nxt = sent.doc[root.i + 1] if root.i + 1 < sent.end else None
+        if (lemma in self.TRANSITIVE_IMPERATIVES and not has_object and nxt is not None
+                and (nxt.pos_ in ("ADP", "ADV") or nxt.dep_ in ("prep", "prt", "advmod"))):
+            cut = len(root.text) if end == root.idx - base else (root.idx - base) - end + len(root.text)
+            verb_and_rest = verb_and_rest[:cut] + " it" + verb_and_rest[cut:]
+
+        prefix = text[:start]
+        if not prefix.strip():
+            insert = insert[0].upper() + insert[1:]
+        return prefix + insert + verb_and_rest
 
     def _has_own_subject_and_verb(self, token) -> bool:
         """يتحقق مما إذا كان الفعل المعطوف يمتلك فاعلاً صريحاً مستقلاً وفعلًا مصرفاً (Section 3.9)."""
@@ -124,13 +269,27 @@ class ClaimDecomposer:
             return {"claims": [], "guard_failures": 0, "sentence_count": 0}
 
         cleaned_lines = []
+        heading, headings_used = None, 0
         for raw_line in answer_text.split("\n"):
-            line = re.sub(r"^[\s•\-\*\d\.\)]+", "", raw_line).strip()
+            bullet = self.BULLET_PATTERN.match(raw_line)
+            line = raw_line[bullet.end():] if bullet else raw_line
             line = self._clean_claim_surface(line)
-            if line:
-                if line[-1] not in ".!?":
-                    line += "."
-                cleaned_lines.append(line)
+            if not line:
+                continue
+            # سطر بينتهي بـ ":" هو عنوان لقائمة، مش ادعاء ("If you forget to take Warfarin Tablets:").
+            # إذا البند اللي تحته ناقص ("- a stomach ulcer") بنلزقه بالعنوان عشان النفي والشرط ما يضيعوا (§3.9)؛
+            # وإذا البند جملة كاملة، العنوان بيتشال.
+            if line.endswith(":"):
+                heading = line[:-1].strip()
+                headings_used += 1
+                continue
+            if heading and bullet and (line[0].islower() or len(line.split()) < 4):
+                line = f"{heading} {line[0].lower()}{line[1:]}"
+            elif not bullet:
+                heading = None
+            if line[-1] not in ".!?":
+                line += "."
+            cleaned_lines.append(line)
 
         normalized_text = " ".join(cleaned_lines)
         doc = self.nlp(normalized_text)
@@ -191,6 +350,7 @@ class ClaimDecomposer:
             "claims": final_claims,
             "guard_failures": guard_failures,
             "sentence_count": len(sentences),
+            "list_headings": headings_used,
         }
 
     def decompose(self, answer_text: str) -> list[str]:
@@ -285,23 +445,31 @@ class NLIGuardrail:
         retrieved_chunks: list[dict],
         tau_e: float = None,
         tau_c: float = None,
+        hypothesis: str = None,
     ) -> dict:
         """
         يفحص ادعاءً واحداً مقابل جميع المقاطع المسترجعة (m x k pairs)
         ويجمع الدرجات ويطبق قاعدة العتبتين (Table 3.5).
+
+        hypothesis: النص اللي بيروح للـ NLI. إذا ما انعطى، بيطلع من الـ claim عن طريق
+        decomposer.to_hypothesis (جمل الأمر → جمل خبرية). الـ claim نفسه بيضل زي ما هو بالنتيجة.
         """
         tau_e = self.tau_e if tau_e is None else tau_e
         tau_c = self.tau_c if tau_c is None else tau_c
+        if hypothesis is None:
+            hypothesis = self.decomposer.to_hypothesis(claim)
 
         if not retrieved_chunks:
             return {
                 "claim": claim,
+                "hypothesis": hypothesis,
                 "status": "Insufficiently supported",
                 "action": "SUPPRESS",
                 "E_score": 0.0,
                 "C_score": 0.0,
                 "N_score": 1.0,
                 "passage_conflict": False,
+                "conflict_evidence": None,
                 "best_evidence": None,
                 "pair_details": [],
             }
@@ -311,14 +479,14 @@ class NLIGuardrail:
             concat_text = " ".join(
                 [normalize_leaflet_chunk(c["content"], c.get("medicine", "")) for c in retrieved_chunks]
             )
-            scores = self.score_pair(concat_text, claim)
+            scores = self.score_pair(concat_text, hypothesis)
             best_chunk = retrieved_chunks[0]
             pair_details.append({
                 "chunk_id": best_chunk.get("id"),
                 "medicine": best_chunk.get("medicine"),
                 "section": best_chunk.get("section"),
                 "page": best_chunk.get("page"),
-                "revision_date": best_chunk.get("revision_date", "2025"),
+                "revision_date": best_chunk.get("revision_date") or "unknown",
                 **scores,
             })
             e_agg = scores["entailment"]
@@ -335,13 +503,13 @@ class NLIGuardrail:
 
             for ch in chunks_to_use:
                 norm_premise = normalize_leaflet_chunk(ch["content"], ch.get("medicine", ""))
-                scores = self.score_pair(norm_premise, claim)
+                scores = self.score_pair(norm_premise, hypothesis)
                 pair_details.append({
                     "chunk_id": ch.get("id"),
                     "medicine": ch.get("medicine"),
                     "section": ch.get("section"),
                     "page": ch.get("page"),
-                    "revision_date": ch.get("revision_date", "2025"),
+                    "revision_date": ch.get("revision_date") or "unknown",
                     "content": ch.get("content"),
                     **scores,
                 })
@@ -353,25 +521,21 @@ class NLIGuardrail:
             c_agg = best_contradicting["contradiction"]
             n_agg = best_supporting["neutral"]
 
-        # رصد التضارب الشرطي بين المقاطع عندما يتجاوز كل من E و C عتبتيهما من مقطعين مختلفين (Section 3.10)
+        # رصد التضارب بين المقاطع: E و C الاثنين فوق العتبة (Section 3.10).
+        # ما بنحلّه هون: حسب المقترح، لحد ما يخلص التحليل اليدوي التناقض هو اللي بيغلب،
+        # وكل حالة بتنسجّل (passage_conflict + المقطعين) عشان تنصنّف يدوياً:
+        # تناقض حقيقي ولا جملة شرطية انفهمت غلط. أي قاعدة استثناء لازم تنختار على الـ dev split.
         passage_conflict = (e_agg >= tau_e) and (c_agg >= tau_c)
+        conflict_evidence = None
+        if passage_conflict:
+            conflict_evidence = {
+                "supporting_chunk_id": best_supporting.get("chunk_id"),
+                "contradicting_chunk_id": best_contradicting.get("chunk_id"),
+                "same_chunk": best_supporting.get("chunk_id") == best_contradicting.get("chunk_id"),
+            }
 
-        # إذا كان هناك مقطع يدعم الادعاء بشكل مباشر وقوي جداً (E >= 0.85 وتناقضه الذاتي منخفض جداً < 0.10)،
-        # فإن ارتفاع C في مقطع آخر يعود لاختلاف الحالة الشرطية (مثل قرحة حالية مقابل قرحة سابقة كما شُرح في القسم 3.10)
-        direct_entailment_without_self_conflict = (
-            passage_conflict
-            and best_supporting["entailment"] >= 0.85
-            and best_supporting["contradiction"] < 0.10
-            and best_supporting["chunk_id"] != best_contradicting["chunk_id"]
-        )
-
-        if direct_entailment_without_self_conflict:
-            c_effective = best_supporting["contradiction"]
-        else:
-            c_effective = c_agg
-
-        # قاعدة القرار ذات العتبتين (Table 3.5)
-        if c_effective >= tau_c:
+        # قاعدة القرار ذات العتبتين (Table 3.5) — التناقض أولاً
+        if c_agg >= tau_c:
             status = "Contradicted"
             action = "SUPPRESS"
             primary_evidence = best_contradicting
@@ -386,19 +550,20 @@ class NLIGuardrail:
 
         return {
             "claim": claim,
+            "hypothesis": hypothesis,
             "status": status,
             "action": action,
             "E_score": round(e_agg, 4),
-            "C_score": round(c_effective, 4),
-            "raw_max_C": round(c_agg, 4),
+            "C_score": round(c_agg, 4),
             "N_score": round(n_agg, 4),
             "thresholds": {"tau_e": tau_e, "tau_c": tau_c},
             "passage_conflict": passage_conflict,
+            "conflict_evidence": conflict_evidence,
             "citation": {
                 "medicine": primary_evidence.get("medicine"),
                 "section": primary_evidence.get("section"),
                 "page": primary_evidence.get("page"),
-                "revision_date": primary_evidence.get("revision_date", "2025"),
+                "revision_date": primary_evidence.get("revision_date") or "unknown",
                 "chunk_id": primary_evidence.get("chunk_id"),
                 "supporting_passage": primary_evidence.get("content", ""),
             },
@@ -492,10 +657,17 @@ class NLIGuardrail:
         Baseline 2 — Whole-Answer Verification (Section 3.11):
         يتعامل مع الإجابة الكاملة كفرضية واحدة (بدون تفكيك إلى ادعاءات ذرية)
         مقابل كل مقطع مسترجع بشكل منفصل وبنفس قاعدة التجميع لضبط الطول (Length-controlled).
+
+        الجواب بيمر بنفس التنظيف تبع الـ claim-level (شيل "According to Passage 2"، العناوين،
+        وتحويل جمل الأمر)، وبعدين بينفحص كنص واحد. هيك الفرق الوحيد بين الطريقتين هو
+        التفكيك نفسه، وهاد اللي RQ4 بدّه يقيسه.
         """
         t0 = time.perf_counter()
+        claims = self.decomposer.decompose(draft_answer)
+        hypothesis = (" ".join(self.decomposer.to_hypothesis(c) for c in claims)
+                      if claims else draft_answer)
         whole_result = self.classify_claim(
-            draft_answer, retrieved_chunks, tau_e=tau_e, tau_c=tau_c
+            draft_answer, retrieved_chunks, tau_e=tau_e, tau_c=tau_c, hypothesis=hypothesis
         )
         final_action = "RELEASE" if whole_result["action"] == "RELEASE" else "ABSTAIN"
         user_response = (
@@ -529,9 +701,8 @@ if __name__ == "__main__":
     print("=" * 75)
 
     # 1. الاسترجاع (Stage B.1)
+    # الـ generator بيشوف نص النشرة الأصلي؛ normalize_leaflet_chunk بينطبق بس على الـ premise جوا classify_claim
     chunks = retriever.retrieve(query=question, medicine=medicine, top_k=3)
-    for ch in chunks:
-        ch["content"] = normalize_leaflet_chunk(ch["content"], ch.get("medicine", medicine))
     print(f"\n[Stage B.1] Retrieved {len(chunks)} chunks from PostgreSQL.")
 
     # 2. التوليد المقيد (Stage B.2)

@@ -13,6 +13,8 @@ wsl_cmd = (
     "echo \"listen_addresses = '*'\" >> /etc/postgresql/16/main/postgresql.conf; "
     "grep -q '0.0.0.0/0' /etc/postgresql/16/main/pg_hba.conf || "
     "echo 'host all all 0.0.0.0/0 md5' >> /etc/postgresql/16/main/pg_hba.conf; "
+    # Only add the IPv6 rule once (it used to be appended again on every run)
+    "grep -q '::0/0' /etc/postgresql/16/main/pg_hba.conf || "
     "echo 'host all all ::0/0 md5' >> /etc/postgresql/16/main/pg_hba.conf; "
     "service postgresql restart && sleep 300"
 )
@@ -50,20 +52,26 @@ embed_model = HuggingFaceEmbeddings(
 # 4. الاتصال بقاعدة البيانات (تجربة WSL IP ثم localhost)
 print("🔌 Connecting to PostgreSQL...")
 conn = None
-for host_candidate in [wsl_ip, "127.0.0.1", "localhost"]:
-    try:
-        conn = psycopg2.connect(
-            host=host_candidate,
-            port=DB_PORT,
-            dbname=DB_NAME,
-            user=DB_USER,
-            password=DB_PASS,
-            connect_timeout=5
-        )
-        print(f"✅ Connected successfully via host: {host_candidate}")
+# The server was just restarted in WSL and can take a while to accept connections,
+# so keep trying for up to ~45 seconds instead of giving up after one attempt.
+for attempt in range(1, 10):
+    for host_candidate in [wsl_ip, "127.0.0.1", "localhost"]:
+        try:
+            conn = psycopg2.connect(
+                host=host_candidate,
+                port=DB_PORT,
+                dbname=DB_NAME,
+                user=DB_USER,
+                password=DB_PASS,
+                connect_timeout=5
+            )
+            print(f"✅ Connected successfully via host: {host_candidate}")
+            break
+        except Exception as e:
+            print(f"   (Attempt {attempt}, tried {host_candidate}: {str(e).strip().splitlines()[0]})")
+    if conn is not None:
         break
-    except Exception as e:
-        print(f"   (Tried {host_candidate}: {e})")
+    time.sleep(5)
 
 if conn is None:
     wsl_process.terminate()
@@ -98,11 +106,13 @@ USING hnsw (embedding vector_cosine_ops)
 WITH (m = 16, ef_construction = 64);
 """)
 
-cur.execute("TRUNCATE TABLE leaflet_chunks RESTART IDENTITY;")
 conn.commit()
 print("✅ Table 'leaflet_chunks' and HNSW index are ready!")
 
-# 5. حساب المتجهات وإدخال المقاطع دفعة واحدة
+# 5. Compute the embeddings first, then replace the old rows in ONE transaction:
+#    TRUNCATE + INSERT are committed together. If anything fails (e.g. a value too long for its
+#    column, which happened in November 2026), everything is rolled back and the old rows stay,
+#    instead of leaving the system with an empty table.
 print(f"🚀 Computing embeddings and inserting {len(chunks_data)} chunks into PostgreSQL...")
 texts_to_embed = [item["content"] for item in chunks_data]
 vectors = embed_model.embed_documents(texts_to_embed)
@@ -129,8 +139,15 @@ records_to_insert = [
     for i, item in enumerate(chunks_data)
 ]
 
-cur.executemany(insert_query, records_to_insert)
-conn.commit()
+try:
+    cur.execute("TRUNCATE TABLE leaflet_chunks RESTART IDENTITY;")
+    cur.executemany(insert_query, records_to_insert)
+    conn.commit()
+except Exception:
+    conn.rollback()
+    wsl_process.terminate()
+    print("❌ Insert failed: nothing was changed in the database (the old rows are still there).")
+    raise
 print(f"🎉 SUCCESS! Inserted {len(records_to_insert)} records into PostgreSQL with pgvector.")
 
 # 6. تجربة استعلام بحث تجريبي مباشر
