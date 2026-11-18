@@ -1,0 +1,193 @@
+[
+  {
+    "filename": "alendronic_acid.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "amlodipine.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "amoxicillin.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "apixaban.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "aspirin.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "atorvastatin.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "bisoprolol.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "cetirizine.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "ciprofloxacin.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "clarithromycin.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "clopidogrel.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "fluconazole.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "fluoxetine.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "furosemide.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "gliclazide.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "ibuprofen.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "lamotrigine.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "levothyroxine.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "metformin.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "methotrexate.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "naproxen.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "omeprazole.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "paracetamol.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "phenoxymethylpenicillin.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "prednisolone.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "ramipril.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "salbutamol.pdf",
+    "coverage_percent": 99.8587,
+    "missing_ngrams": 4,
+    "missing_examples": [
+      ". how to use the",
+      "/ sgb . how to",
+      "fi / sgb . how",
+      "sgb . how to use"
+    ]
+  },
+  {
+    "filename": "sertraline.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "simvastatin.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "tramadol.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  },
+  {
+    "filename": "warfarin.pdf",
+    "coverage_percent": 100.0,
+    "missing_ngrams": 0,
+    "missing_examples": []
+  }
+]

@@ -33,7 +33,7 @@ class Settings:
     # إعدادات قاعدة بيانات PostgreSQL + pgvector في WSL
     DB_NAME: str = "trustmed_db"
     DB_USER: str = "postgres"
-    DB_PASSWORD: str = "trustmed123"
+    DB_PASSWORD: str = os.getenv("TRUSTMED_DB_PASSWORD", "")
     DB_HOST: str = "127.0.0.1"
     DB_PORT: int = 5432
     TABLE_NAME: str = "leaflet_chunks"
@@ -49,6 +49,19 @@ class Settings:
     CHUNK_OVERLAP: int = 40
     MAX_TOKEN_LIMIT: int = 256
     TOP_K: int = 3
+
+    # Retrieval experiment settings
+    EMBEDDING_MODE: str = os.getenv(
+        "TRUSTMED_EMBEDDING_MODE", "enriched"
+    )
+
+    SEARCH_MODE: str = os.getenv(
+        "TRUSTMED_SEARCH_MODE", "exact"
+    )
+
+    HNSW_EF_SEARCH: int = int(
+        os.getenv("TRUSTMED_HNSW_EF_SEARCH", "40")
+    )
 
     # عتبات صمام الأمان (Dual-Threshold Guardrails - §3.10)
     TAU_E: float = 0.60
@@ -72,3 +85,7 @@ MAX_TOKEN_LIMIT = settings.MAX_TOKEN_LIMIT
 TOP_K = settings.TOP_K
 TAU_E = settings.TAU_E
 TAU_C = settings.TAU_C
+
+EMBEDDING_MODE = settings.EMBEDDING_MODE
+SEARCH_MODE = settings.SEARCH_MODE
+HNSW_EF_SEARCH = settings.HNSW_EF_SEARCH

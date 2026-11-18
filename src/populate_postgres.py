@@ -1,174 +1,518 @@
+
+"""
+TrustMed - Initialize PostgreSQL vector storage.
+
+Creates a fresh corpus with:
+- Original embeddings
+- Title-enriched embeddings
+- Two HNSW indexes
+- Complete leaflet metadata
+
+Never truncates or deletes existing corpus data.
+"""
+
 import os
-import time
 import json
-import subprocess
+import argparse
+from pathlib import Path
+
+os.environ["HF_HUB_OFFLINE"] = "1"
+os.environ["TRANSFORMERS_OFFLINE"] = "1"
+
+import numpy as np
 import psycopg2
-from pgvector.psycopg2 import register_vector
-from langchain_community.embeddings import HuggingFaceEmbeddings
 
-# 1. تشغيل PostgreSQL في WSL وإبقاء الجلسة حية طوال عمل السكريبت
-print("🔧 Starting PostgreSQL in WSL and keeping session alive...")
-wsl_cmd = (
-    "grep -q \"^listen_addresses = '\\*'\" /etc/postgresql/16/main/postgresql.conf || "
-    "echo \"listen_addresses = '*'\" >> /etc/postgresql/16/main/postgresql.conf; "
-    "grep -q '0.0.0.0/0' /etc/postgresql/16/main/pg_hba.conf || "
-    "echo 'host all all 0.0.0.0/0 md5' >> /etc/postgresql/16/main/pg_hba.conf; "
-    # Only add the IPv6 rule once (it used to be appended again on every run)
-    "grep -q '::0/0' /etc/postgresql/16/main/pg_hba.conf || "
-    "echo 'host all all ::0/0 md5' >> /etc/postgresql/16/main/pg_hba.conf; "
-    "service postgresql restart && sleep 300"
-)
-wsl_process = subprocess.Popen(["wsl", "-u", "root", "bash", "-c", wsl_cmd])
+from psycopg2 import sql
+from psycopg2.extras import execute_values
+from sentence_transformers import SentenceTransformer
 
-# انتظار 4 ثوانٍ حتى يكتمل إقلاع سيرفر قاعدة البيانات
-time.sleep(4)
+from helpers.config import settings
+from evaluate_title_enrichment import enriched
 
-wsl_ip = subprocess.check_output(["wsl", "hostname", "-I"]).decode("utf-8").strip().split()[0]
-print(f"🌐 WSL IP detected: {wsl_ip}")
 
-DB_PORT = "5432"
-DB_NAME = "trustmed_db"
-DB_USER = "postgres"
-DB_PASS = "trustmed123"
+ROOT = Path(__file__).resolve().parents[1]
 
-# 2. قراءة ملف الـ JSON للمقاطع المستخرجة
-BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-json_path_1 = os.path.join(BASE_DIR, "data", "medical", "processed", "trustmed_leaflets_chunks.json")
-json_path_2 = os.path.join(BASE_DIR, "data", "processed", "trustmed_leaflets_chunks.json")
-JSON_PATH = json_path_1 if os.path.exists(json_path_1) else json_path_2
-
-print(f"📖 Reading chunks from: {JSON_PATH}")
-with open(JSON_PATH, "r", encoding="utf-8") as f:
-    chunks_data = json.load(f)
-print(f"Loaded {len(chunks_data)} chunks.")
-
-# 3. تحميل نموذج التضمين (all-MiniLM-L6-v2)
-print("🧠 Loading embedding model (all-MiniLM-L6-v2)...")
-embed_model = HuggingFaceEmbeddings(
-    model_name="sentence-transformers/all-MiniLM-L6-v2",
-    model_kwargs={"device": "cpu"}
+CORPUS_PATH = (
+    ROOT / "data" / "medical" / "processed"
+    / "trustmed_leaflets_chunks_31.json"
 )
 
-# 4. الاتصال بقاعدة البيانات (تجربة WSL IP ثم localhost)
-print("🔌 Connecting to PostgreSQL...")
-conn = None
-# The server was just restarted in WSL and can take a while to accept connections,
-# so keep trying for up to ~45 seconds instead of giving up after one attempt.
-for attempt in range(1, 10):
-    for host_candidate in [wsl_ip, "127.0.0.1", "localhost"]:
-        try:
-            conn = psycopg2.connect(
-                host=host_candidate,
-                port=DB_PORT,
-                dbname=DB_NAME,
-                user=DB_USER,
-                password=DB_PASS,
-                connect_timeout=5
-            )
-            print(f"✅ Connected successfully via host: {host_candidate}")
-            break
-        except Exception as e:
-            print(f"   (Attempt {attempt}, tried {host_candidate}: {str(e).strip().splitlines()[0]})")
-    if conn is not None:
-        break
-    time.sleep(5)
+EXPECTED_CHUNKS = 837
+EXPECTED_PDFS = 31
+EMBEDDING_DIM = 384
 
-if conn is None:
-    wsl_process.terminate()
-    raise RuntimeError("Could not connect to PostgreSQL.")
+REQUIRED_FIELDS = {
+    "medicine",
+    "filename",
+    "section",
+    "page",
+    "page_end",
+    "revision_date",
+    "pl_number",
+    "active_substance",
+    "token_count",
+    "content",
+}
 
-register_vector(conn)
-cur = conn.cursor()
 
-cur.execute("""
-CREATE TABLE IF NOT EXISTS leaflet_chunks (
-    id SERIAL PRIMARY KEY,
-    medicine VARCHAR(255) NOT NULL,
-    filename VARCHAR(255),
-    section VARCHAR(100),
-    page INTEGER,
-    token_count INTEGER,
-    content TEXT NOT NULL,
-    embedding vector(384)
-);
-""")
-# أعمدة جديدة من الـ ingestion الجديد (إذا الجدول موجود من قبل، منضيفها عليه)
-cur.execute("ALTER TABLE leaflet_chunks ADD COLUMN IF NOT EXISTS page_end INTEGER;")
-cur.execute("ALTER TABLE leaflet_chunks ADD COLUMN IF NOT EXISTS revision_date VARCHAR(30);")
-# رقم الترخيص والمادة الفعالة من manifest.csv (للـ citation حسب §3.3.2)
-cur.execute("ALTER TABLE leaflet_chunks ADD COLUMN IF NOT EXISTS pl_number VARCHAR(40);")
-cur.execute("ALTER TABLE leaflet_chunks ADD COLUMN IF NOT EXISTS active_substance VARCHAR(120);")
+def connect_db():
 
-cur.execute("""
-CREATE INDEX IF NOT EXISTS idx_leaflet_hnsw 
-ON leaflet_chunks 
-USING hnsw (embedding vector_cosine_ops) 
-WITH (m = 16, ef_construction = 64);
-""")
-
-conn.commit()
-print("✅ Table 'leaflet_chunks' and HNSW index are ready!")
-
-# 5. Compute the embeddings first, then replace the old rows in ONE transaction:
-#    TRUNCATE + INSERT are committed together. If anything fails (e.g. a value too long for its
-#    column, which happened in November 2026), everything is rolled back and the old rows stay,
-#    instead of leaving the system with an empty table.
-print(f"🚀 Computing embeddings and inserting {len(chunks_data)} chunks into PostgreSQL...")
-texts_to_embed = [item["content"] for item in chunks_data]
-vectors = embed_model.embed_documents(texts_to_embed)
-
-insert_query = """
-INSERT INTO leaflet_chunks (medicine, filename, section, page, page_end, revision_date, pl_number, active_substance, token_count, content, embedding)
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
-"""
-
-records_to_insert = [
-    (
-        item["medicine"],
-        item["filename"],
-        item["section"],
-        item["page"],
-        item.get("page_end", item["page"]),
-        item.get("revision_date", "unknown"),
-        item.get("pl_number", ""),
-        item.get("active_substance", ""),
-        item["token_count"],
-        item["content"],
-        vectors[i]
+    password = (
+        os.getenv("TRUSTMED_DB_PASSWORD")
+        or settings.DB_PASSWORD
+        or os.getenv("PGPASSWORD")
     )
-    for i, item in enumerate(chunks_data)
-]
 
-try:
-    cur.execute("TRUNCATE TABLE leaflet_chunks RESTART IDENTITY;")
-    cur.executemany(insert_query, records_to_insert)
-    conn.commit()
-except Exception:
-    conn.rollback()
-    wsl_process.terminate()
-    print("❌ Insert failed: nothing was changed in the database (the old rows are still there).")
-    raise
-print(f"🎉 SUCCESS! Inserted {len(records_to_insert)} records into PostgreSQL with pgvector.")
+    if not password:
+        raise RuntimeError(
+            "Set TRUSTMED_DB_PASSWORD first."
+        )
 
-# 6. تجربة استعلام بحث تجريبي مباشر
-print("\n--- Running Test Similarity Search via pgvector ---")
-test_query = "What is the maximum daily dose of Paracetamol for adults?"
-query_vector = embed_model.embed_query(test_query)
+    return psycopg2.connect(
+        host=os.getenv(
+            "TRUSTMED_DB_HOST",
+            settings.DB_HOST
+        ),
+        port=settings.DB_PORT,
+        dbname=settings.DB_NAME,
+        user=settings.DB_USER,
+        password=password,
+        connect_timeout=5,
+    )
 
-search_sql = """
-SELECT medicine, section, page, content, (embedding <=> %s::vector) AS distance
-FROM leaflet_chunks
-ORDER BY distance ASC
-LIMIT 3;
-"""
-cur.execute(search_sql, (query_vector,))
-results = cur.fetchall()
 
-for idx, (med, sec, pg, content, dist) in enumerate(results, 1):
-    print(f"[{idx}] {med} ({sec}, Page {pg}) - Distance: {dist:.4f}")
-    print(f"    Text: {content[:130]}...\n")
+def load_corpus():
 
-cur.close()
-conn.close()
-wsl_process.terminate()
-print("🏆 PostgreSQL + pgvector setup is 100% complete and verified!")
+    chunks = json.loads(
+        CORPUS_PATH.read_text(
+            encoding="utf-8-sig"
+        )
+    )
+
+    if len(chunks) != EXPECTED_CHUNKS:
+        raise ValueError(
+            f"Expected {EXPECTED_CHUNKS} chunks"
+        )
+
+    for chunk in chunks:
+
+        if not REQUIRED_FIELDS.issubset(chunk):
+            raise ValueError(
+                "Missing corpus metadata"
+            )
+
+        if not chunk["content"].strip():
+            raise ValueError("Empty chunk")
+
+        if not chunk["medicine"].strip():
+            raise ValueError("Missing medicine")
+
+    filenames = {
+        c["filename"] for c in chunks
+    }
+
+    if len(filenames) != EXPECTED_PDFS:
+        raise ValueError(
+            f"Expected {EXPECTED_PDFS} PDFs"
+        )
+
+    raw_dir = Path(settings.RAW_DATA_DIR)
+
+    raw_files = {
+        p.name for p in raw_dir.glob("*.pdf")
+    }
+
+    if filenames != raw_files:
+        raise ValueError(
+            "Corpus and raw PDF filenames differ"
+        )
+
+    print("Corpus validation passed.")
+    print("Chunks:", len(chunks))
+    print("PDFs:", len(filenames))
+
+    return chunks
+
+
+def build_vectors(chunks):
+
+    model = SentenceTransformer(
+        settings.EMBEDDING_MODEL_NAME,
+        device="cpu",
+        local_files_only=True,
+    )
+
+    original_texts = [
+        c["content"] for c in chunks
+    ]
+
+    enriched_texts = [
+        enriched(c) for c in chunks
+    ]
+
+    limit = min(
+        settings.MAX_TOKEN_LIMIT,
+        model.max_seq_length,
+    )
+
+    vectors = {}
+
+    for name, texts in [
+        ("original", original_texts),
+        ("enriched", enriched_texts),
+    ]:
+
+        lengths = [
+            len(
+                model.tokenizer(
+                    text,
+                    add_special_tokens=True,
+                    truncation=False,
+                )["input_ids"]
+            )
+            for text in texts
+        ]
+
+        print(
+            name,
+            "| Max tokens:",
+            max(lengths)
+        )
+
+        if any(n > limit for n in lengths):
+            raise ValueError(
+                f"{name}: token limit exceeded"
+            )
+
+        matrix = model.encode(
+            texts,
+            normalize_embeddings=True,
+            convert_to_numpy=True,
+            show_progress_bar=True,
+        )
+
+        if matrix.shape != (
+            len(chunks),
+            EMBEDDING_DIM
+        ):
+            raise ValueError(
+                f"Invalid dimensions: {matrix.shape}"
+            )
+
+        if not np.isfinite(matrix).all():
+            raise ValueError(
+                "Non-finite embedding values"
+            )
+
+        if not np.allclose(
+            np.linalg.norm(matrix, axis=1),
+            1.0,
+            atol=1e-5,
+        ):
+            raise ValueError(
+                "Normalization failed"
+            )
+
+        vectors[name] = matrix
+
+    return (
+        vectors["original"],
+        vectors["enriched"]
+    )
+
+
+def table_exists(cur):
+
+    cur.execute("""
+        SELECT to_regclass(
+            'public.leaflet_chunks'
+        )
+    """)
+
+    return cur.fetchone()[0] is not None
+
+
+def report_status(cur):
+
+    if not table_exists(cur):
+
+        print("leaflet_chunks does not exist.")
+        return False
+
+    cur.execute("""
+        SELECT
+            COUNT(*),
+            COUNT(DISTINCT filename),
+            COUNT(embedding)
+        FROM public.leaflet_chunks
+    """)
+
+    total, pdfs, original_count = cur.fetchone()
+
+    cur.execute("""
+        SELECT EXISTS (
+            SELECT 1
+            FROM information_schema.columns
+            WHERE table_schema = 'public'
+              AND table_name = 'leaflet_chunks'
+              AND column_name = 'embedding_enriched'
+        )
+    """)
+
+    has_enriched = cur.fetchone()[0]
+
+    enriched_count = 0
+
+    if has_enriched:
+
+        cur.execute("""
+            SELECT COUNT(embedding_enriched)
+            FROM public.leaflet_chunks
+        """)
+
+        enriched_count = cur.fetchone()[0]
+
+    print("\nDatabase status:")
+    print("Chunks:", total)
+    print("PDFs:", pdfs)
+    print("Original embeddings:", original_count)
+    print("Enriched embeddings:", enriched_count)
+
+    return total > 0
+
+
+def initialize_database(
+    conn,
+    chunks,
+    original_vectors,
+    enriched_vectors,
+):
+
+    with conn.cursor() as cur:
+
+        cur.execute("""
+            CREATE EXTENSION IF NOT EXISTS vector
+        """)
+
+        cur.execute("""
+            CREATE TABLE IF NOT EXISTS
+            public.leaflet_chunks (
+                id SERIAL PRIMARY KEY,
+                medicine VARCHAR(255) NOT NULL,
+                filename VARCHAR(255),
+                section VARCHAR(100),
+                page INTEGER,
+                page_end INTEGER,
+                revision_date VARCHAR(50),
+                pl_number VARCHAR(255),
+                active_substance TEXT,
+                token_count INTEGER,
+                content TEXT NOT NULL,
+                embedding vector(384),
+                embedding_enriched vector(384)
+            )
+        """)
+
+        cur.execute("""
+            LOCK TABLE public.leaflet_chunks
+            IN ACCESS EXCLUSIVE MODE
+        """)
+
+        cur.execute("""
+            SELECT COUNT(*)
+            FROM public.leaflet_chunks
+        """)
+
+        if cur.fetchone()[0] != 0:
+
+            raise RuntimeError(
+                "Existing data detected. "
+                "Initialization cancelled."
+            )
+
+        cur.execute("""
+            ALTER TABLE public.leaflet_chunks
+            ADD COLUMN IF NOT EXISTS
+            embedding_enriched vector(384)
+        """)
+
+        rows = []
+
+        for i, c in enumerate(chunks):
+
+            rows.append((
+                c["medicine"],
+                c["filename"],
+                c["section"],
+                c["page"],
+                c["page_end"],
+                c["revision_date"],
+                c["pl_number"],
+                c["active_substance"],
+                c["token_count"],
+                c["content"],
+                json.dumps(
+                    original_vectors[i].tolist()
+                ),
+                json.dumps(
+                    enriched_vectors[i].tolist()
+                ),
+            ))
+
+        execute_values(
+            cur,
+            """
+            INSERT INTO public.leaflet_chunks (
+                medicine,
+                filename,
+                section,
+                page,
+                page_end,
+                revision_date,
+                pl_number,
+                active_substance,
+                token_count,
+                content,
+                embedding,
+                embedding_enriched
+            )
+            VALUES %s
+            """,
+            rows,
+            template=(
+                "(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,"
+                "%s::vector,%s::vector)"
+            ),
+            page_size=100,
+        )
+
+        indexes = [
+            (
+                "idx_leaflet_hnsw",
+                "embedding"
+            ),
+            (
+                "idx_leaflet_enriched_hnsw",
+                "embedding_enriched"
+            ),
+        ]
+
+        for index_name, column in indexes:
+
+            cur.execute(
+                sql.SQL("""
+                    CREATE INDEX IF NOT EXISTS {}
+                    ON public.leaflet_chunks
+                    USING hnsw (
+                        {} vector_cosine_ops
+                    )
+                    WITH (
+                        m = 16,
+                        ef_construction = 64
+                    )
+                """).format(
+                    sql.Identifier(index_name),
+                    sql.Identifier(column),
+                )
+            )
+
+        cur.execute("""
+            SELECT
+                COUNT(*),
+                COUNT(DISTINCT filename),
+                COUNT(embedding),
+                COUNT(embedding_enriched)
+            FROM public.leaflet_chunks
+        """)
+
+        actual = cur.fetchone()
+
+        expected = (
+            EXPECTED_CHUNKS,
+            EXPECTED_PDFS,
+            EXPECTED_CHUNKS,
+            EXPECTED_CHUNKS,
+        )
+
+        if actual != expected:
+            raise ValueError(
+                f"Validation failed: {actual}"
+            )
+
+        cur.execute("""
+            ANALYZE public.leaflet_chunks
+        """)
+
+
+def main():
+
+    parser = argparse.ArgumentParser(
+        description=__doc__
+    )
+
+    parser.add_argument(
+        "--initialize",
+        action="store_true",
+        help="Initialize an empty database."
+    )
+
+    args = parser.parse_args()
+
+    chunks = load_corpus()
+
+    conn = connect_db()
+
+    try:
+
+        with conn.cursor() as cur:
+
+            cur.execute(
+                "SET TRANSACTION READ ONLY"
+            )
+
+            has_data = report_status(cur)
+
+        conn.rollback()
+
+        if not args.initialize:
+
+            print("\nRead-only check completed.")
+            print("No database changes.")
+            return
+
+        if has_data:
+
+            raise RuntimeError(
+                "Database already contains data. "
+                "No rows will be deleted or replaced."
+            )
+
+        original_vectors, enriched_vectors = (
+            build_vectors(chunks)
+        )
+
+        initialize_database(
+            conn,
+            chunks,
+            original_vectors,
+            enriched_vectors,
+        )
+
+        conn.commit()
+
+        print("\nInitialization successful.")
+
+        with conn.cursor() as cur:
+            report_status(cur)
+
+    except Exception:
+
+        conn.rollback()
+        raise
+
+    finally:
+        conn.close()
+
+
+if __name__ == "__main__":
+    main()

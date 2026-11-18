@@ -1,0 +1,148 @@
+{
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "corpus_sha256": "0e3c5ae5190004f2bfb1ac96589bed383ba825d950ebd76416e8adf8c21b0377",
+  "chunks": 837,
+  "pdfs": 31,
+  "token_stats": {
+    "A_original": {
+      "max_tokens": 210,
+      "over_limit": 0
+    },
+    "B_title": {
+      "max_tokens": 224,
+      "over_limit": 0
+    }
+  },
+  "questions": 20,
+  "question_medicines": 12,
+  "metrics": [
+    {
+      "variant": "A_original",
+      "mode": "filtered",
+      "k": 1,
+      "n": 20,
+      "hit": 0.55,
+      "mrr": 0.55
+    },
+    {
+      "variant": "A_original",
+      "mode": "filtered",
+      "k": 3,
+      "n": 20,
+      "hit": 0.8,
+      "mrr": 0.675
+    },
+    {
+      "variant": "A_original",
+      "mode": "filtered",
+      "k": 5,
+      "n": 20,
+      "hit": 0.95,
+      "mrr": 0.7075
+    },
+    {
+      "variant": "A_original",
+      "mode": "filtered",
+      "k": 8,
+      "n": 20,
+      "hit": 1.0,
+      "mrr": 0.7158333333333333
+    },
+    {
+      "variant": "A_original",
+      "mode": "unfiltered",
+      "k": 1,
+      "n": 20,
+      "hit": 0.55,
+      "mrr": 0.55
+    },
+    {
+      "variant": "A_original",
+      "mode": "unfiltered",
+      "k": 3,
+      "n": 20,
+      "hit": 0.8,
+      "mrr": 0.675
+    },
+    {
+      "variant": "A_original",
+      "mode": "unfiltered",
+      "k": 5,
+      "n": 20,
+      "hit": 0.9,
+      "mrr": 0.6950000000000001
+    },
+    {
+      "variant": "A_original",
+      "mode": "unfiltered",
+      "k": 8,
+      "n": 20,
+      "hit": 1.0,
+      "mrr": 0.7116666666666667
+    },
+    {
+      "variant": "B_title",
+      "mode": "filtered",
+      "k": 1,
+      "n": 20,
+      "hit": 0.7,
+      "mrr": 0.7
+    },
+    {
+      "variant": "B_title",
+      "mode": "filtered",
+      "k": 3,
+      "n": 20,
+      "hit": 0.9,
+      "mrr": 0.8
+    },
+    {
+      "variant": "B_title",
+      "mode": "filtered",
+      "k": 5,
+      "n": 20,
+      "hit": 0.95,
+      "mrr": 0.8125
+    },
+    {
+      "variant": "B_title",
+      "mode": "filtered",
+      "k": 8,
+      "n": 20,
+      "hit": 1.0,
+      "mrr": 0.81875
+    },
+    {
+      "variant": "B_title",
+      "mode": "unfiltered",
+      "k": 1,
+      "n": 20,
+      "hit": 0.7,
+      "mrr": 0.7
+    },
+    {
+      "variant": "B_title",
+      "mode": "unfiltered",
+      "k": 3,
+      "n": 20,
+      "hit": 0.9,
+      "mrr": 0.7916666666666667
+    },
+    {
+      "variant": "B_title",
+      "mode": "unfiltered",
+      "k": 5,
+      "n": 20,
+      "hit": 0.95,
+      "mrr": 0.8041666666666666
+    },
+    {
+      "variant": "B_title",
+      "mode": "unfiltered",
+      "k": 8,
+      "n": 20,
+      "hit": 1.0,
+      "mrr": 0.8104166666666666
+    }
+  ]
+}

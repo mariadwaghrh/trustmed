@@ -15,7 +15,7 @@
 # Usage:
 #   python src/generate.py
 #   python src/generate.py --question "Can I take ibuprofen when pregnant?" --medicine Ibuprofen
-#   python src/generate.py --question "هل يمكن اخذ دواء ايبوبروفين؟" --medicine Ibuprofen --k 5
+#   python src/generate.py --question "can i take the ibuprofen?" --medicine Ibuprofen --k 5
 # =====================================================================
 import os
 import sys
@@ -122,7 +122,7 @@ class MedicalLLM:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Ask one question: retrieve passages, then generate a draft answer.")
-    ap.add_argument("--question", default="Can I take Ibuprofen?")
+    ap.add_argument("--question", default="Can I take Ibuprofen when pregnant?")
     ap.add_argument("--medicine", default="Ibuprofen", help="limit the search to this leaflet")
     ap.add_argument("--k", type=int, default=3, help="number of passages to retrieve")
     args = ap.parse_args()
