@@ -41,6 +41,10 @@ class Settings:
     # النماذج المعتمدة (Table 3.4)
     EMBEDDING_MODEL_NAME: str = "sentence-transformers/all-MiniLM-L6-v2"
     LLM_MODEL_NAME: str = "llama3.2:3b"
+    # Where Ollama runs. Default: this computer. For development only, a faster Ollama (e.g. a Colab GPU
+    # behind an ngrok link) can be used by setting TRUSTMED_OLLAMA_URL; see explanation/colab_ollama.md.
+    # Reported results and the demo use the default, so every number comes from one machine (§3.14).
+    OLLAMA_URL: str = os.environ.get("TRUSTMED_OLLAMA_URL", "").strip() or "http://localhost:11434"
     NLI_MODEL_NAME: str = "cross-encoder/nli-deberta-v3-base"
     SPACY_MODEL_NAME: str = "en_core_web_sm"
 

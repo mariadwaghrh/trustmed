@@ -21,6 +21,7 @@ import os
 import sys
 import time
 import argparse
+import httpx
 from langchain_ollama import ChatOllama
 from langchain_core.prompts import ChatPromptTemplate
 
@@ -54,14 +55,22 @@ class MedicalLLM:
         temperature: float = 0.0,
         seed: int = 42,
         max_answer_tokens: int = MAX_ANSWER_TOKENS,
+        base_url: str = None,
     ):
-        print(f"🤖 Connecting to local Ollama ({model_name}, temperature={temperature}, seed={seed}, "
+        self.base_url = (base_url or settings.OLLAMA_URL).rstrip("/")
+        self.is_local = any(h in self.base_url for h in ("://localhost", "://127.0.0.1", "://[::1]"))
+        where = "local Ollama" if self.is_local else f"REMOTE Ollama at {self.base_url}"
+        print(f"🤖 Connecting to {where} ({model_name}, temperature={temperature}, seed={seed}, "
               f"max {max_answer_tokens} answer tokens)...")
+        if not self.is_local:
+            print("   ⚠️ Development only: a GPU server can word answers slightly differently from this computer.\n"
+                  "      Reported results and the demo must use the local Ollama (unset TRUSTMED_OLLAMA_URL).")
         self.llm = ChatOllama(
             model=model_name,
             temperature=temperature,
             seed=seed,
             num_predict=max_answer_tokens,
+            base_url=self.base_url,
         )
 
         # The system role (fixed rules) is kept separate from the user's question (Section 3.8)
@@ -99,7 +108,12 @@ class MedicalLLM:
         """
         chain = self.prompt_template | self.llm
         t0 = time.perf_counter()
-        resp = chain.invoke({"context": self.format_context(retrieved_chunks), "question": question})
+        try:
+            resp = chain.invoke({"context": self.format_context(retrieved_chunks), "question": question})
+        except (ConnectionError, httpx.TransportError) as e:
+            hint = ("Is Ollama running on this computer?" if self.is_local else
+                    "Is the Colab notebook still running, and is the ngrok link the current one?")
+            raise RuntimeError(f"Could not reach Ollama at {self.base_url}. {hint}") from e
         wall = time.perf_counter() - t0
         meta = getattr(resp, "response_metadata", {}) or {}
         answer_tok = meta.get("eval_count") or 0
