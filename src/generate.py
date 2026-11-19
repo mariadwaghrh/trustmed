@@ -40,8 +40,9 @@ SYSTEM_PROMPT = (
     "insufficient. Do not add information from outside the context."
 )
 
-# Longest answer the model may write, in tokens. A chunk is at most 256 tokens, so a chunk plus a
-# 256-token answer stays inside the cross-encoder's 512-token limit (Section 3.11, whole-answer baseline).
+# Maximum generated answer length in Llama tokens.
+# MiniLM, Llama and DeBERTa use different tokenizers.
+# The NLI input length must be validated separately using its own tokenizer.
 MAX_ANSWER_TOKENS = 256
 
 NS = 1e9   # Ollama reports durations in nanoseconds
@@ -106,12 +107,20 @@ class MedicalLLM:
         write_s = (meta.get("eval_duration") or 0) / NS
         return {
             "answer": resp.content.strip(),
+            "model_name": meta.get("model_name") or meta.get("model"),
+            "load_sec": round(
+                (meta.get("load_duration") or 0) / NS, 3
+            ),
+            "ollama_total_sec": round(
+                (meta.get("total_duration") or 0) / NS, 3
+            ),
             "prompt_tokens": meta.get("prompt_eval_count") or 0,
             "answer_tokens": answer_tok,
             "reading_sec": round((meta.get("prompt_eval_duration") or 0) / NS, 1),
             "writing_sec": round(write_s, 1),
             "total_sec": round(wall, 1),
             "writing_speed_tok_per_sec": round(answer_tok / write_s, 2) if write_s else 0,
+            "done_reason": meta.get("done_reason"),
             "hit_length_cap": meta.get("done_reason") == "length",
         }
 
