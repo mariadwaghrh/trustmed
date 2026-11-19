@@ -16,6 +16,15 @@
 1. اعملي حساب مجاني على ngrok.com، وانسخي الـ authtoken من صفحة الحساب.
 2. بـ Colab: من الشريط على اليسار افتحي 🔑 **Secrets**، وضيفي secret اسمه `colab-ngrok` وقيمته الـ authtoken.
 
+## الأسهل: الـ notebook الجاهز
+بـ Colab: **File ← Upload notebook**، واختاري `explanation/colab_ollama_server.ipynb`. بعدها **Runtime ← Run all**، والخطوة 4 بتطبعلك الرابط والأوامر اللي بتحطيها على جهازك. أو اعملي الخطوات بإيدك تحت.
+
+## عرض السرعة قدام الدكتور
+```
+python explanation/compare_speed.py --colab https://xxxx.ngrok-free.dev
+```
+بيسأل نفس الـ 3 أسئلة مرة على اللابتوب ومرة على Colab، وبيطبع وقت كل خطوة وجدول مقارنة بالآخر. بدون `--colab` بيشتغل على اللابتوب بس.
+
 ## كل مرة: بـ Colab
 **Runtime ← Change runtime type ← T4 GPU**، وبعدها شغّلي هالخلايا بالترتيب:
 
