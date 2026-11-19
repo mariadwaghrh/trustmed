@@ -47,16 +47,17 @@ def answer_rank(results, medicine, gold_phrases):
     return 0
 
 
-def run():
+def run(variant="original"):
     with open(QUESTIONS_CSV, encoding="utf-8") as f:
         questions = list(csv.DictReader(f))
 
     retriever = PostgresRetriever()
+    print(f"🔎 Search variant: {variant}")
     rows = []
     for q in questions:
         gold = [p.strip() for p in q["gold_phrases"].split("|") if p.strip()]
-        with_filter = retriever.retrieve(q["question"], medicine=q["medicine"], top_k=TOP_K)
-        no_filter = retriever.retrieve(q["question"], medicine=None, top_k=TOP_K)
+        with_filter = retriever.retrieve(q["question"], medicine=q["medicine"], top_k=TOP_K, variant=variant)
+        no_filter = retriever.retrieve(q["question"], medicine=None, top_k=TOP_K, variant=variant)
         r_f = answer_rank(with_filter, q["medicine"], gold)
         r_n = answer_rank(no_filter, q["medicine"], gold)
         rows.append({
@@ -93,12 +94,18 @@ def run():
         for r in misses:
             print(f"   {r['qid']}: {r['top1_with_filter']}\n        {r['top1_text_with_filter'][:150]}...")
 
-    with open(RESULTS_CSV, "w", newline="", encoding="utf-8") as f:
+    # The original variant keeps the usual file name; the titled one is saved next to it
+    out_csv = RESULTS_CSV if variant == "original" else RESULTS_CSV.replace(".csv", f"_{variant}.csv")
+    with open(out_csv, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
-    print(f"\n💾 Saved: {RESULTS_CSV}")
+    print(f"\n💾 Saved: {out_csv}")
 
 
 if __name__ == "__main__":
-    run()
+    import argparse
+    ap = argparse.ArgumentParser(description="Pilot retrieval check: Hit@1, Hit@3, MRR on 20 questions.")
+    ap.add_argument("--variant", choices=["original", "titled"], default="original",
+                    help="which chunk embedding to search (default: original)")
+    run(ap.parse_args().variant)

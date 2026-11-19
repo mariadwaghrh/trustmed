@@ -21,6 +21,24 @@ PROTOTYPE_DISCLAIMER = (
     "or replace professional medical advice."
 )
 
+# Plain-language title for each leaflet section, used by the "titled" embedding.
+SECTION_TITLES = {
+    "Section 1": "Uses and Indications",
+    "Section 2": "Warnings, Precautions and Contraindications",
+    "Section 3": "Dosage and Administration",
+    "Section 4": "Side Effects",
+    "Section 5": "Storage Instructions",
+    "Section 6": "Ingredients and Package Contents",
+    "Instructions for use": "Instructions for Use",
+    "Front page": "Patient Information Leaflet",
+}
+
+
+def titled_text(chunk: dict) -> str:
+    """The text the "titled" embedding is made from: e.g. "Paracetamol - Dosage and Administration\\n<chunk>"."""
+    return f"{chunk['medicine']} - {SECTION_TITLES[chunk['section']]}\n{chunk['content']}"
+
+
 @dataclass
 class Settings:
     # المسارات
@@ -57,6 +75,12 @@ class Settings:
     # عتبات صمام الأمان (Dual-Threshold Guardrails - §3.10)
     TAU_E: float = 0.60
     TAU_C: float = 0.30
+
+    # Which chunk embedding search uses: "original" (the chunk text, as in the proposal) or "titled"
+    # (medicine name and section title above the chunk text; Hala's title enrichment, Nov 2026).
+    # Only search uses the title: Llama and the guardrail always read the original chunk text.
+    # The final choice is made on the Benchmark B dev split (§3.12), not on the 20 pilot questions.
+    EMBEDDING_VARIANT: str = "original"
 
     # الرسائل الثابتة
     ABSTENTION_MESSAGE: str = FIXED_ABSTENTION_MESSAGE

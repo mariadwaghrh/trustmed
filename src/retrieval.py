@@ -14,6 +14,7 @@ try:
     TABLE_NAME = getattr(settings, "TABLE_NAME", "leaflet_chunks")
     EMBEDDING_MODEL_NAME = getattr(settings, "EMBEDDING_MODEL_NAME", "sentence-transformers/all-MiniLM-L6-v2")
     TOP_K = getattr(settings, "TOP_K", 3)
+    EMBEDDING_VARIANT = getattr(settings, "EMBEDDING_VARIANT", "original")
 except Exception:
     DB_NAME = "trustmed_db"
     DB_USER = "postgres"
@@ -23,6 +24,10 @@ except Exception:
     TABLE_NAME = "leaflet_chunks"
     EMBEDDING_MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
     TOP_K = 3
+    EMBEDDING_VARIANT = "original"
+
+# Search variant -> embedding column (both columns are filled by populate_postgres.py)
+EMBEDDING_COLUMNS = {"original": "embedding", "titled": "embedding_titled"}
 
 # تاريخ المراجعة صار ينقرأ من النشرة نفسها بالـ ingestion وينحفظ بعمود revision_date
 # (بدل القاموس المكتوب باليد اللي كان هون).
@@ -69,8 +74,17 @@ class PostgresRetriever:
                 time.sleep(5)
         raise RuntimeError("Could not connect to PostgreSQL in WSL or localhost.")
 
-    def retrieve(self, query: str, medicine: str = None, top_k: int = None) -> list[dict]:
+    def retrieve(self, query: str, medicine: str = None, top_k: int = None, variant: str = None) -> list[dict]:
+        """
+        The top_k chunks closest to the question.
+        variant: "original" searches the chunk embeddings, "titled" the embeddings made with the medicine and
+        section title on top (see config.EMBEDDING_VARIANT). Both return the same original chunk text.
+        """
         top_k = top_k or TOP_K
+        variant = variant or EMBEDDING_VARIANT
+        if variant not in EMBEDDING_COLUMNS:
+            raise ValueError(f"variant must be one of {list(EMBEDDING_COLUMNS)}, not {variant!r}")
+        column = EMBEDDING_COLUMNS[variant]
         query_vec = self.embed_model.encode(query, normalize_embeddings=True).tolist()
 
         conn = self._connect()
@@ -79,19 +93,19 @@ class PostgresRetriever:
         if medicine:
             sql = f"""
                 SELECT id, medicine, section, page, content, revision_date,
-                       1 - (embedding <=> %s::vector) AS similarity
+                       1 - ({column} <=> %s::vector) AS similarity
                 FROM {TABLE_NAME}
                 WHERE LOWER(medicine) LIKE LOWER(%s)
-                ORDER BY embedding <=> %s::vector
+                ORDER BY {column} <=> %s::vector
                 LIMIT %s;
             """
             cur.execute(sql, (query_vec, f"%{medicine}%", query_vec, top_k))
         else:
             sql = f"""
                 SELECT id, medicine, section, page, content, revision_date,
-                       1 - (embedding <=> %s::vector) AS similarity
+                       1 - ({column} <=> %s::vector) AS similarity
                 FROM {TABLE_NAME}
-                ORDER BY embedding <=> %s::vector
+                ORDER BY {column} <=> %s::vector
                 LIMIT %s;
             """
             cur.execute(sql, (query_vec, query_vec, top_k))

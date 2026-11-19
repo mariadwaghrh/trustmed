@@ -2,9 +2,13 @@ import os
 import time
 import json
 import subprocess
+import sys
 import psycopg2
 from pgvector.psycopg2 import register_vector
 from langchain_community.embeddings import HuggingFaceEmbeddings
+
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from helpers.config import titled_text
 
 # 1. تشغيل PostgreSQL في WSL وإبقاء الجلسة حية طوال عمل السكريبت
 print("🔧 Starting PostgreSQL in WSL and keeping session alive...")
@@ -98,11 +102,20 @@ cur.execute("ALTER TABLE leaflet_chunks ADD COLUMN IF NOT EXISTS revision_date V
 # رقم الترخيص والمادة الفعالة من manifest.csv (للـ citation حسب §3.3.2)
 cur.execute("ALTER TABLE leaflet_chunks ADD COLUMN IF NOT EXISTS pl_number VARCHAR(40);")
 cur.execute("ALTER TABLE leaflet_chunks ADD COLUMN IF NOT EXISTS active_substance VARCHAR(120);")
+# Second embedding of the same chunk with its medicine and section title on top (Hala's title enrichment).
+# The chunk text itself is unchanged; config.EMBEDDING_VARIANT chooses which embedding search uses.
+cur.execute("ALTER TABLE leaflet_chunks ADD COLUMN IF NOT EXISTS embedding_titled vector(384);")
 
 cur.execute("""
-CREATE INDEX IF NOT EXISTS idx_leaflet_hnsw 
-ON leaflet_chunks 
-USING hnsw (embedding vector_cosine_ops) 
+CREATE INDEX IF NOT EXISTS idx_leaflet_hnsw
+ON leaflet_chunks
+USING hnsw (embedding vector_cosine_ops)
+WITH (m = 16, ef_construction = 64);
+""")
+cur.execute("""
+CREATE INDEX IF NOT EXISTS idx_leaflet_hnsw_titled
+ON leaflet_chunks
+USING hnsw (embedding_titled vector_cosine_ops)
 WITH (m = 16, ef_construction = 64);
 """)
 
@@ -116,10 +129,16 @@ print("✅ Table 'leaflet_chunks' and HNSW index are ready!")
 print(f"🚀 Computing embeddings and inserting {len(chunks_data)} chunks into PostgreSQL...")
 texts_to_embed = [item["content"] for item in chunks_data]
 vectors = embed_model.embed_documents(texts_to_embed)
+titled_texts = [titled_text(item) for item in chunks_data]
+titled_lengths = [len(embed_model.client.tokenizer(t)["input_ids"]) for t in titled_texts]
+if max(titled_lengths) > 256:
+    wsl_process.terminate()
+    raise ValueError(f"A titled chunk is {max(titled_lengths)} tokens; the embedding model reads 256 at most.")
+vectors_titled = embed_model.embed_documents(titled_texts)
 
 insert_query = """
-INSERT INTO leaflet_chunks (medicine, filename, section, page, page_end, revision_date, pl_number, active_substance, token_count, content, embedding)
-VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
+INSERT INTO leaflet_chunks (medicine, filename, section, page, page_end, revision_date, pl_number, active_substance, token_count, content, embedding, embedding_titled)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
 """
 
 records_to_insert = [
@@ -134,7 +153,8 @@ records_to_insert = [
         item.get("active_substance", ""),
         item["token_count"],
         item["content"],
-        vectors[i]
+        vectors[i],
+        vectors_titled[i],
     )
     for i, item in enumerate(chunks_data)
 ]

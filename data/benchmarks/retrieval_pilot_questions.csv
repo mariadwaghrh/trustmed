@@ -2,7 +2,7 @@ qid,medicine,question,gold_section,gold_phrases
 q01,Paracetamol,What is the most paracetamol an adult can take in one day?,Section 3,Do not take more than 8 tablets in 24 hours|Do not take more than 4 doses in any 24-hour period
 q02,Paracetamol,Is paracetamol safe if I have liver damage from drinking alcohol?,Section 2,liver problem caused by alcohol
 q03,Ibuprofen,Can I take ibuprofen late in my pregnancy?,Section 2,3 months of pregnancy
-q04,Amoxicillin,Can someone who is allergic to penicillin take amoxicillin?,Section 2,allergic to amoxicillin, penicillin|allergic to penicillin
+q04,Amoxicillin,Can someone who is allergic to penicillin take amoxicillin?,Section 2,"allergic to amoxicillin, penicillin|allergic to penicillin"
 q05,Amoxicillin,How is the amoxicillin dose for children worked out?,Section 3,for each kilogram of body weight
 q06,Atorvastatin,How much grapefruit juice can I drink with atorvastatin?,Section 2,grapefruit juice
 q07,Cetirizine,Can I drink alcohol while taking cetirizine?,Section 2,between alcohol
