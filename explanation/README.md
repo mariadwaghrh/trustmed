@@ -68,7 +68,7 @@
   - `python explanation/explain_ingestion.py warfarin --step 5 --section 2` : الـ chunks تبعت قسم معيّن.
 - **صح إذا:**
   - `data/medical/processed/ingestion_report.csv`: 31 نشرة، كل وحدة فيها الأقسام الستة، وعمود warnings كله OK.
-  - مجموع الـ chunks: 837.
+  - مجموع الـ chunks: 1060.
 - **بالتفصيل:** `find_section_headings` و `chunk_section_text_cleanly`
 
 **الخطوات الثمانية:**
@@ -101,7 +101,7 @@
 - **شو بيعمل:** بيحوّل كل chunk لـ 384 رقم بيمثلوا معناها (embedding)، وبيخزّنهم بـ PostgreSQL مع index اسمه HNSW للبحث السريع.
 - **شوفوه بعينكم:** `python src/inspect_postgres.py`
 - **صح إذا:**
-  - عدد الصفوف بالداتابيس 837، نفس عدد الـ chunks بالملف.
+  - عدد الصفوف بالداتابيس 1060، نفس عدد الـ chunks بالملف.
   - إذا فشل التحميل بالنص، الصفوف القديمة بتضل.
 
 **شو الـ embedding؟**

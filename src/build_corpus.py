@@ -4,10 +4,10 @@
 #
 # شو بيعمل:
 #   1) بينقل مجلد النشرات القديم لأرشيف (ما بيحذف إشي)
-#   2) بيعمل مجلد جديد فيه 31 نشرة = 31 دوا مختلف بـ 23 فئة (جدول 3.1 + توسيع نوفمبر 2026)
+#   2) بيعمل مجلد جديد فيه 40 نشرة = 40 دوا مختلف بـ 32 فئة (جدول 3.1 + توسيع نوفمبر 2026)
 #        - 12 نشرة من القدام (من كل دوا مكرر خلّينا الأحدث)
 #        - 8 نشرات جديدة: دوا تاني من نفس الفئة العلاجية
-#        - 11 نشرة من 11 فئة جديدة (نوفمبر 2026، بموافقة المشرف: 6 ثم 5)
+#        - 20 نشرة من 20 فئة جديدة (نوفمبر 2026، بموافقة المشرف: 6 ثم 5 ثم 9 لنوصل 40)
 #   3) بيكتب manifest.csv فيه كل الحقول اللي طلبها §3.3.2
 #   4) بيكتب excluded_leaflets.csv: شو انشال وليش (§3.3.1: "the choice is recorded")
 #
@@ -226,7 +226,7 @@ CORPUS = [
               "(emc 597, 598, 2374, 2380, 2674, 14299) are furosemide + amiloride combinations and were not used. "
               "Same leaflet and revision as the 20 mg product (emc 14911). "
               "Why: dehydration, potassium and blood-pressure warnings"),
-    # ---- التوسيع التاني (نوفمبر 2026، آخر زيادة): 5 فئات جديدة كمان → 31 نشرة ----
+    # ---- التوسيع التاني (نوفمبر 2026): 5 فئات جديدة كمان → 31 نشرة ----
     # ---- Bisphosphonate (1) ----
     dict(file="alendronic_acid.pdf", old_file=None, emc_id=100151,
          medicine_name="Alendronic Acid 70 mg Tablets", strength="70 mg", form="Tablet",
@@ -273,6 +273,92 @@ CORPUS = [
               "wider indications and dose table. PL number from the SmPC of emc product 4437 (50 mg); the leaflet "
               "covers 50 mg and 200 mg. Why: dense interactions with warfarin, simvastatin, atorvastatin, "
               "clopidogrel and other corpus medicines"),
+    # =================================================================
+    # التوسيع التالت (نوفمبر 2026، طلب المشرف: حوالي 40 نشرة): 9 فئات جديدة → 40 نشرة، 32 فئة.
+    # نفس القاعدة: من المرشحين اللي نجحوا بالفحص (الأقسام الستة + نص مقروء)، الأحدث مراجعة.
+    # المعلومات من صفحات emc (PIL + SmPC section 7/8) بتاريخ 20 نوفمبر 2026.
+    # =================================================================
+    # ---- Angiotensin II receptor blocker (1) ----
+    dict(file="losartan.pdf", old_file=None, emc_id=13601,
+         medicine_name="Losartan potassium 25 mg, 50 mg and 100 mg film-coated tablets",
+         strength="25 mg; 50 mg; 100 mg", form="Film-coated tablet", active_substance="losartan potassium",
+         therapeutic_class="Angiotensin II receptor blocker", mah="Amarox Limited", pl_number="PL 49445/0043",
+         revision_date="06/2026",
+         note="Corpus expansion to 40 (11/2026). Most recent of the losartan leaflets screened (emc 15462 February "
+              "2026, 101266 06/2025, 7060-7062 01/2025, 101967 January 2025, 14493 05/2021). PL number from the SmPC "
+              "of emc product 13601 (100 mg); the leaflet covers 25, 50 and 100 mg. "
+              "Why: pregnancy warning, potassium, interactions with NSAIDs in the corpus"),
+    # ---- Thiazide-like diuretic (1) ----
+    dict(file="indapamide.pdf", old_file=None, emc_id=4188,
+         medicine_name="Indapamide 2.5mg Tablets", strength="2.5 mg", form="Film-coated tablet",
+         active_substance="indapamide hemihydrate", therapeutic_class="Thiazide-like diuretic",
+         mah="Zentiva Pharma UK Limited", pl_number="PL 17780/0111", revision_date="February 2024",
+         note="Corpus expansion to 40 (11/2026). emc 14345 (December 2025) is more recent but failed extraction "
+              "validation (§3.4, see excluded_leaflets.csv). Chosen over Krka indapamide 1.5 mg prolonged-release "
+              "(emc 14490, June 2022): more recent. The emc search returned no bendroflumethiazide leaflet. "
+              "Why: potassium and sodium warnings, interaction with lithium"),
+    # ---- Tetracycline antibiotic (1) ----
+    dict(file="doxycycline.pdf", old_file=None, emc_id=13082,
+         medicine_name="Doxycycline 50 mg and 100 mg Capsules", strength="50 mg; 100 mg", form="Capsule, hard",
+         active_substance="doxycycline (as hyclate)", therapeutic_class="Tetracycline antibiotic",
+         mah="Waymade Plc t/a Sovereign Medical", pl_number="PL 06464/3107-3108", revision_date="January 2026",
+         note="Corpus expansion to 40 (11/2026). The only doxycycline leaflet the emc search returned (same leaflet "
+              "as emc 13081, 50 mg). PL numbers from the leaflet, one per strength (written as a range to fit the "
+              "database column). Why: how to take it (upright, with water), sun sensitivity, antacids and iron"),
+    # ---- Nitrofuran antibiotic (1) ----
+    dict(file="nitrofurantoin.pdf", old_file=None, emc_id=13236,
+         medicine_name="Nitrofurantoin 50 mg and 100 mg hard capsules", strength="50 mg; 100 mg",
+         form="Capsule, hard", active_substance="nitrofurantoin", therapeutic_class="Nitrofuran antibiotic",
+         mah="Generics (U.K.) Limited t/a Viatris", pl_number="PL 04569/2041", revision_date="October 2026",
+         note="Corpus expansion to 40 (11/2026). Most recent of the plain nitrofurantoin leaflets screened (emc 12565 "
+              "and 14473 September 2026, 15331 April 2026, 13762 09/2023, 3602 and 101006 May 2023). PL number from "
+              "the SmPC of emc product 13236 (100 mg). Why: urinary infections, lung reactions, take with food"),
+    # ---- Tricyclic antidepressant (1) ----
+    dict(file="amitriptyline.pdf", old_file=None, emc_id=100840,
+         medicine_name="Amitriptyline hydrochloride 10 mg, 25 mg and 50 mg film-coated tablets",
+         strength="10 mg; 25 mg; 50 mg", form="Film-coated tablet", active_substance="amitriptyline hydrochloride",
+         therapeutic_class="Tricyclic antidepressant", mah="Amarox Limited", pl_number="PL 49445/0217",
+         revision_date="05/2025",
+         note="Corpus expansion to 40 (11/2026). emc 10849-10851 (10/2026) are more recent but failed extraction "
+              "validation (§3.4, see excluded_leaflets.csv). Chosen over emc 13493 (03/2025): more recent. PL number "
+              "from the SmPC of emc product 100840 (10 mg). Why: nerve pain as well as depression, drowsiness, "
+              "suicidal thoughts warning"),
+    # ---- Gabapentinoid (1) ----
+    dict(file="gabapentin.pdf", old_file=None, emc_id=4121,
+         medicine_name="Gabapentin Milpharm 100 mg, 300 mg and 400 mg capsules, hard",
+         strength="100 mg; 300 mg; 400 mg", form="Capsule, hard", active_substance="gabapentin",
+         therapeutic_class="Gabapentinoid", mah="Milpharm Limited", pl_number="PL 16363/0285",
+         revision_date="04/2026",
+         note="Corpus expansion to 40 (11/2026). Most recent of the gabapentin leaflets screened (emc 14358 03/2026, "
+              "4721 and 4734 tablets 01/2026, 100984 and 100986 May 2022). The dependence warning box before section "
+              "1 is repeated in section 2, so the intro is not indexed. PL number from the SmPC of emc product 4121 "
+              "(100 mg). Why: dependence warning, interactions with opioids (tramadol in the corpus)"),
+    # ---- Xanthine oxidase inhibitor (1) ----
+    dict(file="allopurinol.pdf", old_file=None, emc_id=13158,
+         medicine_name="Allopurinol 100 mg and 300 mg tablets", strength="100 mg; 300 mg", form="Tablet",
+         active_substance="allopurinol", therapeutic_class="Xanthine oxidase inhibitor",
+         mah="Ipca Laboratories UK Ltd", pl_number="PL 28278/0035", revision_date="05/2025",
+         note="Corpus expansion to 40 (11/2026). Amarox allopurinol (emc 15032, 08/2026) is more recent but failed "
+              "extraction validation (§3.4, see excluded_leaflets.csv). Chosen over emc 100235 (November 2024) and "
+              "Aspire 200 mg (emc 101170, February 2025, print-artwork text after section 6): more recent. PL number "
+              "from the SmPC of emc product 13158 (100 mg). Why: gout, serious rash warning, warfarin interaction"),
+    # ---- Leukotriene receptor antagonist (1) ----
+    dict(file="montelukast.pdf", old_file=None, emc_id=2622,
+         medicine_name="Montelukast 10 mg film-coated tablets", strength="10 mg", form="Film-coated tablet",
+         active_substance="montelukast (as sodium)", therapeutic_class="Leukotriene receptor antagonist",
+         mah="Sun Pharma UK Limited", pl_number="PL 14894/0580", revision_date="September 2026",
+         note="Corpus expansion to 40 (11/2026). Most recent of the 10 mg leaflets screened (emc 1222, 9918 and 13555 "
+              "06/2026, 3494 01/2024, 14561 March 2023); emc 101340 PDF not available (HTTP 404); 4 mg chewable "
+              "tablets for children not used. Why: not for an acute asthma attack, mood and behaviour changes, aspirin"),
+    # ---- Alpha-1 blocker (1) ----
+    dict(file="tamsulosin.pdf", old_file=None, emc_id=2508,
+         medicine_name="Tamsulosin hydrochloride SUN Pharma 400 micrograms prolonged-release hard capsules",
+         strength="400 micrograms", form="Prolonged-release capsule, hard",
+         active_substance="tamsulosin hydrochloride", therapeutic_class="Alpha-1 blocker",
+         mah="Sun Pharma UK Limited", pl_number="PL 14894/0466", revision_date="October 2026",
+         note="Corpus expansion to 40 (11/2026). Chosen over Zentiva tamsulosin (emc 9245, May 2024): more recent. "
+              "Dutasteride/tamsulosin and solifenacin/tamsulosin combinations returned by the search were not used. "
+              "Why: dizziness or fainting, cataract surgery warning, prostate"),
 ]
 
 # النشرات القديمة اللي انشالت وليش (§3.3.1)
@@ -306,6 +392,23 @@ EXCLUDED = [
     ("fluconazole__candidate_emc4720.pdf (not downloaded)", 4720,
      "Candidate rejected during selection (§3.4): single-page print artwork with a technical specification table, "
      "and no revision date could be read from the text. Sun Pharma fluconazole (emc 4437) used instead"),
+    # Expansion to 40 (11/2026): candidates checked with ingestion.py and rejected (§3.4)
+    ("indapamide__candidate_emc14345.pdf (not downloaded)", 14345,
+     "Candidate rejected during selection (§3.4): sections 3 and 4 not found and a large unassigned text. "
+     "Zentiva indapamide (emc 4188) used instead"),
+    ("nitrofurantoin__candidate_emc102026.pdf (not downloaded)", 102026,
+     "Candidate rejected during selection (§3.4): sections 2 and 6 not found. Viatris nitrofurantoin (emc 13236) used instead"),
+    ("amitriptyline__candidate_emc10849.pdf (not downloaded)", 10849,
+     "Candidate rejected during selection (§3.4): sections 4 and 5 not found (same leaflet as emc 10850 and 10851). "
+     "Amarox amitriptyline (emc 100840) used instead"),
+    ("amitriptyline__candidate_emc14334.pdf (not downloaded)", 14334,
+     "Candidate rejected during selection (§3.4): sections 1 and 2 not found (same leaflet as emc 14335 and 14336). "
+     "Amarox amitriptyline (emc 100840) used instead"),
+    ("allopurinol__candidate_emc15032.pdf (not downloaded)", 15032,
+     "Candidate rejected during selection (§3.4): a sentence inside section 3 ('...possible side effects. Your dose "
+     "will be increased...') was detected as the section 4 heading. Ipca allopurinol (emc 13158) used instead"),
+    ("allopurinol__candidate_emc14132.pdf (not downloaded)", 14132,
+     "Candidate rejected during selection (§3.4): sections 1 to 4 not found. Ipca allopurinol (emc 13158) used instead"),
 ]
 
 # اسم ونسخة أداة القراءة — البروبوزل (§3.4) بيطلب نسجلها بالـ manifest
