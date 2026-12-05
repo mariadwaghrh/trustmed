@@ -41,8 +41,9 @@ SYSTEM_PROMPT = (
     "insufficient. Do not add information from outside the context."
 )
 
-# Longest answer the model may write, in tokens. A chunk is at most 256 tokens, so a chunk plus a
-# 256-token answer stays inside the cross-encoder's 512-token limit (Section 3.11, whole-answer baseline).
+# Longest answer the model may write, in tokens. A chunk is at most 256 tokens,
+# so a chunk plus a 256-token answer stays inside the cross-encoder's 512-token
+# limit (Section 3.11, whole-answer baseline).
 MAX_ANSWER_TOKENS = 256
 
 NS = 1e9   # Ollama reports durations in nanoseconds

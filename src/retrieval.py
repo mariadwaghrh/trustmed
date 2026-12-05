@@ -74,11 +74,14 @@ class PostgresRetriever:
                 time.sleep(5)
         raise RuntimeError("Could not connect to PostgreSQL in WSL or localhost.")
 
-    def retrieve(self, query: str, medicine: str = None, top_k: int = None, variant: str = None) -> list[dict]:
+    def retrieve(self, query: str, medicine: str = None, top_k: int = None, variant: str = None,
+                 exact: bool = False, ef_search: int = None) -> list[dict]:
         """
         The top_k chunks closest to the question.
         variant: "original" searches the chunk embeddings, "titled" the embeddings made with the medicine and
         section title on top (see config.EMBEDDING_VARIANT). Both return the same original chunk text.
+        exact: True compares the question with every chunk (no HNSW index), the baseline of Section 3.6.
+        ef_search: HNSW candidate list size for this query (pgvector default 40; Section 3.6 sweeps 40, 80, 160).
         """
         top_k = top_k or TOP_K
         variant = variant or EMBEDDING_VARIANT
@@ -89,6 +92,11 @@ class PostgresRetriever:
 
         conn = self._connect()
         cur = conn.cursor()
+        # SET LOCAL lasts only for this transaction, so it never changes other queries
+        if exact:
+            cur.execute("SET LOCAL enable_indexscan = off;")   # forces a full scan: exact nearest neighbours
+        elif ef_search:
+            cur.execute(f"SET LOCAL hnsw.ef_search = {int(ef_search)};")
 
         if medicine:
             sql = f"""

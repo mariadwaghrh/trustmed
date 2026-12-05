@@ -514,17 +514,18 @@ class NLIGuardrail:
                     **scores,
                 })
 
-            # التجميع بأخذ القيمة العظمى عبر المقاطع مع معالجة التضارب الشرطي بين المقاطع (Section 3.10)
+            # Aggregate by taking the maximum over the passages (Section 3.10)
             best_supporting = max(pair_details, key=lambda x: x["entailment"])
             best_contradicting = max(pair_details, key=lambda x: x["contradiction"])
             e_agg = best_supporting["entailment"]
             c_agg = best_contradicting["contradiction"]
             n_agg = best_supporting["neutral"]
 
-        # رصد التضارب بين المقاطع: E و C الاثنين فوق العتبة (Section 3.10).
-        # ما بنحلّه هون: حسب المقترح، لحد ما يخلص التحليل اليدوي التناقض هو اللي بيغلب،
-        # وكل حالة بتنسجّل (passage_conflict + المقطعين) عشان تنصنّف يدوياً:
-        # تناقض حقيقي ولا جملة شرطية انفهمت غلط. أي قاعدة استثناء لازم تنختار على الـ dev split.
+        # Passage conflict: E and C are both above their thresholds (Section 3.10).
+        # Not resolved here: until the manual analysis is done, contradiction wins.
+        # Each case is recorded (passage_conflict + both passages) so it can be
+        # classified by hand: a real contradiction, or a misread conditional.
+        # Any exception rule must be chosen on the dev split.
         passage_conflict = (e_agg >= tau_e) and (c_agg >= tau_c)
         conflict_evidence = None
         if passage_conflict:
@@ -534,7 +535,7 @@ class NLIGuardrail:
                 "same_chunk": best_supporting.get("chunk_id") == best_contradicting.get("chunk_id"),
             }
 
-        # قاعدة القرار ذات العتبتين (Table 3.5) — التناقض أولاً
+        # Dual-threshold decision rule (Table 3.5): contradiction is checked first
         if c_agg >= tau_c:
             status = "Contradicted"
             action = "SUPPRESS"
