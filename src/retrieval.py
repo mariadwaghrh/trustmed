@@ -29,8 +29,8 @@ except Exception:
 # Search variant -> embedding column (both columns are filled by populate_postgres.py)
 EMBEDDING_COLUMNS = {"original": "embedding", "titled": "embedding_titled"}
 
-# تاريخ المراجعة صار ينقرأ من النشرة نفسها بالـ ingestion وينحفظ بعمود revision_date
-# (بدل القاموس المكتوب باليد اللي كان هون).
+# The revision date is now read from the leaflet itself during ingestion and stored in the revision_date column
+# (instead of the hand-written dictionary that used to be here).
 
 class PostgresRetriever:
     def __init__(self):
@@ -158,7 +158,7 @@ if __name__ == "__main__":
         print(f"🔍 Question: '{case['query']}' | Medicine: {case['medicine']}")
         print("="*75)
 
-        # استرجاع أعلى 3 قطع حسب المقترح (TOP_K = 3)
+        # Retrieve the top 3 chunks, as in the proposal (TOP_K = 3)
         results = retriever.retrieve(query=case["query"], medicine=case["medicine"], top_k=3)
 
         for idx, res in enumerate(results, 1):

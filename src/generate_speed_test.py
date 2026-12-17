@@ -1,18 +1,18 @@
 # D:\Trustmed\src\generate_speed_test.py
 # =====================================================================
-# قياس سرعة الجواب (Generate) على جهازك
+# Measures how fast answers are generated on this computer
 #
-# الموديل بيعمل شغلتين لكل سؤال:
-#   1) بيقرأ القطع + السؤال        (prompt tokens)  -> "reading time"
-#   2) بيكتب الجواب كلمة كلمة      (answer tokens)  -> "writing time"
+# For each question the model does two jobs:
+#   1) reads the passages + the question   (prompt tokens)  -> "reading time"
+#   2) writes the answer word by word      (answer tokens)  -> "writing time"
 #
-# منجرب نفس الأسئلة مرة بـ 3 قطع ومرة بـ 5 قطع، عشان نعرف:
-#   كم بيزيد الوقت لما نبعتله قطع أكتر؟
+# The same questions are tried once with 3 passages and once with 5, to find out:
+#   how much longer does it take when we send more passages?
 #
-# ملاحظة مهمة: عدد القطع بالداتابيس (500 أو 5000) ما بيأثر على سرعة الجواب —
-# الموديل دايماً بيشوف بس الـ k قطع اللي البحث جابها.
+# Note: the number of chunks in the database (500 or 5000) does not affect the answer speed:
+# the model only ever sees the k passages that the search returned.
 #
-# التشغيل:   python src/generate_speed_test.py      (بياخد تقريباً 5-10 دقايق)
+# Usage:   python src/generate_speed_test.py      (takes about 5-10 minutes)
 # =====================================================================
 import os
 import csv
@@ -27,15 +27,16 @@ BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 QUESTIONS_CSV = os.path.join(BASE_DIR, "data", "benchmarks", "retrieval_pilot_questions.csv")
 RESULTS_CSV = os.path.join(BASE_DIR, "data", "benchmarks", "generate_speed_results.csv")
 
-N_QUESTIONS = 4          # كم سؤال نجرب (كل سؤال بيتجرب مرتين: k=3 و k=5)
+N_QUESTIONS = 4          # how many questions to try (each one runs twice: k=3 and k=5)
 K_VALUES = [3, 5]
-NS = 1e9                 # Ollama بيرجع الأوقات بالنانو ثانية
+NS = 1e9                 # Ollama reports durations in nanoseconds
 
 
 def timed_answer(generator, question, chunks):
     """The answer plus Ollama's own speed numbers (now computed inside generate.py, so both scripts agree)."""
     r = generator.generate_with_stats(question, chunks)
-    r.pop("hit_length_cap", None)   # keep the same CSV columns as before
+    for extra in ("hit_length_cap", "dropped_text"):   # keep the same CSV columns as before
+        r.pop(extra, None)
     return r
 
 
@@ -46,7 +47,7 @@ def run():
     retriever = PostgresRetriever()
     generator = MedicalLLM()
 
-    # تسخين: أول طلب بيحمّل الموديل بالذاكرة وبيكون أبطأ — ما منحسبه
+    # Warm-up: the first request loads the model into memory and is slower, so it is not counted
     print("🔥 Warm-up (loading the model into memory, not counted)...")
     warm = retriever.retrieve(questions[0]["question"], medicine=questions[0]["medicine"], top_k=1)
     timed_answer(generator, "Say OK.", warm)

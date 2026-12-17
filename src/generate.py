@@ -18,6 +18,7 @@
 #   python src/generate.py --question "هل يمكن اخذ دواء ايبوبروفين؟" --medicine Ibuprofen --k 5
 # =====================================================================
 import os
+import re
 import sys
 import time
 import argparse
@@ -47,6 +48,31 @@ SYSTEM_PROMPT = (
 MAX_ANSWER_TOKENS = 256
 
 NS = 1e9   # Ollama reports durations in nanoseconds
+
+# The end of a finished sentence: . ! or ? (with a closing quote or bracket), then a space or the end of the text.
+# The dot of a list number ("2.") or of "e.g." does not end a sentence.
+_SENTENCE_END = re.compile(r"(?<!\be\.g)(?<!\bi\.e)(?<!\betc)[.!?][\"'\u201d\u2019)\]]*(?=\s|$)")
+_LIST_NUMBER = re.compile(r"(?:^|\n)[ \t]*\d+$")
+
+
+def drop_unfinished_sentence(answer: str) -> tuple[str, str]:
+    """
+    For an answer that stopped at MAX_ANSWER_TOKENS: (the answer up to its last finished sentence or list item,
+    the part that was dropped). The unfinished part would otherwise be checked as a claim, although the model never
+    finished writing it. Nothing is added or reworded. If no sentence was finished, the answer becomes empty and
+    the guardrail abstains.
+    """
+    answer = answer.strip()
+
+    def last_stop(text):
+        """Where the last finished sentence or line of the text ends."""
+        ends = [m.end() for m in _SENTENCE_END.finditer(text) if not _LIST_NUMBER.search(text[:m.start()])]
+        return max(ends[-1] if ends else 0, text.rfind("\n"))   # a finished list item may have no full stop
+
+    kept = answer[:last_stop(answer)].rstrip()
+    while kept.endswith(":"):                    # a list heading whose items were all dropped
+        kept = kept[:last_stop(kept)].rstrip()
+    return kept, answer[len(kept):].strip()
 
 
 class MedicalLLM:
@@ -106,6 +132,7 @@ class MedicalLLM:
           answer_tokens / writing_sec : the answer it wrote, and tokens per second while writing
           total_sec                   : wall-clock time for the whole call
           hit_length_cap              : True if the answer was cut at MAX_ANSWER_TOKENS
+          dropped_text                : the unfinished end that was left out of 'answer' in that case, else ""
         """
         chain = self.prompt_template | self.llm
         t0 = time.perf_counter()
@@ -119,15 +146,18 @@ class MedicalLLM:
         meta = getattr(resp, "response_metadata", {}) or {}
         answer_tok = meta.get("eval_count") or 0
         write_s = (meta.get("eval_duration") or 0) / NS
+        hit_cap = meta.get("done_reason") == "length"
+        answer, dropped = drop_unfinished_sentence(resp.content) if hit_cap else (resp.content.strip(), "")
         return {
-            "answer": resp.content.strip(),
+            "answer": answer,
             "prompt_tokens": meta.get("prompt_eval_count") or 0,
             "answer_tokens": answer_tok,
             "reading_sec": round((meta.get("prompt_eval_duration") or 0) / NS, 1),
             "writing_sec": round(write_s, 1),
             "total_sec": round(wall, 1),
             "writing_speed_tok_per_sec": round(answer_tok / write_s, 2) if write_s else 0,
-            "hit_length_cap": meta.get("done_reason") == "length",
+            "hit_length_cap": hit_cap,
+            "dropped_text": dropped,
         }
 
     def generate_answer(self, question: str, retrieved_chunks: list[dict]) -> str:

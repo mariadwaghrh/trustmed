@@ -1,21 +1,21 @@
 # D:\Trustmed\src\retrieval_check.py
 # =====================================================================
-# فحص تجريبي للـ retrieval (pilot check) — مش Benchmark B
+# Pilot check of the retrieval — not Benchmark B
 #
-# الفكرة ببساطة:
-#   لكل سؤال، إحنا عارفين جملة من النشرة فيها الجواب (gold_phrases).
-#   منسأل الـ retriever ومنشوف: هل وحدة من أول 3 قطع فيها هاي الجملة؟
+# The idea:
+#   For each question we know a sentence in the leaflet that holds the answer (gold_phrases).
+#   We ask the retriever and look: is this sentence in one of the first 3 chunks?
 #
-# الأرقام اللي بتطلع:
-#   Hit@1  = كم سؤال كانت القطعة الصح هي الأولى
-#   Hit@3  = كم سؤال كانت القطعة الصح من أول 3   (نفس فكرة Recall@3 بالبروبوزل)
-#   MRR    = معدل 1/الترتيب (1 إذا أول، 0.5 إذا تاني، 0.33 إذا تالت، 0 إذا مش موجودة)
+# The numbers it reports:
+#   Hit@1  = in how many questions the right chunk came first
+#   Hit@3  = in how many questions the right chunk was in the first 3   (the same idea as Recall@3 in the proposal)
+#   MRR    = mean of 1/rank (1 if first, 0.5 if second, 0.33 if third, 0 if missing)
 #
-# منجرب مرتين:
-#   (أ) مع اسم الدواء (filter)  — متل ما الـ pipeline بيشتغل هلأ
-#   (ب) بدون اسم الدواء          — أصعب: لازم البحث يلاقي الدوا الصح لحاله
+# We try it twice:
+#   (a) with the medicine name (filter)  — the way the pipeline works now
+#   (b) without the medicine name        — harder: the search has to find the right medicine by itself
 #
-# التشغيل:   python src/retrieval_check.py
+# Usage:   python src/retrieval_check.py
 # =====================================================================
 import os
 import re
@@ -32,13 +32,13 @@ TOP_K = 3
 
 
 def norm(text: str) -> str:
-    """حروف صغيرة، بدون مسافات، وتوحيد علامات الاقتباس — عشان "the last" و "thelast" يعتبروا نفس الإشي."""
+    """Lower case, no spaces, one style of quotation mark, so that "the last" and "thelast" count as the same."""
     text = text.lower().replace("’", "'").replace("‘", "'")
     return re.sub(r"\s+", "", text)
 
 
 def answer_rank(results, medicine, gold_phrases):
-    """بيرجع ترتيب أول قطعة فيها الجواب (1, 2, 3) أو 0 إذا ما في."""
+    """Returns the rank of the first chunk that holds the answer (1, 2, 3), or 0 if there is none."""
     for rank, r in enumerate(results, 1):
         right_medicine = medicine.lower() in r["medicine"].lower()
         has_phrase = any(norm(p) in norm(r["content"]) for p in gold_phrases)

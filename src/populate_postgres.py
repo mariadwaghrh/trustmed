@@ -10,7 +10,7 @@ from langchain_community.embeddings import HuggingFaceEmbeddings
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from helpers.config import titled_text
 
-# 1. تشغيل PostgreSQL في WSL وإبقاء الجلسة حية طوال عمل السكريبت
+# 1. Start PostgreSQL in WSL and keep the session alive while the script runs
 print("🔧 Starting PostgreSQL in WSL and keeping session alive...")
 wsl_cmd = (
     "grep -q \"^listen_addresses = '\\*'\" /etc/postgresql/16/main/postgresql.conf || "
@@ -24,7 +24,7 @@ wsl_cmd = (
 )
 wsl_process = subprocess.Popen(["wsl", "-u", "root", "bash", "-c", wsl_cmd])
 
-# انتظار 4 ثوانٍ حتى يكتمل إقلاع سيرفر قاعدة البيانات
+# Wait 4 seconds for the database server to finish starting
 time.sleep(4)
 
 wsl_ip = subprocess.check_output(["wsl", "hostname", "-I"]).decode("utf-8").strip().split()[0]
@@ -35,7 +35,7 @@ DB_NAME = "trustmed_db"
 DB_USER = "postgres"
 DB_PASS = "trustmed123"
 
-# 2. قراءة ملف الـ JSON للمقاطع المستخرجة
+# 2. Read the JSON file of extracted chunks
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 json_path_1 = os.path.join(BASE_DIR, "data", "medical", "processed", "trustmed_leaflets_chunks.json")
 json_path_2 = os.path.join(BASE_DIR, "data", "processed", "trustmed_leaflets_chunks.json")
@@ -46,14 +46,14 @@ with open(JSON_PATH, "r", encoding="utf-8") as f:
     chunks_data = json.load(f)
 print(f"Loaded {len(chunks_data)} chunks.")
 
-# 3. تحميل نموذج التضمين (all-MiniLM-L6-v2)
+# 3. Load the embedding model (all-MiniLM-L6-v2)
 print("🧠 Loading embedding model (all-MiniLM-L6-v2)...")
 embed_model = HuggingFaceEmbeddings(
     model_name="sentence-transformers/all-MiniLM-L6-v2",
     model_kwargs={"device": "cpu"}
 )
 
-# 4. الاتصال بقاعدة البيانات (تجربة WSL IP ثم localhost)
+# 4. Connect to the database (try the WSL IP, then localhost)
 print("🔌 Connecting to PostgreSQL...")
 conn = None
 # The server was just restarted in WSL and can take a while to accept connections,
@@ -96,10 +96,10 @@ CREATE TABLE IF NOT EXISTS leaflet_chunks (
     embedding vector(384)
 );
 """)
-# أعمدة جديدة من الـ ingestion الجديد (إذا الجدول موجود من قبل، منضيفها عليه)
+# New columns from the new ingestion (added if the table already existed)
 cur.execute("ALTER TABLE leaflet_chunks ADD COLUMN IF NOT EXISTS page_end INTEGER;")
 cur.execute("ALTER TABLE leaflet_chunks ADD COLUMN IF NOT EXISTS revision_date VARCHAR(30);")
-# رقم الترخيص والمادة الفعالة من manifest.csv (للـ citation حسب §3.3.2)
+# Licence number and active substance from manifest.csv (for the citation, §3.3.2)
 cur.execute("ALTER TABLE leaflet_chunks ADD COLUMN IF NOT EXISTS pl_number VARCHAR(40);")
 cur.execute("ALTER TABLE leaflet_chunks ADD COLUMN IF NOT EXISTS active_substance VARCHAR(120);")
 # Second embedding of the same chunk with its medicine and section title on top (Hala's title enrichment).
@@ -170,7 +170,7 @@ except Exception:
     raise
 print(f"🎉 SUCCESS! Inserted {len(records_to_insert)} records into PostgreSQL with pgvector.")
 
-# 6. تجربة استعلام بحث تجريبي مباشر
+# 6. Try one search query directly
 print("\n--- Running Test Similarity Search via pgvector ---")
 test_query = "What is the maximum daily dose of Paracetamol for adults?"
 query_vector = embed_model.embed_query(test_query)

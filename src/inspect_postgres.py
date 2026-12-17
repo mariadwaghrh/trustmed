@@ -7,7 +7,7 @@ import psycopg2
 from pgvector.psycopg2 import register_vector
 
 # ==========================================
-# إعدادات الاتصال بقاعدة بيانات PostgreSQL
+# PostgreSQL connection settings
 # ==========================================
 DB_PORT = "5432"
 DB_NAME = "trustmed_db"
@@ -16,7 +16,7 @@ DB_PASS = "trustmed123"
 
 
 def ensure_postgres_and_connect():
-    """يتأكد من عمل سيرفر PostgreSQL داخل WSL ثم ينشئ الاتصال."""
+    """Makes sure the PostgreSQL server is running inside WSL, then connects."""
     for host_candidate in ["127.0.0.1", "localhost"]:
         try:
             conn = psycopg2.connect(
@@ -67,7 +67,7 @@ def inspect_database_and_chunks():
     print("📊 1. OVERVIEW OF POSTGRESQL TABLES & INDEXES")
     print("=" * 65)
 
-    # عرض الجداول الموجودة في قاعدة البيانات
+    # Show the tables in the database
     cur.execute("""
         SELECT table_name 
         FROM information_schema.tables 
@@ -76,7 +76,7 @@ def inspect_database_and_chunks():
     tables = [r[0] for r in cur.fetchall()]
     print(f"• Tables in '{DB_NAME}': {tables}")
 
-    # عرض الفهارس (Indexes) للتأكد من وجود HNSW
+    # Show the indexes, to confirm that HNSW exists
     cur.execute("""
         SELECT indexname, indexdef 
         FROM pg_indexes 
@@ -87,7 +87,7 @@ def inspect_database_and_chunks():
     for idx_name, idx_def in indexes:
         print(f"  - {idx_name}: {idx_def}")
 
-    # إجمالي عدد المقاطع والأدوية
+    # Total number of chunks and medicines
     cur.execute("""
         SELECT COUNT(*), COUNT(DISTINCT medicine), MIN(token_count), MAX(token_count), ROUND(AVG(token_count), 1)
         FROM leaflet_chunks;
@@ -98,7 +98,7 @@ def inspect_database_and_chunks():
     print(f"• Token Count Stats   : Min = {min_tok} | Avg = {avg_tok} | Max = {max_tok} (Limit: 256)")
 
     print("\n" + "=" * 65)
-    print("📑 2. DISTRIBUTION BY SECTION (فحص توزيع الأقسام الستة)")
+    print("📑 2. DISTRIBUTION BY SECTION")
     print("=" * 65)
     cur.execute("""
         SELECT section, COUNT(*) AS chunk_count, ROUND(AVG(token_count), 1) AS avg_tokens
@@ -132,17 +132,17 @@ def inspect_database_and_chunks():
         print(f"{med:<30} | {cnt:<14} | {sec_cnt} sections {flag}")
 
     print("\n" + "=" * 65)
-    print("🔍 4. AUTOMATED CHUNKING QUALITY DIAGNOSTICS (فحص جودة التقطيع)")
+    print("🔍 4. AUTOMATED CHUNKING QUALITY DIAGNOSTICS")
     print("=" * 65)
 
     cur.execute("SELECT id, medicine, section, page, token_count, content FROM leaflet_chunks ORDER BY id;")
     all_rows = cur.fetchall()
 
-    subword_artifacts = []      # مقاطع تبدأ أو تحتوي على ## بسبب tokenizer.decode
-    coord_artifacts = []        # مقاطع تحتوي على إحداثيات PyMuPDF بالخطأ
-    over_limit_chunks = []      # مقاطع تتجاوز 256 توكن
-    tiny_chunks = []            # مقاطع قصيرة جداً (أقل من 25 توكن)
-    mid_word_starts = []        # مقاطع تبدأ بحرف مقطوع من كلمة سابقة
+    subword_artifacts = []      # chunks that start with or contain ## because of tokenizer.decode
+    coord_artifacts = []        # chunks that contain PyMuPDF coordinates by mistake
+    over_limit_chunks = []      # chunks longer than 256 tokens
+    tiny_chunks = []            # very short chunks (under 25 tokens)
+    mid_word_starts = []        # chunks that start in the middle of a word
 
     for row_id, med, sec, pg, tok_cnt, content in all_rows:
         text = content.strip()
@@ -173,14 +173,14 @@ def inspect_database_and_chunks():
         print(f"      [ID {sample_id} | {sample_med} | {sample_sec}]: \"{sample_txt}...\"")
 
     print("\n" + "=" * 65)
-    print("📖 5. SAMPLE CHUNKS FROM POSTGRESQL (معاينة فعلية للمقاطع)")
+    print("📖 5. SAMPLE CHUNKS FROM POSTGRESQL")
     print("=" * 65)
     for row_id, med, sec, pg, tok_cnt, content in all_rows[:5]:
         print(f"[Chunk #{row_id}] Medicine: {med} | {sec} | Page: {pg} | Tokens: {tok_cnt}")
         print(f"Content: {content[:220]}...")
         print("-" * 65)
 
-    # تصدير جميع المقاطع إلى ملف CSV لفتحه بسهولة في Excel أو VS Code
+    # Export every chunk to a CSV file that opens easily in Excel or VS Code
     csv_out = "postgres_chunks_inspection.csv"
     with open(csv_out, "w", newline="", encoding="utf-8-sig") as f:
         writer = csv.writer(f)

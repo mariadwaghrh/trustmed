@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrustMed: medication leaflet questions</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23a50f23'/><path d='M9 16.5l5 5 9.5-11' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/">TrustMed</a>
+    <span class="pill" id="mode" hidden>Offline</span>
+    <nav>
+      <a href="#how">How It Works</a>
+      <a href="#leaflets">Leaflets</a>
+      <a href="#architecture">Architecture</a>
+      <a class="btn" href="/app">Launch App</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <span class="eyebrow">Offline RAG with a claim-level NLI guardrail</span>
+      <h1>Medication Leaflet QA, Verified Claim by Claim.</h1>
+      <p>An offline AI framework that breaks every answer into atomic claims and verifies each one against official emc medicine leaflets before showing it to you.</p>
+      <div class="actions">
+        <a class="btn" href="/app">Start Asking Questions</a>
+        <a class="btn plain" href="#how">Explore the Guardrail</a>
+      </div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h5M14 3l5 5v4M14 3v5h5M9 12h4M9 16h2M15 18l2 2 4-4"/></svg>
+        <h3>Anti-Hallucination Guardrail</h3>
+        <p>Independent DeBERTa-v3 NLI verification checks every single claim against retrieved evidence.</p>
+      </div>
+      <div class="card">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.7-3 8.3-7 10-4-1.700-7-5.300-7-10V6z"/></svg>
+        <h3>Strict Abstention Policy</h3>
+        <p>If any claim is contradicted or unsupported, the system abstains instead of guessing.</p>
+      </div>
+      <div class="card">
+        <svg class="icon" viewBox="0 0 24 24"><ellipse cx="11" cy="5.500" rx="7" ry="2.500"/><path d="M4 5.500v12c0 1.400 2.800 2.500 6 2.500M18 5.500V10M4 11.500c0 1.400 2.800 2.500 6 2.500M14 16h7v5h-7zM15.500 16v-1.500a2 2 0 0 1 4 0V16"/></svg>
+        <h3>100% Local &amp; Private</h3>
+        <p>Runs fully offline with Llama 3.2 and pgvector. No medical question ever leaves your machine.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="band" id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="lead">You only see an answer after the last step. If one claim fails, the whole answer is held back.</p>
+      <ol class="steps">
+        <li><h3>Search</h3>The question is compared with every passage of the leaflets, and the closest ones are picked.</li>
+        <li><h3>Write a draft</h3>Llama 3.2 writes an answer using only those passages.</li>
+        <li><h3>Split and check</h3>The draft is split into single claims. The guardrail scores each claim against the passages.</li>
+        <li><h3>Release or abstain</h3>All claims supported: you get the answer with its sources. Otherwise you are told that the evidence is not enough.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band alt" id="leaflets">
+    <div class="wrap">
+      <h2>Leaflets</h2>
+      <p class="lead"><span id="count">The</span> UK patient information leaflets from emc, saved on this computer. Open one to read the original PDF.</p>
+      <ul class="leaflet-grid" id="grid"></ul>
+    </div>
+  </section>
+
+  <section class="band" id="architecture">
+    <div class="wrap">
+      <h2>Architecture</h2>
+      <p class="lead">Every part runs on this computer.</p>
+      <div class="table-scroll">
+        <table class="parts">
+          <tr><th scope="row">Passages</th><td>Leaflet PDFs read with PyMuPDF and cut by section into short passages</td></tr>
+          <tr><th scope="row">Search</th><td>all-MiniLM-L6-v2 embeddings in PostgreSQL with pgvector</td></tr>
+          <tr><th scope="row">Draft answer</th><td>Llama 3.2 3B through Ollama</td></tr>
+          <tr><th scope="row">Claims</th><td>spaCy sentence parsing, with safeguards for negation, numbers and conditions</td></tr>
+          <tr><th scope="row">Guardrail</th><td>DeBERTa-v3 NLI cross-encoder with two thresholds, one for support and one for contradiction</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p id="disclaimer"></p>
+    <p>Al-Balqa Applied University · Faculty of Artificial Intelligence · Graduation project 2026/2027</p>
+  </div>
+</footer>
+
+<script>
+fetch("/api/info").then(r => r.json()).then(d => {
+  document.getElementById("disclaimer").textContent = d.disclaimer;
+  document.getElementById("count").textContent = d.leaflets.length;
+  const grid = document.getElementById("grid");
+  for (const x of d.leaflets) {
+    const li = document.createElement("li"), a = document.createElement("a"), s = document.createElement("span");
+    a.href = x.pdf; a.target = "_blank"; a.textContent = x.medicine;
+    s.textContent = x.class;
+    li.append(a, s); grid.append(li);
+  }
+});
+fetch("/api/status").then(r => r.json()).then(s => {
+  const m = document.getElementById("mode");
+  m.hidden = false;
+  if (!s.offline) { m.textContent = "Remote model"; m.classList.add("remote"); }
+});
+</script>
+</body>
+</html>

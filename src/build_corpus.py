@@ -1,22 +1,22 @@
 # D:\Trustmed\src\build_corpus.py
 # =====================================================================
-# TrustMed — بناء الـ Knowledge Base النهائي (Section 3.3 of the proposal)
+# TrustMed — builds the final knowledge base (Section 3.3 of the proposal)
 #
-# شو بيعمل:
-#   1) بينقل مجلد النشرات القديم لأرشيف (ما بيحذف إشي)
-#   2) بيعمل مجلد جديد فيه 40 نشرة = 40 دوا مختلف بـ 32 فئة (جدول 3.1 + توسيع نوفمبر 2026)
-#        - 12 نشرة من القدام (من كل دوا مكرر خلّينا الأحدث)
-#        - 8 نشرات جديدة: دوا تاني من نفس الفئة العلاجية
-#        - 20 نشرة من 20 فئة جديدة (نوفمبر 2026، بموافقة المشرف: 6 ثم 5 ثم 9 لنوصل 40)
-#   3) بيكتب manifest.csv فيه كل الحقول اللي طلبها §3.3.2
-#   4) بيكتب excluded_leaflets.csv: شو انشال وليش (§3.3.1: "the choice is recorded")
+# What it does:
+#   1) moves the old leaflet folder to an archive (nothing is deleted)
+#   2) makes a new folder with 40 leaflets = 40 different medicines in 32 classes (Table 3.1 + the November 2026 expansion)
+#        - 12 of the old leaflets (for each repeated medicine we kept the newest)
+#        - 8 new leaflets: another medicine from the same therapeutic class
+#        - 20 leaflets from 20 new classes (November 2026, approved by the supervisor: 6, then 5, then 9, to reach 40)
+#   3) writes manifest.csv with every field required by §3.3.2
+#   4) writes excluded_leaflets.csv: what was removed and why (§3.3.1: "the choice is recorded")
 #
-# قاعدة الاختيار بين نشرتين لنفس الدوا: النشرة اللي تاريخ مراجعتها أحدث.
+# How we choose between two leaflets of the same medicine: the one with the newer revision date.
 #
-# التشغيل:   python src/build_corpus.py
-# بعده:      python src/ingestion.py   ثم   python src/populate_postgres.py
+# Usage:   python src/build_corpus.py
+# Then:    python src/ingestion.py   and   python src/populate_postgres.py
 #
-# ⚠️ بعد هاد السكريبت ما تشغلي download_all_leaflets.py — هداك بيرجّع النشرات المكررة.
+# ⚠️ Do not run download_all_leaflets.py after this script: it brings the duplicate leaflets back.
 # =====================================================================
 import os
 import csv
@@ -40,8 +40,8 @@ EMC_SMPC = "https://www.medicines.org.uk/emc/product/{}/smpc"
 HEADERS = {"User-Agent": "Mozilla/5.0"}
 
 # ---------------------------------------------------------------------
-# النشرات. كل المعلومات تحققنا منها من صفحات emc (2 نوفمبر 2026).
-# old_file = اسم الملف بالمجلد القديم (للنشرات اللي ضلت) أو None (نشرة جديدة)
+# The leaflets. Every detail was checked on the emc pages (2 November 2026).
+# old_file = the file name in the old folder (for leaflets we kept) or None (new leaflet)
 # ---------------------------------------------------------------------
 CORPUS = [
     # ---- Penicillin antibiotic (2) ----
@@ -168,10 +168,10 @@ CORPUS = [
               "is not for children and adolescents under 18, which sections 1-6 do not say"),
 
     # =================================================================
-    # توسيع الـ corpus (نوفمبر 2026، بموافقة المشرف): 6 نشرات من 6 فئات جديدة.
-    # الهدف تنوّع أكبر (§3.3.1) + تداخلات مع أدوية موجودة، عشان الـ retrieval يصير أصعب وأقرب للواقع.
-    # القاعدة نفسها: من بين المرشحين اللي نجحوا بالفحص (نص مقروء + الأقسام الستة)، الأحدث مراجعة.
-    # كل المعلومات من صفحات emc (PIL + SmPC section 7/8) بتاريخ 9 نوفمبر 2026.
+    # Corpus expansion (November 2026, approved by the supervisor): 6 leaflets from 6 new classes.
+    # The aim is more variety (§3.3.1) and interactions with medicines already in the corpus, so retrieval is harder and more realistic.
+    # Same rule: among the candidates that passed the check (readable text + all six sections), the newest revision.
+    # All details come from the emc pages (PIL + SmPC section 7/8), read on 9 November 2026.
     # =================================================================
     # ---- Thyroid hormone (1) ----
     dict(file="levothyroxine.pdf", old_file=None, emc_id=5682,
@@ -226,7 +226,7 @@ CORPUS = [
               "(emc 597, 598, 2374, 2380, 2674, 14299) are furosemide + amiloride combinations and were not used. "
               "Same leaflet and revision as the 20 mg product (emc 14911). "
               "Why: dehydration, potassium and blood-pressure warnings"),
-    # ---- التوسيع التاني (نوفمبر 2026): 5 فئات جديدة كمان → 31 نشرة ----
+    # ---- Second expansion (November 2026): 5 more new classes → 31 leaflets ----
     # ---- Bisphosphonate (1) ----
     dict(file="alendronic_acid.pdf", old_file=None, emc_id=100151,
          medicine_name="Alendronic Acid 70 mg Tablets", strength="70 mg", form="Tablet",
@@ -274,9 +274,9 @@ CORPUS = [
               "covers 50 mg and 200 mg. Why: dense interactions with warfarin, simvastatin, atorvastatin, "
               "clopidogrel and other corpus medicines"),
     # =================================================================
-    # التوسيع التالت (نوفمبر 2026، طلب المشرف: حوالي 40 نشرة): 9 فئات جديدة → 40 نشرة، 32 فئة.
-    # نفس القاعدة: من المرشحين اللي نجحوا بالفحص (الأقسام الستة + نص مقروء)، الأحدث مراجعة.
-    # المعلومات من صفحات emc (PIL + SmPC section 7/8) بتاريخ 20 نوفمبر 2026.
+    # Third expansion (November 2026, the supervisor asked for about 40 leaflets): 9 new classes → 40 leaflets, 32 classes.
+    # Same rule: among the candidates that passed the check (all six sections + readable text), the newest revision.
+    # The details come from the emc pages (PIL + SmPC section 7/8), read on 20 November 2026.
     # =================================================================
     # ---- Angiotensin II receptor blocker (1) ----
     dict(file="losartan.pdf", old_file=None, emc_id=13601,
@@ -361,7 +361,7 @@ CORPUS = [
               "Why: dizziness or fainting, cataract surgery warning, prostate"),
 ]
 
-# النشرات القديمة اللي انشالت وليش (§3.3.1)
+# Old leaflets that were removed, and why (§3.3.1)
 EXCLUDED = [
     ("amoxicillin_1.pdf", 526, "Duplicate active substance (amoxicillin). Kept amoxicillin_2.pdf: more recent revision (10/2025 vs 02/2025)"),
     ("paracetamol_2.pdf", 14044, "Duplicate active substance (paracetamol). Kept paracetamol_1.pdf: more recent revision (07/2025 vs 01/2025)"),
@@ -374,7 +374,7 @@ EXCLUDED = [
     ("naproxen__replaced_emc101273.pdf", 101273,
      "Failed extraction validation (§3.4): section 1 and 2 headings are drawn as graphics, not text, so no parser "
      "(PyMuPDF or the pdfplumber fallback) can find them. Replaced by Milpharm naproxen (emc 530)"),
-    # مرشحين انفحصوا وقت الاختيار وما نجحوا بالاستخراج (ما انزلوا عندك، بس لازم ينسجلوا: §3.4 "any exclusion is recorded")
+    # Candidates checked during selection that failed extraction (not downloaded here, but they must be recorded: §3.4 "any exclusion is recorded")
     ("aspirin__candidate_emc1910.pdf (not downloaded)", 1910,
      "Candidate rejected during selection (§3.4): section headings do not use the standard EMA wording, so the "
      "six sections cannot be detected. Alliance aspirin (emc 8627) used instead"),
@@ -411,7 +411,7 @@ EXCLUDED = [
      "Candidate rejected during selection (§3.4): sections 1 to 4 not found. Ipca allopurinol (emc 13158) used instead"),
 ]
 
-# اسم ونسخة أداة القراءة — البروبوزل (§3.4) بيطلب نسجلها بالـ manifest
+# Name and version of the PDF reader: the proposal (§3.4) asks for them in the manifest
 try:
     import pymupdf
     PARSER = f"PyMuPDF {getattr(pymupdf, '__version__', '') or getattr(pymupdf, 'VersionBind', '')}".strip()
@@ -450,7 +450,7 @@ def sha256_of(path):
 def main():
     today = datetime.date.today().isoformat()
 
-    # 1) أرشفة المجلد القديم (مرة وحدة بس — إذا الأرشيف موجود ما منلمسه)
+    # 1) Archive the old folder (only once: an existing archive is never touched)
     if not os.path.exists(ARCHIVE_DIR) and os.path.exists(RAW_DIR):
         try:
             os.rename(RAW_DIR, ARCHIVE_DIR)
@@ -459,9 +459,9 @@ def main():
         print(f"📦 Old leaflets archived (nothing deleted):\n   {ARCHIVE_DIR}")
     os.makedirs(RAW_DIR, exist_ok=True)
 
-    # 2) تجهيز النشرات
+    # 2) Prepare the leaflets
     print(f"\n📚 Building the corpus in: {RAW_DIR}\n")
-    # إذا في manifest من تشغيل قبل، منعرف منه كل ملف من وين إجا (عشان نبدّل النشرة إذا تغيّر مصدرها)
+    # A manifest from an earlier run tells us where each file came from (so a leaflet is replaced if its source changed)
     previous, previous_rows = {}, {}
     prev_path = os.path.join(RAW_DIR, "manifest.csv")
     if os.path.exists(prev_path):
@@ -475,7 +475,7 @@ def main():
         tag = "kept" if item["old_file"] else "NEW "
         old_url = previous.get(item["file"], "")
         if is_valid_pdf(dst) and old_url and old_url != url:
-            # النشرة انبدلت بنشرة شركة تانية: القديمة بتروح على الأرشيف (ما بتنحذف)
+            # The leaflet was replaced by another company's leaflet: the old one goes to the archive (it is not deleted)
             old_id = old_url.rsplit("pil.", 1)[-1].replace(".pdf", "")
             os.makedirs(ARCHIVE_DIR, exist_ok=True)
             stem = item["file"][:-4]
@@ -484,7 +484,7 @@ def main():
         if is_valid_pdf(dst):
             msg = "already in place"
         elif item["old_file"] and is_valid_pdf(os.path.join(ARCHIVE_DIR, item["old_file"])):
-            shutil.copy2(os.path.join(ARCHIVE_DIR, item["old_file"]), dst)   # copy2 = نفس تاريخ الملف الأصلي
+            shutil.copy2(os.path.join(ARCHIVE_DIR, item["old_file"]), dst)   # copy2 keeps the original file date
             msg = f"copied from {item['old_file']}"
         else:
             ok, info = download(url, dst)
@@ -493,7 +493,7 @@ def main():
                 problems.append((item["file"], url))
         print(f"  [{i:2d}/{len(CORPUS)}] {tag} {item['file']:30s} {msg}")
 
-    # 3) الـ manifest (§3.3.2)
+    # 3) The manifest (§3.3.2)
     rows = []
     for item in CORPUS:
         path = os.path.join(RAW_DIR, item["file"])
@@ -502,10 +502,10 @@ def main():
         sha = sha256_of(path)
         prev_row = previous_rows.get(item["file"], {})
         if prev_row.get("download_date") and prev_row.get("sha256") == sha:
-            # نفس الملف من تشغيل قبل: تاريخ التنزيل بيضل زي ما هو (ما بنكتب تاريخ اليوم على نشرة قديمة)
+            # Same file as in an earlier run: keep its download date (do not put today's date on an old leaflet)
             download_date = prev_row["download_date"]
         elif item["old_file"]:
-            # تاريخ التنزيل الأصلي = تاريخ الملف القديم
+            # Original download date = the date of the old file
             download_date = datetime.date.fromtimestamp(os.path.getmtime(path)).isoformat()
         else:
             download_date = today
@@ -524,7 +524,7 @@ def main():
         w.writeheader()
         w.writerows(rows)
 
-    # 4) سجل النشرات اللي انشالت + أي ملف تاني كان بالمجلد القديم
+    # 4) Record of the removed leaflets + any other file that was in the old folder
     excluded_rows = [{"filename": fn, "emc_id": eid, "reason": why} for fn, eid, why in EXCLUDED]
     if os.path.exists(ARCHIVE_DIR):
         known = {it["old_file"] for it in CORPUS if it["old_file"]} | {fn for fn, _, _ in EXCLUDED}
@@ -537,7 +537,7 @@ def main():
         w.writeheader()
         w.writerows(excluded_rows)
 
-    # 5) الملخص
+    # 5) Summary
     classes = sorted({r["therapeutic_class"] for r in rows})
     substances = {r["active_substance"] for r in rows}
     print("\n" + "=" * 70)
