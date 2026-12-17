@@ -1,13 +1,13 @@
 # D:\Trustmed\src\benchmark_a\common.py
 """
-تعريفات مشتركة لبناء Benchmark A (Section 3.5.1 + Table 3.3).
+Shared definitions for building Benchmark A (Section 3.5.1 + Table 3.3).
 
-خطوات البناء (كل خطوة سكريبت لحاله، وبين كل خطوة في شغل يدوي للطلاب):
-  1. select_evidence.py   -> drafting_sheet.csv      (الطلاب بيكتبوا الـ claims)
-  2. build_candidates.py  -> candidates.csv          (الطلاب بيراجعوا ويختاروا)
-  3. make_sheets.py       -> annotation sheets       (كل item بيتصنّف من طالبين)
+The steps (each one is its own script, with manual work for the students in between):
+  1. select_evidence.py   -> drafting_sheet.csv      (the students write the claims)
+  2. build_candidates.py  -> candidates.csv          (the students review and choose)
+  3. make_sheets.py       -> annotation sheets       (each item is labelled by two students)
   4. agreement.py         -> kappa + adjudication + benchmark_a_final.csv
-  5. split.py             -> benchmark_a_split.csv   (60:40 حسب النشرة + 5 folds)
+  5. split.py             -> benchmark_a_split.csv   (by leaflet, same sides as Benchmark B + 5 folds)
 """
 import csv
 import json
@@ -27,7 +27,7 @@ CHUNKS_PATH = os.path.join(settings.PROCESSED_DIR, "trustmed_leaflets_chunks.jso
 
 ANNOTATORS = ["maria", "hala", "leen"]
 LABELS = ["supported", "contradicted", "insufficient"]
-EXCLUDE = "exclude"  # الجواب مش ممكن يتحدد من المقطع لحاله (Section 3.5.4)
+EXCLUDE = "exclude"  # the answer cannot be decided from the passage alone (Section 3.5.4)
 LABEL_ALIASES = {
     "s": "supported", "supported": "supported", "entailment": "supported",
     "c": "contradicted", "contradicted": "contradicted", "contradiction": "contradicted",
@@ -36,7 +36,7 @@ LABEL_ALIASES = {
     "x": EXCLUDE, "exclude": EXCLUDE,
 }
 
-# Table 3.3: (supported, contradicted, insufficient) لكل فئة سريرية
+# Table 3.3: (supported, contradicted, insufficient) for each clinical category
 QUOTAS = {
     "dosage_administration":       (25, 25, 20),
     "contraindications_pregnancy": (25, 25, 20),
@@ -52,18 +52,18 @@ CATEGORY_TITLES = {
     "storage_excipients": "Storage conditions and excipients",
 }
 
-# الـ contradicted: بين 50 و70% من التعديل المتحكم فيه، والباقي أخطاء طبيعية من جواب الموديل (§3.5.1)
+# contradicted: 50 to 70% from controlled changes, the rest natural errors from the model's answers (§3.5.1)
 PERTURBED_SHARE = 0.60
 PERTURBATION_TYPES = [
     "negation_flip", "numerical_alteration",
     "contraindication_inversion", "interaction_swap",
 ]
-# الـ insufficient: حالات مختلف فيها الدواء لازم تضل أقلية (§3.5.1)
+# insufficient: cases about a different medicine must stay a minority (§3.5.1)
 MAX_ENTITY_MISMATCH_SHARE = 0.10
 
-# تصنيف الجمل حسب الفئة: (الأقسام المسموحة، regex). الترتيب مهم: أول فئة بتنطبق بتاخد الجملة.
+# Sentence categories: (allowed sections, regex). The order matters: the first category that fits takes the sentence.
 CATEGORY_RULES = [
-    # جمل الحساسية ("allergic to ... other ingredients") بتروح للموانع مش للتخزين
+    # allergy sentences ("allergic to ... other ingredients") go to contraindications, not to storage
     ("storage_excipients", {"Section 5", "Section 6", "Section 2"},
      r"^(?!.*\ballergic\b).*\b(store|storage|keep (?:this|it|the)|below \d+|°c|temperature|moisture|light|"
      r"original (?:package|container|bottle)|contains? (?:lactose|sodium|sucrose|"
@@ -86,7 +86,7 @@ CATEGORY_RULES = [(c, s, re.compile(p, re.IGNORECASE)) for c, s, p in CATEGORY_R
 
 
 def load_chunks() -> list[dict]:
-    """بيرجع الـ chunks مع chunk_id ثابت: <اسم الملف>-<ترتيب الـ chunk جوا النشرة>."""
+    """Returns the chunks with a fixed chunk_id: <file name>-<position of the chunk in the leaflet>."""
     with open(CHUNKS_PATH, encoding="utf-8") as f:
         chunks = json.load(f)
     counters = {}
@@ -99,7 +99,7 @@ def load_chunks() -> list[dict]:
 
 
 def split_sentences(text: str) -> list[str]:
-    """تقطيع بسيط لجمل؛ بيشيل أول قطعة إذا الـ chunk بادئ بنص جملة وآخر قطعة إذا مقطوعة."""
+    """Simple sentence splitting; drops the first piece if the chunk starts mid-sentence, and the last one if it is cut off."""
     text = re.sub(r"\s+", " ", text).strip()
     parts = re.split(r"(?<=[.!?])\s+(?=[A-Z•(])|\s*•\s*", text)
     parts = [p.strip() for p in parts if p and p.strip()]
@@ -110,7 +110,7 @@ def split_sentences(text: str) -> list[str]:
     return [p for p in parts if 6 <= len(p.split()) <= 60]
 
 
-# جمل عامة موجودة بكل النشرات وما فيها معلومة عن الدواء نفسه
+# General sentences found in every leaflet, with no information about the medicine itself
 BOILERPLATE = re.compile(
     r"like all medicines|if you have any further questions|ask your doctor or pharmacist if you are not sure"
     r"|reporting of side effects|report(?:ing)? side effects|yellow ?card|mhra\.gov"
@@ -146,7 +146,7 @@ def read_csv(path: str) -> list[dict]:
 
 
 def write_csv(path: str, rows: list[dict], fieldnames: list[str]) -> None:
-    """UTF-8 مع BOM عشان Excel يفتحه صح."""
+    """UTF-8 with a BOM, so Excel opens it correctly."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
@@ -156,5 +156,5 @@ def write_csv(path: str, rows: list[dict], fieldnames: list[str]) -> None:
 
 def bench_dir_arg(parser):
     parser.add_argument("--dir", default=BENCH_DIR,
-                        help="مجلد ملفات Benchmark A (الافتراضي data/benchmarks/benchmark_a)")
+                        help="folder of the Benchmark A files (default data/benchmarks/benchmark_a)")
     return parser

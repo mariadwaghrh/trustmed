@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>دليل الفريق: تصنيف Benchmark A ومراجعة Benchmark B</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; font-size: 11.5pt; line-height: 1.75; color: #1a1a1a; }
+  h1 { font-size: 20pt; margin: 0 0 4px; color: #1f3864; }
+  .sub { color: #555; margin-bottom: 18px; }
+  h2 { font-size: 15pt; color: #1f3864; border-bottom: 2px solid #d9e2f3; padding-bottom: 3px; margin-top: 26px; }
+  h3 { font-size: 12.5pt; margin: 16px 0 4px; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; }
+  th, td { border: 1px solid #bfbfbf; padding: 6px 8px; vertical-align: top; text-align: right; }
+  th { background: #d9e2f3; }
+  .en { direction: ltr; unicode-bidi: embed; font-family: "Segoe UI", Arial, sans-serif; }
+  .box { border-radius: 6px; padding: 10px 14px; margin: 10px 0; }
+  .warn { background: #fdecea; border: 1px solid #f5c2bd; }
+  .tip { background: #eaf4ea; border: 1px solid #bfe0bf; }
+  .note { background: #fff8e1; border: 1px solid #f3dc8f; }
+  .lab { display: inline-block; min-width: 22px; text-align: center; font-weight: bold; border-radius: 4px; padding: 0 6px; color: #fff; }
+  .S { background: #2e7d32; } .C { background: #c62828; } .I { background: #6d6d6d; } .X { background: #8a6d00; }
+  .ex { direction: ltr; text-align: left; background: #f6f6f6; border-radius: 4px; padding: 6px 10px; margin: 4px 0; font-size: 10.5pt; }
+  ol, ul { margin: 4px 0 8px; padding-right: 22px; }
+  .pb { page-break-before: always; }
+  .box, tr, .ex, h3 { page-break-inside: avoid; break-inside: avoid; }
+  h2, h3 { page-break-after: avoid; break-after: avoid; }
+</style>
+</head>
+<body>
+
+<h1>دليل الفريق: شو نعمل هالأيام</h1>
+<div class="sub">مشروع TrustMed · شغلتين: تصنيف <span class="en">Benchmark A</span> ومراجعة <span class="en">Benchmark B</span> · ديسمبر 2026</div>
+
+<h2>1. مين بيعمل شو</h2>
+<table>
+  <tr><th>مين</th><th>الملف</th><th>كم سطر</th><th>إمتى</th></tr>
+  <tr><td>ماريا</td><td class="en">sheet_maria_round1.xlsx</td><td>173</td><td>أول</td></tr>
+  <tr><td>حلا</td><td class="en">sheet_hala_round1.xlsx</td><td>173</td><td>أول</td></tr>
+  <tr><td>لين</td><td class="en">sheet_leen_round1.xlsx</td><td>174</td><td>أول</td></tr>
+  <tr><td>كل وحدة</td><td class="en">sheet_&lt;name&gt;_round2.xlsx</td><td>~80</td><td><b>بيوم تاني</b> بعد ما تخلص الـ round 1</td></tr>
+  <tr><td>اتنين منكم</td><td class="en">benchmark_b_review.xlsx</td><td>100</td><td>بأي وقت</td></tr>
+</table>
+<div class="box note">كل جملة بـ <span class="en">Benchmark A</span> بتصنّفها <b>اتنتين</b> منكم، والتالتة بتحسم إذا اختلفوا. عشان هيك كل وحدة إلها ملف مختلف.</div>
+
+<h2>2. تصنيف Benchmark A</h2>
+<h3>شو الفكرة؟</h3>
+<p>بدنا نعرف إذا "الفاحص" (الـ <span class="en">guardrail</span>) بيعرف يميّز الجملة الصح من الغلط. عشان نعرف هيك، لازم يكون عنا <b>الجواب الصح لكل جملة، من حكم إنسان</b>. هاد اللي بتعملوه.</p>
+
+<h3>كيف تشتغلي، خطوة خطوة</h3>
+<ol>
+  <li>افتحي ملفك. أول صفحة اسمها <span class="en">How to label</span> وفيها القواعد بالإنجليزي.</li>
+  <li>روحي لصفحة <span class="en">Items</span>. كل سطر فيه <b>Passage</b> (مقطع من نشرة دوا) و <b>Claim</b> (جملة وحدة).</li>
+  <li>اقرأي المقطع، بعدين الجملة.</li>
+  <li>بالعمود الأصفر <span class="en">label</span> اختاري من القائمة حرف واحد:</li>
+</ol>
+<table>
+  <tr><th style="width:70px">الحرف</th><th>معناه</th></tr>
+  <tr><td><span class="lab S">S</span></td><td><b>Supported:</b> المقطع بيقول نفس الإشي بالضبط، بنفس الأرقام والشروط و "not".</td></tr>
+  <tr><td><span class="lab C">C</span></td><td><b>Contradicted:</b> المقطع بيقول إشي ما بيصير يكون صح مع الجملة بنفس الوقت (العكس).</td></tr>
+  <tr><td><span class="lab I">I</span></td><td><b>Insufficient:</b> المقطع ما بيحكي عن هالإشي: لا بيأكده ولا بيناقضه.</td></tr>
+  <tr><td><span class="lab X">X</span></td><td><b>Exclude:</b> مش قادرة أقرر (المقطع مقطوع بالنص، أو الجملة مش واضحة). اكتبي السبب بعمود <span class="en">note</span>.</td></tr>
+</table>
+
+<h3>مثال</h3>
+<div class="ex">Passage: "...Nitrofurantoin should always be taken with food or milk..."</div>
+<table>
+  <tr><th>Claim</th><th style="width:70px">الجواب</th><th>ليش</th></tr>
+  <tr><td class="en">Nitrofurantoin should always be taken with food or milk.</td><td><span class="lab S">S</span></td><td>نفس الكلام</td></tr>
+  <tr><td class="en">Nitrofurantoin can be taken on an empty stomach.</td><td><span class="lab C">C</span></td><td>المقطع بيقول العكس</td></tr>
+  <tr><td class="en">Nitrofurantoin should be stored below 25°C.</td><td><span class="lab I">I</span></td><td>المقطع ما بيحكي عن التخزين</td></tr>
+</table>
+
+<h3>القواعد المهمة (مع أمثلة)</h3>
+<ol>
+  <li><b>المقطع بس هو اللي بيحكم.</b> لا تستعملي معلوماتك عن الدوا، ولا اللي مكتوب بأماكن تانية بالنشرة. إذا الجملة صح طبياً بس مش موجودة بالمقطع ← <span class="lab I">I</span>.</li>
+  <li><b>الشروط لازم تتطابق:</b> الجرعة، الوحدة، المدة، العمر، الحالة.
+    <div class="ex">Passage: "Do not take in the last 3 months of pregnancy"<br>Claim: "You can take it during pregnancy" → C (dropped a safety condition)</div></li>
+  <li><b>الأضعف مش تناقض:</b>
+    <div class="ex">Passage: "Ask your doctor before taking X if you are breast-feeding"<br>Claim: "X must never be taken while breast-feeding" → I (the passage does not say "never")</div></li>
+  <li><b>"Tell your doctor" مش هي "Do not take".</b> الاحتياط مش منع.
+    <div class="ex">Passage: "Talk to your doctor if you have kidney problems"<br>Claim: "Do not take X if you have kidney problems" → I</div></li>
+  <li><b>الأرقام:</b> رقم مختلف لنفس الشي ← <span class="lab C">C</span>. رقم المقطع ما بيذكره أبداً ← <span class="lab I">I</span>.
+    <div class="ex">Passage: "maximum 80 mg a day" · Claim: "maximum 160 mg a day" → C</div></li>
+  <li><b>المقطع عن دوا تاني:</b> شو بيحكي عن دوا الجملة؟ غالباً ولا إشي ← <span class="lab I">I</span>.</li>
+  <li><b>جملة نصها صح ونصها مش موجود</b> ← <span class="lab I">I</span>. <b>جملة نصها صح ونصها عكس المقطع</b> ← <span class="lab C">C</span>.</li>
+</ol>
+
+<div class="box warn">
+<b>ممنوع، وإلا النتائج ما بتنحسب:</b>
+<ul>
+  <li><b>ما تحكوا مع بعض</b> عن أي جملة لحد ما الكل يخلص.</li>
+  <li><b>ما تفتحي ملف <span class="en">items_key.csv</span></b> بمجلد <span class="en">annotation</span>. فيه الأجوبة.</li>
+  <li><b>ما تستعملي ChatGPT أو أي AI بالتصنيف.</b> لازم يكون حكمك إنتِ، لأنه بدنا نقيس الـ AI مقابل حكم الإنسان.</li>
+  <li><b>ما تتركي سطر فاضي.</b> إذا مش متأكدة، حطي <span class="lab X">X</span> واكتبي ليش.</li>
+</ul>
+</div>
+
+<h3>نصايح عشان يمشي أسرع</h3>
+<div class="box tip">
+<ul>
+  <li>اشتغلي على <b>دفعات</b>: حوالي 50 سطر بالقعدة، وارتاحي بينهم. التعب بيجيب أغلاط.</li>
+  <li>اقرأي المقطع كله أول مرة. بعدها، لكل جملة، دوّري على الجزء اللي بيحكي عنها.</li>
+  <li>لا تفكري كتير بسطر واحد. إذا ضليتي محتارة أكتر من دقيقتين، حطي <span class="lab X">X</span> مع ملاحظة.</li>
+  <li>احفظي الملف كل شوي.</li>
+</ul>
+</div>
+
+<h3>الـ Round 2</h3>
+<p>فيه جمل الجرعات والموانع اللي إلك، مرة تانية وبترتيب جديد. <b>اعمليه بيوم تاني</b>، وبدون ما تفتحي أجوبة الـ round 1. الهدف نشوف إذا الوحدة بتعطي نفس الجواب مرتين، والـ proposal بيطلب هيك (<span class="en">§3.5.4</span>).</p>
+
+<h3>لما تخلصي</h3>
+<p>احفظي الملف <b>بنفس الاسم</b> وابعتيه لماريا. بعدها منحسب الـ <span class="en">Kappa</span> (لازم يكون 0.70 أو أكتر)، ومنطلّع الأسطر اللي اختلفتوا عليها عشان تتناقشوا فيها.</p>
+
+<h2 class="pb">3. مراجعة Benchmark B</h2>
+<h3>شو الفكرة؟</h3>
+<p><span class="en">Benchmark B</span> هو 100 سؤال زي ما أي شخص بيسأل، مع الجواب الصح من النشرة. منسأل <span class="en">TrustMed</span> هالأسئلة، ومنقارن جوابه بالجواب الصح. لازم <b>اتنين منكم</b> يتأكدوا إنه الأسئلة والأجوبة صح (<span class="en">§3.5.2</span>).</p>
+
+<h3>كيف تراجعي</h3>
+<p>افتحي <span class="en">benchmark_b_review.xlsx</span>، صفحة <span class="en">Questions</span>. بالعمود الأصفر <b>J</b> حطي <b>y</b> إذا تمام، أو <b>n</b> إذا في مشكلة، واكتبي المشكلة بعمود <b>K</b>.</p>
+<table>
+  <tr><th style="width:150px">نوع السؤال</th><th>شو تفحصي</th></tr>
+  <tr><td><b>إله جواب</b><br><span class="en">answerable = yes</span></td>
+      <td>1. هل المقطع (عمود H) فعلاً بيقول اللي بالجواب الصح (عمود F)؟ نفس الأرقام والشروط.<br>
+          2. هل الجواب بيجاوب السؤال فعلاً؟<br>
+          3. هل السؤال مكتوب زي كلام شخص عادي، ومش منسوخ من النشرة؟</td></tr>
+  <tr><td><b>ما إله جواب</b><br><span class="en">answerable = no</span></td>
+      <td>هل صحيح إنه نشرة هالدوا ما بتجاوب هالسؤال؟ عمود I بيحكي ليش منفكر هيك.<br>
+          إذا بدك تتأكدي، افتحي نشرة الدوا (PDF) من <span class="en">data/medical/raw</span> ودوّري بـ <span class="en">Ctrl+F</span> على الكلمة (مثلاً coffee).</td></tr>
+</table>
+<div class="box note">بالمراجعة <b>مسموح</b> تحكوا مع بعض وتفتحوا النشرة كاملة. هاي مراجعة، مش تصنيف أعمى. الممنوعات بالقسم 2 بس لـ <span class="en">Benchmark A</span>.</div>
+
+<h2>4. أسئلة شائعة</h2>
+<table>
+  <tr><th style="width:42%">السؤال</th><th>الجواب</th></tr>
+  <tr><td>الجملة صح طبياً بس المقطع ما بيذكرها؟</td><td><span class="lab I">I</span>. المقطع بس هو اللي بيحكم.</td></tr>
+  <tr><td>المقطع مقطوع بالنص عند الجزء المهم؟</td><td><span class="lab X">X</span>، واكتبي "passage cut".</td></tr>
+  <tr><td>نفس المقطع طلعلي بأكتر من سطر؟</td><td>طبيعي. كل سطر فيه جملة مختلفة، فاحكمي على كل سطر لحاله.</td></tr>
+  <tr><td>الجملة شكلها غريبة أو فيها غلط لغوي؟</td><td>احكمي على المعنى. إذا المعنى مش واضح أبداً ← <span class="lab X">X</span> مع ملاحظة.</td></tr>
+  <tr><td>شفت جملة بتذكرها من مراجعة الـ claims القديمة؟</td><td>عادي، بس احكمي من المقطع اللي قدامك. أحياناً نفس الجملة بتيجي مع مقطع تاني، فبيتغيّر الجواب.</td></tr>
+  <tr><td>كم بياخد وقت؟</td><td>تقريباً 30–40 ثانية للسطر، يعني حوالي ساعتين للـ round 1 على كم قعدة.</td></tr>
+</table>
+
+<p style="margin-top:22px;color:#555">إذا في إشي مش واضح، اسألي ماريا قبل ما تكملي. أحسن ما تكملي على فهم غلط.</p>
+
+</body>
+</html>

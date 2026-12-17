@@ -1,18 +1,18 @@
 # D:\Trustmed\src\benchmark_a\select_evidence.py
 """
-الخطوة 1 — اختيار مقاطع الأدلة وبناء ورقة الكتابة (drafting sheet).
+Step 1 — choosing the evidence passages and building the drafting sheet.
 
-لكل فئة سريرية (Table 3.3) بيختار جمل مرشّحة من النشرات، موزّعة round-robin على الـ 20 نشرة
-عشان ما تسيطر نشرة وحدة، وبياخد أكتر من المطلوب (--oversample) عشان الطلاب يقدروا يشيلوا الضعيف.
+For each clinical category (Table 3.3) it picks candidate sentences from the leaflets, taking turns between them (round-robin)
+so that no leaflet dominates, and takes more than needed (--oversample) so the students can drop the weak ones.
 
-الناتج: drafting_sheet.csv. الطلاب بيعبّوا:
-  claim               جملة لحالها مفهومة، مدعومة مباشرة من الـ evidence (supported)
-  insufficient_claim  (اختياري) جملة عن نفس الدواء ما بيحسمها المقطع، لا بيدعمها ولا بيناقضها
+Output: drafting_sheet.csv. The students fill in:
+  claim               a sentence that makes sense on its own, directly supported by the evidence (supported)
+  insufficient_claim  (optional) a sentence about the same medicine that the passage does not settle: neither supports nor contradicts
   insufficient_type   wrong_attribute | missing_detail | off_label | absent_from_evidence | unestablished_qualifier
-  writer              اسم اللي كتب
-  use                 y أو n
+  writer              name of the writer
+  use                 y or n
 
-الاستعمال:
+Usage:
   python src/benchmark_a/select_evidence.py
   python src/benchmark_a/select_evidence.py --add-missing   # append rows for leaflets not in the sheet yet
 """
@@ -37,8 +37,8 @@ def main():
     parser = bench_dir_arg(argparse.ArgumentParser(description=__doc__,
                                                    formatter_class=argparse.RawDescriptionHelpFormatter))
     parser.add_argument("--oversample", type=float, default=1.25,
-                        help="كم ضعف من المطلوب نرشّح (الافتراضي 1.25)")
-    parser.add_argument("--force", action="store_true", help="اكتب فوق ورقة موجودة")
+                        help="how many times the needed number to propose (default 1.25)")
+    parser.add_argument("--force", action="store_true", help="overwrite an existing sheet")
     parser.add_argument("--add-missing", action="store_true",
                         help="Keep every existing row and append rows only for leaflets that have none yet "
                              "(used when the corpus grew from 31 to 40 leaflets)")
@@ -50,14 +50,14 @@ def main():
     if args.add_missing:
         return add_missing(out_path, args.per_category)
     if os.path.exists(out_path) and not args.force:
-        raise SystemExit(f"⛔ {out_path} موجود. ممكن يكون فيه شغل الطلاب؛ استعملي --force إذا متأكدة.")
+        raise SystemExit(f"⛔ {out_path} exists and may hold the students' work; use --force if you are sure.")
 
     rng = random.Random(SEED)
     chunks = load_chunks()
 
-    # pool[category][medicine] = [(chunk, sentence), ...]  — جملة وحدة بالكتير من كل chunk لكل فئة
+    # pool[category][medicine] = [(chunk, sentence), ...]: at most one sentence from each chunk per category
     pool = defaultdict(lambda: defaultdict(list))
-    seen = set()  # نفس الجملة ممكن تتكرر بـ chunkين متداخلين (overlap 40 token)
+    seen = set()  # the same sentence can appear in two overlapping chunks (40-token overlap)
     for ch in chunks:
         by_cat = defaultdict(list)
         for sent in split_sentences(ch["content"]):
@@ -66,7 +66,7 @@ def main():
             if cat and key not in seen:
                 by_cat[cat].append(sent)
         for cat, sents in list(by_cat.items()):
-            # الأفضل جملة فيها رقم (جرعة، مدة، حرارة) لأنها أوضح وبتعطي perturbation أحسن
+            # Sentences with a number (dose, duration, temperature) are preferred: they are clearer and give better perturbations
             with_num = [s for s in sents if re.search(r"\d", s)]
             by_cat[cat] = with_num or sents
         for cat, sents in by_cat.items():
@@ -90,7 +90,7 @@ def main():
                     picked.append(pool[cat][m][round_i])
             round_i += 1
         if len(picked) < target:
-            print(f"⚠️ {cat}: لقيت {len(picked)} بس من {target}")
+            print(f"⚠️ {cat}: found only {len(picked)} of {target}")
         for i, (ch, sent) in enumerate(picked, 1):
             rows.append({
                 "draft_id": f"{cat[:4].upper()}-{i:03d}",
@@ -103,10 +103,10 @@ def main():
                 "evidence": ch["content"],
             })
         n_meds = len({r["medicine"] for r in rows if r["category"] == cat})
-        print(f"✅ {cat:30} {len(picked):3} مرشّح (المطلوب {n_supported}) من {n_meds} نشرة")
+        print(f"✅ {cat:30} {len(picked):3} candidates (needed {n_supported}) from {n_meds} leaflets")
 
     write_csv(out_path, rows, FIELDS)
-    print(f"\n📄 {out_path}  ({len(rows)} سطر)")
+    print(f"\n📄 {out_path}  ({len(rows)} rows)")
 
 
 def build_pool(chunks, rng, medicines=None):

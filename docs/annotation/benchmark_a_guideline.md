@@ -67,7 +67,7 @@ All files live in `data/benchmarks/benchmark_a/`. Scripts are in `src/benchmark_
 | 2 | `build_candidates.py` → `candidates.csv` | Review each draft: fix wording in `claim_final` without changing the intended meaning, set `keep` = y until the counts match Table 3.3. Rule-generated text is a draft; a perturbation that no longer contradicts should be dropped, not "fixed" into something else. |
 | 3 | `make_sheets.py` → `annotation/sheet_<name>_round1.csv` | Label every row: S / C / I / X (+ `note`). **Do not open `items_key.csv`.** Round 2 sheets (dosage + contraindications only) are labelled again on a **different day**. |
 | 4 | `agreement.py` | Reports kappa (pairwise, pooled, intra-annotator). If ≥ 0.70: the two annotators discuss each row of `disagreement_log.csv` and write `resolved_label` if they agree; remaining rows go to `adjudication_<name>.csv` for the third student. Run again until `benchmark_a_final.csv` is written. |
-| 5 | `split.py` → `benchmark_a_split.csv` | Nothing. Dev 60% / test 40% by leaflet, 5 folds inside dev. The **test split is used once**, for Chapter Five. |
+| 5 | `split.py` → `benchmark_a_split.csv` | Nothing. Dev about 60% / test about 40%: every leaflet is on the side it has in Benchmark B, 5 folds inside dev. The **test split is used once**, for Chapter Five. |
 
 ## 5. Known limitations
 

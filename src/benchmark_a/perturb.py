@@ -1,10 +1,10 @@
 # D:\Trustmed\src\benchmark_a\perturb.py
 """
-التعديلات المتحكم فيها لبناء claims متناقضة (Section 3.5.1)، أربع أنواع:
+The controlled changes that make contradicted claims (Section 3.5.1), four types:
   negation_flip, numerical_alteration, contraindication_inversion, interaction_swap
 
-القواعد بسيطة ومكشوفة عن قصد: الناتج "مسودة" والطلاب بيصلّحوا صياغته بـ claim_final.
-كل دالة بترجع النص الجديد أو None إذا القاعدة ما بتنطبق.
+The rules are simple and open on purpose: the result is a draft, and the students fix its wording in claim_final.
+Each function returns the new text, or None if the rule does not apply.
 """
 import re
 
@@ -37,7 +37,7 @@ def _sub_first(rules, text):
 
 
 def _split_condition(claim: str) -> tuple[str, str]:
-    """'If you ..., tell your doctor' -> ('If you ..., ', 'tell your doctor'): النفي لازم يروح للجملة الأساسية."""
+    """'If you ..., tell your doctor' -> ('If you ..., ', 'tell your doctor'): the negation must go to the main clause."""
     m = re.match(r"^((?:if|when|after|before|while|once|for|in)\b[^,]{3,120},\s*)(.+)$", claim, re.IGNORECASE)
     return (m.group(1), m.group(2)) if m else ("", claim)
 
@@ -55,12 +55,12 @@ def negation_flip(claim: str) -> str | None:
         (r"\b(?:do|does) not (\w+)", r"\1"),
         (r"\b(is|are|was|were|has|have) not\b", r"\1"),
         (r"\bnot\b ", ""),
-        # جملة أمر: "Swallow the tablets whole" -> "Do not swallow the tablets whole"
+        # imperative: "Swallow the tablets whole" -> "Do not swallow the tablets whole"
         (r"^(take|swallow|store|keep|use|chew|shake|rinse|stop|tell|ask|wait|skip|discuss)\b",
          lambda m: "do not " + m.group(1).lower()),
-        # ظروف التكرار: "may rarely" / "can sometimes" -> "can never" (مش "may not rarely")
+        # frequency adverbs: "may rarely" / "can sometimes" -> "can never" (not "may not rarely")
         (r"\b(?:may|can) (?:rarely|sometimes|occasionally)\b", "can never"),
-        # ما في نفي: نضيف واحد
+        # no negation yet: add one
         (r"\bcan\b(?! not)", "cannot"),
         (r"\b(should|must|may|will)\b(?! not)", r"\1 not"),
         (r"\b(is|are)\b(?! not)", r"\1 not"),
@@ -71,13 +71,13 @@ def negation_flip(claim: str) -> str | None:
 
 
 def numerical_alteration(claim: str) -> str | None:
-    # تكرار الأعراض الجانبية: "up to 1 in 10 people" -> "more than half of people"
+    # how often a side effect happens: "up to 1 in 10 people" -> "more than half of people"
     freq = re.sub(r"\b(?:up to )?1 in [\d,]+(?: people)?", "more than half of people", claim,
                   count=1, flags=re.IGNORECASE)
     if freq != claim:
         return _fix_case(freq)
-    # الأولوية: رقم بعد "maximum / up to / no more than"، بعدين جرعة (mg, tablets...)، بعدين رقم مع وحدة تانية
-    # (ساعات، حرارة، عمر)، بعدين أول رقم. الرقم اللي جزء من اسم المنتج ("Aspirin 300 mg") ما بنلمسه.
+    # Priority: a number after "maximum / up to / no more than", then a dose (mg, tablets...), then a number with another unit
+    # (hours, temperature, age), then the first number. A number that is part of the product name ("Aspirin 300 mg") is not touched.
     def not_product_name(m):
         before = claim[:m.start(1)].rstrip()
         return not re.search(r"\b[A-Z][a-z]+$", before) or before.endswith(("maximum", "Maximum"))
@@ -97,7 +97,7 @@ def numerical_alteration(claim: str) -> str | None:
         val = float(raw)
         new_val = 2 if val == 0 else val * 2
         new_raw = (f"{new_val:.{len(raw.split('.')[1])}f}" if "." in raw else str(int(new_val)))
-        # "250 mg or 500 mg" -> ما بدنا "500 mg or 500 mg": الرقم الجديد لازم ما يكون موجود أصلاً
+        # "250 mg or 500 mg" -> we do not want "500 mg or 500 mg": the new number must not already be there
         if re.search(rf"(?<![\d.]){re.escape(new_raw)}(?![\d.])", claim):
             continue
         return _fix_case(claim[:m.start(1)] + new_raw + claim[m.end(1):])
@@ -114,7 +114,7 @@ def contraindication_inversion(claim: str) -> str | None:
     if not _CONDITIONS.search(claim):
         return None
     return _sub_first([
-        # بداية جملة -> "It is safe to take"؛ إذا قبلها فاعل ("Pregnant women should not take") -> "can safely take"
+        # start of a sentence -> "It is safe to take"; after a subject ("Pregnant women should not take") -> "can safely take"
         (r"^(?:you )?(?:do not|must not|should not) (take|use)\b", r"it is safe to \1"),
         (r"\b(?:do not|must not|should not) (take|use)\b", r"can safely \1"),
         (r"\b(?:should|must) not be (taken|used|given)\b", r"can safely be \1"),
@@ -148,7 +148,7 @@ FUNCS = {
     "interaction_swap": interaction_swap,
 }
 
-# لكل فئة: الأنواع حسب الأولوية (أول وحدة بتنطبق بتنستعمل)
+# For each category: the types by priority (the first one that applies is used)
 PREFERENCE = {
     "dosage_administration": ["numerical_alteration", "negation_flip"],
     "contraindications_pregnancy": ["contraindication_inversion", "negation_flip"],
@@ -159,7 +159,7 @@ PREFERENCE = {
 
 
 def perturb(claim: str, category: str) -> tuple[str, str] | None:
-    """بيرجع (نوع التعديل، النص الجديد) أو None."""
+    """Returns (type of change, new text) or None."""
     for ptype in PREFERENCE.get(category, list(FUNCS)):
         new = FUNCS[ptype](claim)
         if new and new.strip().lower() != claim.strip().lower():

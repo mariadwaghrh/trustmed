@@ -1,22 +1,22 @@
 # D:\Trustmed\src\benchmark_a\make_sheets.py
 """
-الخطوة 3 — أوراق التصنيف العمياء (Section 3.5.4).
+Step 3 — the blind labelling sheets (Section 3.5.4).
 
-بياخد الـ items اللي keep=y من candidates.csv، بيعطي كل واحد item_id عشوائي، وبيوزعهم:
-  كل item بيصنّفه طالبين بشكل مستقل، والطالب التالت هو الحَكَم (adjudicator) إذا ضل خلاف.
-  الأزواج بتدور: (maria, hala) / (hala, leen) / (leen, maria).
+Takes the items with keep=y from candidates.csv, gives each one a random item_id, and shares them out:
+  each item is labelled by two students independently, and the third is the adjudicator if they still disagree.
+  The pairs rotate: (maria, hala) / (hala, leen) / (leen, maria).
 
-الأوراق عمياء: فيها evidence و claim بس، بدون التصنيف المقصود ولا نوع البناء، وبترتيب عشوائي
-مختلف لكل طالب.
+The sheets are blind: they show only evidence and claim, not the intended label or how the item was made, in a
+different random order for each student.
 
-وكمان (intra-annotator، §3.5.4): فئتي الجرعات والموانع بتتصنف مرة تانية من نفس الطالب بجلسة
-منفصلة (يوم تاني)، بورقة round2 بترتيب جديد.
+Also (intra-annotator, §3.5.4): dosage and contraindications are labelled again by the same student in a
+separate session (another day), on a round2 sheet in a new order.
 
-الناتج (بـ annotation/):
-  sheet_<name>_round1.csv, sheet_<name>_round2.csv   -> للطلاب: عبّوا label (S / C / I / X) و note
-  items_key.csv                                       -> المفتاح. ما حدا من المصنّفين يفتحه قبل ما يخلص!
+Output (in annotation/):
+  sheet_<name>_round1.csv, sheet_<name>_round2.csv   -> for the students: fill label (S / C / I / X) and note
+  items_key.csv                                       -> the key. No annotator may open it before finishing!
 
-الاستعمال:
+Usage:
   python src/benchmark_a/make_sheets.py
 """
 import argparse
@@ -39,34 +39,34 @@ def main():
     parser = bench_dir_arg(argparse.ArgumentParser(description=__doc__,
                                                    formatter_class=argparse.RawDescriptionHelpFormatter))
     parser.add_argument("--allow-incomplete", action="store_true",
-                        help="كمّل حتى لو الأعداد مش مطابقة لـ Table 3.3 (للتجربة بس)")
-    parser.add_argument("--force", action="store_true", help="اكتب فوق أوراق موجودة")
+                        help="continue even if the numbers do not match Table 3.3 (for testing only)")
+    parser.add_argument("--force", action="store_true", help="overwrite existing sheets")
     args = parser.parse_args()
 
     ann_dir = os.path.join(args.dir, "annotation")
     key_path = os.path.join(ann_dir, "items_key.csv")
     if os.path.exists(key_path) and not args.force:
-        raise SystemExit(f"⛔ {key_path} موجود: الأوراق انعملت قبل. --force بيمسح تصنيفات الطلاب!")
+        raise SystemExit(f"⛔ {key_path} exists: the sheets were already made. --force deletes the students' labels!")
 
     rng = random.Random(SEED)
     kept = [r for r in read_csv(os.path.join(args.dir, "candidates.csv"))
             if r.get("keep", "").strip().lower() == "y"]
 
-    # فحص الأعداد مقابل Table 3.3
+    # Check the numbers against Table 3.3
     cnt = Counter((r["category"], r["intended_label"]) for r in kept)
     problems = []
     for cat, quota in QUOTAS.items():
         for label, want in zip(("supported", "contradicted", "insufficient"), quota):
             have = cnt[(cat, label)]
             if have != want:
-                problems.append(f"   {cat:30} {label:13} عندك {have} والمطلوب {want}")
+                problems.append(f"   {cat:30} {label:13} have {have}, need {want}")
     if problems:
-        print("⚠️ الأعداد مش مطابقة لـ Table 3.3:\n" + "\n".join(problems))
+        print("⚠️ The numbers do not match Table 3.3:\n" + "\n".join(problems))
         if not args.allow_incomplete:
-            raise SystemExit("⛔ صلّحي keep بـ candidates.csv (أو --allow-incomplete للتجربة)")
+            raise SystemExit("⛔ Fix keep in candidates.csv (or use --allow-incomplete for testing)")
     empty = [r["cand_id"] for r in kept if not r.get("claim_final", "").strip()]
     if empty:
-        raise SystemExit(f"⛔ claim_final فاضي بـ: {', '.join(empty[:10])}")
+        raise SystemExit(f"⛔ claim_final is empty in: {', '.join(empty[:10])}")
 
     rng.shuffle(kept)
     pairs = [(ANNOTATORS[i], ANNOTATORS[(i + 1) % 3], ANNOTATORS[(i + 2) % 3]) for i in range(3)]
@@ -93,9 +93,9 @@ def main():
         r2 = [dict(x) for x in r1 if x["item_id"] in intra_ids]
         rng.shuffle(r2)
         write_csv(os.path.join(ann_dir, f"sheet_{name}_round2.csv"), r2, SHEET_FIELDS)
-        print(f"✅ {name:6} round1: {len(r1):3} item | round2 (جلسة تانية): {len(r2):3} item")
+        print(f"✅ {name:6} round1: {len(r1):3} items | round2 (second session): {len(r2):3} items")
 
-    print(f"\n🔑 {key_path}  ({len(key_rows)} item) — لا تفتحوه قبل ما تخلصوا التصنيف")
+    print(f"\n🔑 {key_path}  ({len(key_rows)} items): do not open it before you finish labelling")
 
 
 if __name__ == "__main__":

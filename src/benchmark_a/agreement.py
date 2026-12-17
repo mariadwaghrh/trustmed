@@ -1,19 +1,19 @@
 # D:\Trustmed\src\benchmark_a\agreement.py
 """
-الخطوة 4 — الاتفاق بين المصنّفين، حل الخلافات، والـ benchmark النهائي (Section 3.5.4).
+Step 4 — agreement between annotators, settling disagreements, and the final benchmark (Section 3.5.4).
 
-بتنشغّل أكتر من مرة، وكل مرة بتكمّل من وين وقفتوا:
-  1) بعد ما الكل يخلص round1: بتحسب Cohen's kappa وبتكتب disagreement_log.csv.
-     الطالبتين المختلفتين بيتناقشوا وبيكتبوا resolved_label (إذا اتفقوا) — الخلاف بينسجّل وما بينمسح.
-  2) الـ items اللي ضلت بدون حل بتروح لـ adjudication_<name>.csv للطالبة التالتة (ما شافت التصنيفين).
-  3) لما كل شي ينحل: benchmark_a_final.csv + benchmark_a_excluded.csv.
+Run it more than once; each time it continues from where you stopped:
+  1) after everyone finishes round1: computes Cohen's kappa and writes disagreement_log.csv.
+     The two annotators who disagree discuss the item and write resolved_label (if they agree). The disagreement stays on record.
+  2) items still not settled go to adjudication_<name>.csv for the third student (who has not seen the two labels).
+  3) when everything is settled: benchmark_a_final.csv + benchmark_a_excluded.csv.
 
-الشرط (§3.5.4): kappa ≥ 0.70 قبل ما ينستعمل الـ benchmark. إذا أقل، ما بيطلع ملف نهائي:
-بتعدّلوا الـ guideline وبتعيدوا تصنيف الجزء المتأثر.
+The condition (§3.5.4): kappa ≥ 0.70 before the benchmark is used. If it is lower, no final file is made:
+revise the guideline and label the affected part again.
 
-وكمان: kappa لنفس الطالب بين round1 و round2 لفئتي الجرعات والموانع (intra-annotator).
+Also: kappa of the same student between round1 and round2, for dosage and contraindications (intra-annotator).
 
-الاستعمال:
+Usage:
   python src/benchmark_a/agreement.py
 """
 import argparse
@@ -34,7 +34,7 @@ FINAL_FIELDS = ["item_id", "group_id", "gold_label", "label_source", "intended_l
 
 
 def _read_labels(path):
-    """{item_id: (label, note)} — بيوقف إذا في قيمة مش مفهومة."""
+    """{item_id: (label, note)}; stops if a value is not understood."""
     if not os.path.exists(path):
         return None
     out, bad = {}, []
@@ -45,7 +45,7 @@ def _read_labels(path):
             bad.append(f"{r['item_id']}='{raw}'")
         out[r["item_id"]] = (lab, r.get("note", "").strip())
     if bad:
-        raise SystemExit(f"⛔ {os.path.basename(path)}: قيم مش مفهومة {bad[:8]} — استعملوا S / C / I / X")
+        raise SystemExit(f"⛔ {os.path.basename(path)}: values not understood {bad[:8]}. Use S / C / I / X")
     return out
 
 
@@ -72,7 +72,7 @@ def main():
                 missing.append((a, item_id))
     if missing:
         per = Counter(a for a, _ in missing)
-        print("⏳ round1 لسا مش خالص: " + ", ".join(f"{a} ناقصها {n}" for a, n in per.items()))
+        print("⏳ round1 is not finished: " + ", ".join(f"{a}, left: {n}" for a, n in per.items()))
         return
 
     # ---------- inter-annotator ----------
@@ -98,28 +98,28 @@ def main():
     obs = sum(p == q for p, q in zip(pooled_a, pooled_b)) / len(pooled_a)
     status = "✅ PASS" if kappa >= KAPPA_MIN else "❌ FAIL"
     print(f"  {'pooled':15}  n={len(pooled_a):3}  agreement={obs:.1%}  kappa={kappa:.3f}   {status} (≥ {KAPPA_MIN})")
-    print(f"  items فيها X (exclude) من طالب واحد على الأقل: {n_excl_flag}")
+    print(f"  items marked X (exclude) by at least one student: {n_excl_flag}")
 
     by_cat = defaultdict(lambda: [0, 0])
     for d in disagreements:
         by_cat[d["category"]][0] += 1
     for k in key.values():
         by_cat[k["category"]][1] += 1
-    print("  نسبة الخلاف حسب الفئة: " + ", ".join(f"{c}={a}/{t}" for c, (a, t) in by_cat.items()))
+    print("  disagreements by category: " + ", ".join(f"{c}={a}/{t}" for c, (a, t) in by_cat.items()))
 
     # ---------- intra-annotator ----------
     print("\nIntra-annotator agreement (round1 vs round2: dosage + contraindications)")
     for n in ANNOTATORS:
         r2 = _read_labels(os.path.join(ann_dir, f"sheet_{n}_round2.csv"))
         if not r2:
-            print(f"  {n:6}  ما في ورقة round2"); continue
+            print(f"  {n:6}  no round2 sheet"); continue
         ids = [i for i, (lab, _) in r2.items() if lab]
         if len(ids) < len(r2):
-            print(f"  {n:6}  ⏳ round2 ناقص {len(r2) - len(ids)}"); continue
+            print(f"  {n:6}  ⏳ round2, left: {len(r2) - len(ids)}"); continue
         x = [r1[n][i][0] for i in ids]; y = [r2[i][0] for i in ids]
         print(f"  {n:6}  n={len(ids):3}  kappa={_kappa(x, y):.3f}")
 
-    # ---------- disagreement log (بنحافظ على اللي انكتب قبل) ----------
+    # ---------- disagreement log (keeps what was already written) ----------
     log_path = os.path.join(ann_dir, "disagreement_log.csv")
     old = {r["item_id"]: r for r in read_csv(log_path)} if os.path.exists(log_path) else {}
     for d in disagreements:
@@ -127,14 +127,14 @@ def main():
         d["resolved_label"] = prev.get("resolved_label", "")
         d["resolution_note"] = prev.get("resolution_note", "")
     write_csv(log_path, disagreements, LOG_FIELDS)
-    print(f"\n📝 {log_path}: {len(disagreements)} خلاف")
+    print(f"\n📝 {log_path}: {len(disagreements)} disagreements")
 
     if kappa < KAPPA_MIN:
-        print("\n❌ kappa أقل من 0.70: عدّلوا الـ annotation guideline وأعيدوا تصنيف الجزء المتأثر "
-              "(شوفوا نسبة الخلاف حسب الفئة فوق). ما في ملف نهائي.")
+        print("\n❌ kappa is below 0.70: revise the annotation guideline and label the affected part again "
+              "(see the disagreements by category above). No final file was made.")
         return
 
-    # ---------- النقاش ثم الحَكَم ----------
+    # ---------- discussion, then the adjudicator ----------
     gold = {}
     for item_id, k in key.items():
         l1, l2 = r1[k["annotator_1"]][item_id][0], r1[k["annotator_2"]][item_id][0]
@@ -167,8 +167,8 @@ def main():
                 else:
                     pending += 1
         if pending:
-            print(f"⏳ {pending} item لسا بدها حَكَم: عبّوا resolved_label بالـ log بعد النقاش، "
-                  f"واللي ما انحل بيروح لـ adjudication_<name>.csv")
+            print(f"⏳ {pending} items still need a decision: fill resolved_label in the log after discussing, "
+                  f"and what is not settled goes to adjudication_<name>.csv")
             return
 
     final = [dict(key[i], gold_label=lab, label_source=src) for i, (lab, src) in sorted(gold.items())
@@ -179,15 +179,15 @@ def main():
     write_csv(os.path.join(args.dir, "benchmark_a_excluded.csv"), excluded, FINAL_FIELDS)
 
     print(f"\n✅ benchmark_a_final.csv: {len(final)} item | excluded: {len(excluded)} "
-          f"({len(excluded) / len(key):.1%}) | المصدر: {dict(Counter(s for _, s in gold.values()))}")
-    print("   الـ gold مقابل المقصود (كم perturbation فعلاً طلع contradicted مثلاً):")
+          f"({len(excluded) / len(key):.1%}) | source: {dict(Counter(s for _, s in gold.values()))}")
+    print("   gold against intended (for example, how many perturbations really came out contradicted):")
     conf = Counter((r["intended_label"], r["gold_label"]) for r in final)
     labs = ["supported", "contradicted", "insufficient"]
     corner = "intended / gold"
     print(f"   {corner:16}" + "".join(f"{l:>14}" for l in labs))
     for a in labs:
         print(f"   {a:16}" + "".join(f"{conf[(a, b)]:>14}" for b in labs))
-    print("   الأعداد: " + str(dict(Counter(r["gold_label"] for r in final))) + " (المطلوب 100 لكل وحدة)")
+    print("   counts: " + str(dict(Counter(r["gold_label"] for r in final))) + " (100 of each required)")
 
 
 if __name__ == "__main__":
