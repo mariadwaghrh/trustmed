@@ -1,0 +1,149 @@
+{
+  "question": "Can I take nitrofurantoin on an empty stomach?",
+  "medicine": "Nitrofurantoin",
+  "k": 3,
+  "manifest": {
+    "filename": "nitrofurantoin.pdf",
+    "medicine_name": "Nitrofurantoin 50 mg and 100 mg hard capsules",
+    "therapeutic_class": "Nitrofuran antibiotic",
+    "marketing_authorisation_holder": "Generics (U.K.) Limited t/a Viatris",
+    "pl_number": "PL 04569/2041",
+    "revision_date": "October 2026",
+    "source_url": "https://www.medicines.org.uk/emc/files/pil.13236.pdf",
+    "sha256": "83d73c78b415cddb33d6fd21b556478fc375fc16cc7d60ba447a12e77cf839af"
+  },
+  "pdf_pages": 7,
+  "pdf_raw": {
+    "page": 3,
+    "text": "dicines for infections, known as quinolones. • Typhoid vaccine, which is given for the prevention of typhoid. If you are in doubt about any of these medicines, ask your doctor or pharmacist. Nitrofurantoin can influence the results of a number of tests for the determination of glucose in the urine. Nitrofurantoin with food and drink Nitrofurantoin should always be taken with food or milk. Taking this medicine with food or milk makes it work more effectively and will help to prevent stomach complaints. Pregnancy and breast-feeding If you are pregnant or breast-feeding, think you may be pregnant"
+  },
+  "leaflet_chunks": 20,
+  "leaflet_sections": {
+    "Section 1": 2,
+    "Section 2": 6,
+    "Section 3": 4,
+    "Section 4": 5,
+    "Section 5": 1,
+    "Section 6": 2
+  },
+  "gold_chunk": {
+    "section": "Section 2",
+    "page": 3,
+    "page_end": 4,
+    "revision_date": "October 2026",
+    "token_count": 200,
+    "content": "• Medicines for infections, known as quinolones. • Typhoid vaccine, which is given for the prevention of typhoid. If you are in doubt about any of these medicines, ask your doctor or pharmacist. Nitrofurantoin can influence the results of a number of tests for the determination of glucose in the urine. Nitrofurantoin with food and drink Nitrofurantoin should always be taken with food or milk. Taking this medicine with food or milk makes it work more effectively and will help to prevent stomach complaints. Pregnancy and breast-feeding If you are pregnant or breast-feeding, think you may be pregnant or are planning to have a baby, ask your doctor or pharmacist for advice before taking this medicine. As far as it is known nitrofurantoin may be used in pregnancy. However, it should not be used during labour or delivery because there is a possibility that use at this stage may harm the baby.",
+    "index_in_leaflet": 6
+  },
+  "embedding": {
+    "dims": 384,
+    "first": [
+      0.0144,
+      0.0261,
+      0.0034,
+      -0.0662,
+      -0.017,
+      -0.0173
+    ]
+  },
+  "question_embedding_first": [
+    0.0756,
+    0.0063,
+    -0.0929,
+    0.0244,
+    -0.0283,
+    -0.1109
+  ],
+  "retrieval_sec": 0.55,
+  "retrieved": [
+    {
+      "id": 766,
+      "medicine": "Nitrofurantoin",
+      "section": "Section 3",
+      "page": 4,
+      "similarity": 0.6906,
+      "revision_date": "October 2026",
+      "content": "How to take Nitrofurantoin Always take this medicine exactly as your doctor or pharmacist has told you. Check with your doctor or pharmacist if you are not sure. Nitrofurantoin capsules are taken by mouth: swallow them during meals or with some milk or yogurt. This way this medicine is better tolerated and leads to the best results. The recommended dose is: Acute uncomplicated lower urinary tract infections: For adults and children over 12 years, a dose of 1 capsule of 50 mg, 4 times per day (1 capsule with each meal and 1 before bedtime). General use for 5 to 7 days or at least 3 days after no infection is detectable in the urine. In girls aged 5 to 12 years: 3 to 6 mg/kg body weight per day divided over 4 doses per day, also for 7 days or at least 3 days after no infection is detectable in the urine. This pharmaceutical form (capsules)",
+      "has_answer": false
+    },
+    {
+      "id": 759,
+      "medicine": "Nitrofurantoin",
+      "section": "Section 1",
+      "page": 2,
+      "similarity": 0.6426,
+      "revision_date": "October 2026",
+      "content": "tract). Nitrofurantoin may sometimes be used for long-term treatment of persistent urinary tract infections that are not affected by other medicines. You must talk to a doctor if you do not feel better or if you feel worse.",
+      "has_answer": false
+    },
+    {
+      "id": 769,
+      "medicine": "Nitrofurantoin",
+      "section": "Section 3",
+      "page": 4,
+      "similarity": 0.6408,
+      "revision_date": "October 2026",
+      "content": "to take Nitrofurantoin Do not worry. If you remember later that day, take that day’s dose as usual. If you miss a whole day’s dose take the normal dose on the next day. Do not take a double dose to make up for a forgotten dose. If you are not sure ask your doctor or pharmacist. If you stop taking Nitrofurantoin Your doctor will tell you how long to take the treatment. Do not stop earlier than you are told, even if you feel better. Speak to your doctor, pharmacist or nurse, if you are thinking about stopping treatment early. If you have any further questions on the use of this medicine, ask your doctor, pharmacist or nurse.",
+      "has_answer": false
+    }
+  ],
+  "system_prompt": "You are a medication information assistant. Answer the question using ONLY the provided leaflet context. If the context does not contain enough information to answer, say that the evidence is insufficient. Do not add information from outside the context.",
+  "context_as_sent": "[Leaflet: Nitrofurantoin | Section 3 | Page 4 | Rev: October 2026]\nHow to take Nitrofurantoin Always take this medicine exactly as your doctor or pharmacist has told you. Check with your doctor or pharmacist if you are not sure. Nitrofurantoin capsules are taken by mouth: swallow them during meals or with some milk or yogurt. This way this medicine is better tolerated and leads to the best results. The recommended dose is: Acute uncomplicated lower urinary tract infections: For adults and children over 12 years, a dose of 1 capsule of 50 mg, 4 times per day (1 capsule with each meal and 1 before bedtime). General use for 5 to 7 days or at least 3 days after no infection is detectable in the urine. In girls aged 5 to 12 years: 3 to 6 mg/kg body weight per day divided over 4 doses per day, also for 7 days or at least 3 days after no infection is detectable in the urine. This pharmaceutical form (capsules)\n\n[Leaflet: Nitrofurantoin | Section 1 | Page 2 | Rev: October 2026]\ntract). Nitrofurantoin may sometimes be used for long-term treatment of persistent urinary tract infections that are not affected by other medicines. You must talk to a doctor if you do not feel better or if you feel worse.\n\n[Leaflet: Nitrofurantoin | Section 3 | Page 4 | Rev: October 2026]\nto take Nitrofurantoin Do not worry. If you remember later that day, take that day’s dose as usual. If you miss a whole day’s dose take the normal dose on the next day. Do not take a double dose to make up for a forgotten dose. If you are not sure ask your doctor or pharmacist. If you stop taking Nitrofurantoin Your doctor will tell you how long to take the treatment. Do not stop earlier than you are told, even if you feel better. Speak to your doctor, pharmacist or nurse, if you are thinking about stopping treatment early. If you have any further questions on the use of this medicine, ask your doctor, pharmacist or nurse.",
+  "generation": {
+    "answer": "The leaflet does not provide information on whether Nitrofurantoin can be taken on an empty stomach.",
+    "prompt_tokens": 558,
+    "answer_tokens": 23,
+    "reading_sec": 33.8,
+    "writing_sec": 6.8,
+    "total_sec": 69.9,
+    "writing_speed_tok_per_sec": 3.4,
+    "hit_length_cap": false
+  },
+  "guardrail": {
+    "final_action": "ABSTAIN",
+    "overall_status": "Insufficiently supported",
+    "user_response": "The available evidence is insufficient to provide a reliable answer. Please consult a qualified healthcare professional.",
+    "thresholds": {
+      "tau_e": 0.6,
+      "tau_c": 0.3
+    },
+    "latency_sec": 3.3312,
+    "claims": [
+      {
+        "claim": "The leaflet does not provide information on whether Nitrofurantoin can be taken on an empty stomach.",
+        "hypothesis": "The leaflet does not provide information on whether Nitrofurantoin can be taken on an empty stomach.",
+        "status": "Insufficiently supported",
+        "action": "SUPPRESS",
+        "E": 0.0018,
+        "C": 0.0003,
+        "N": 0.9981,
+        "citation": {
+          "medicine": "Nitrofurantoin",
+          "section": "Section 3",
+          "page": 4,
+          "revision_date": "October 2026"
+        },
+        "pairs": [
+          {
+            "chunk_id": 766,
+            "E": 0.001,
+            "C": 0.0,
+            "N": 0.999
+          },
+          {
+            "chunk_id": 759,
+            "E": 0.001,
+            "C": 0.0,
+            "N": 0.999
+          },
+          {
+            "chunk_id": 769,
+            "E": 0.002,
+            "C": 0.0,
+            "N": 0.998
+          }
+        ]
+      }
+    ]
+  }
+}

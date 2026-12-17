@@ -182,7 +182,7 @@
 
 ## 9. سكربتات Benchmark A (12 ملف)
 
-- **شو بيعملوا:** اللي بـ `src/benchmark_a/` بيبنوا الـ 300 زوج claim–evidence. واللي بـ `evaluation/benchmark_a/` بيقيّموا موديل الـ NLI عليهم.
+- **شو بيعملوا:** اللي بـ `src/benchmark_a/` بيبنوا الـ 300 زوج claim–evidence. واللي بـ `src/benchmark_a/evaluate/` بيقيّموا موديل الـ NLI عليهم.
 - **شوفوه بعينكم:** اقروا `docs/annotation/benchmark_a_guideline.md` أول. ترتيب التشغيل مكتوب بالـ README الرئيسي.
 - **صح إذا:**
   - kappa ≥ 0.70.
