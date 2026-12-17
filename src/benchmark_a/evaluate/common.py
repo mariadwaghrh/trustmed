@@ -1,21 +1,21 @@
-# D:\Trustmed\evaluation\benchmark_a\common.py
-"""مسارات وقراءة ملفات مشتركة لسكريبتات تقييم Benchmark A."""
+# D:\Trustmed\src\benchmark_a\evaluate\common.py
+"""Paths and file reading shared by the Benchmark A evaluation scripts."""
 import csv
 import json
 import os
 import re
 import sys
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
-# الطباعة على Windows (cp1252) ما بتتحمل الإيموجي والعربي
+# The Windows console (cp1252) cannot print emoji or Arabic
 for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
         _stream.reconfigure(encoding="utf-8")
 
 SPLIT_PATH = os.path.join(ROOT, "data", "benchmarks", "benchmark_a", "benchmark_a_split.csv")
-RESULTS_DIR = os.path.join(ROOT, "evaluation", "results", "benchmark_a")
+RESULTS_DIR = os.path.join(ROOT, "data", "benchmarks", "benchmark_a", "results")
 
 MODELS = {
     "base": "cross-encoder/nli-deberta-v3-base",
@@ -52,11 +52,11 @@ def read_json(path):
 
 
 def load_scored(results_dir: str, model: str, split: str):
-    """بيرجع (items, logits[n,3], gold) لجهة وحدة (dev أو test) من ملف الدرجات."""
+    """Returns (items, logits[n,3], gold) for one side (dev or test) from the scores file."""
     import numpy as np
     path = os.path.join(results_dir, f"scores_{model_slug(model)}.csv")
     if not os.path.exists(path):
-        raise SystemExit(f"⛔ ما في درجات لـ {model}: شغّلي score_pairs.py --model {model} أول")
+        raise SystemExit(f"⛔ no scores for {model}: run score_pairs.py --model {model} first")
     rows = [r for r in read_csv(path) if r["split"] == split]
     logits = np.array([[float(r["logit_entailment"]), float(r["logit_contradiction"]),
                         float(r["logit_neutral"])] for r in rows])

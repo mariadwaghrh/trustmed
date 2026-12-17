@@ -2,7 +2,7 @@ import os
 import hashlib
 import requests
 
-# يدعم المسارين المعتمدين في المشروع (data/medical/raw أو data/raw_leaflets)
+# Supports both folder layouts used in the project (data/medical/raw or data/raw_leaflets)
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 if os.path.basename(BASE_DIR) == "src":
     BASE_DIR = os.path.abspath(os.path.join(BASE_DIR, ".."))
@@ -12,7 +12,7 @@ FOLDER_CANDIDATE_2 = os.path.join(BASE_DIR, "data", "raw_leaflets")
 FOLDER = FOLDER_CANDIDATE_1 if os.path.exists(FOLDER_CANDIDATE_1) else FOLDER_CANDIDATE_2
 os.makedirs(FOLDER, exist_ok=True)
 
-# قائمة الـ 20 دواء الكاملة بعد تصحيح الروابط الـ 4 التي كانت خاطئة أو معطلة على موقع emc
+# The full list of 20 medicines, after fixing the 4 links that were wrong or broken on the emc site
 ALL_20_LEAFLETS = [
     ("amoxicillin_1.pdf", "Amoxicillin 500mg", "https://www.medicines.org.uk/emc/files/pil.526.pdf"),
     ("amoxicillin_2.pdf", "Amoxicillin 250mg & 500mg", "https://www.medicines.org.uk/emc/files/pil.10638.pdf"),
@@ -36,7 +36,7 @@ ALL_20_LEAFLETS = [
     ("sertraline_2.pdf", "Sertraline 100mg", "https://www.medicines.org.uk/emc/files/pil.3501.pdf")
 ]
 
-# الملفات الأربعة التي كانت تحتوي على بيانات خاطئة أو صفحة 404 ليتم إعادة تنزيلها قسرياً
+# The four files that held wrong data or a 404 page, to be downloaded again by force
 FILES_TO_FORCE_REFRESH = {
     "amoxicillin_2.pdf",
     "paracetamol_2.pdf",
@@ -47,7 +47,7 @@ FILES_TO_FORCE_REFRESH = {
 headers = {"User-Agent": "Mozilla/5.0"}
 manifest_rows = ["filename,medicine_name,source_url,sha256"]
 
-# حذف ملف paracetamol.pdf المكرر إن وجد
+# Delete the duplicate paracetamol.pdf if it exists
 dup_paracetamol = os.path.join(FOLDER, "paracetamol.pdf")
 if os.path.exists(dup_paracetamol):
     os.remove(dup_paracetamol)

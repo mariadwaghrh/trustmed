@@ -11,7 +11,9 @@ chromadb
 psycopg2-binary
 pgvector
 sqlalchemy
-streamlit
+starlette
+uvicorn
+httpx
 requests
 pandas
 scikit-learn

@@ -1,22 +1,22 @@
-# D:\Trustmed\evaluation\benchmark_a\select_on_dev.py
+# D:\Trustmed\src\benchmark_a\evaluate\select_on_dev.py
 """
-تقييم 2 — كل القرارات على الـ development split بس (Section 3.12). الـ test ما بينقرا هون أبداً.
+Evaluation 2 — every decision on the development split only (Section 3.12). The test part is never read here.
 
-الترتيب ثابت ومكتوب مسبقاً، وما بنرجع لقرار بعد ما ناخد اللي بعده:
-  1. الـ checkpoint (إذا في درجات لـ base و small): base إلا إذا تجاوز حد الـ latency لكل زوج؛
-     إذا الاتنين تحت الحد، الأعلى macro-F1 (argmax) على الـ dev.
-  2. temperature scaling: T واحد بيقلل الـ NLL على الـ dev.
-  3. العتبات τe و τc: شبكة 0.05..0.95، وأقل false-accept بشرط false-reject ≤ 25%.
-     التعادل: contradiction recall، بعدين macro-F1.
+The order is fixed and written in advance, and no decision is reopened after the next one is made:
+  1. The checkpoint (if there are scores for both base and small): base, unless it exceeds the latency limit per pair;
+     if both are under the limit, the one with the higher macro-F1 (argmax) on dev.
+  2. temperature scaling: one T that lowers the NLL on dev.
+  3. The thresholds τe and τc: a 0.05..0.95 grid, and the lowest false-accept with false-reject ≤ 25%.
+     Ties: contradiction recall, then macro-F1.
 
-كل قرار بينعاد بـ 5-fold CV جوا الـ dev: لكل fold بنختار على الـ 4 الباقيين وبنقيس على الـ fold،
-وبنطبع التباين بين الـ folds عشان الاختيار غير الثابت يبين (§3.12).
+Each decision is repeated with 5-fold CV inside dev: for each fold we choose on the other 4 and measure on that fold,
+and print the variation between folds, so that an unstable choice is visible (§3.12).
 
-ملاحظة: مقارنة طرق التجميع (max / top1 / top2 / concat) بدها أكتر من مقطع لكل claim،
-وهاد مش موجود بـ Benchmark A (كل claim معه مقطع واحد)، فبتنعمل على المقاطع المسترجعة بـ Benchmark B.
+Note: comparing the aggregation methods (max / top1 / top2 / concat) needs more than one passage per claim,
+which Benchmark A does not have (one passage per claim), so it is done on the retrieved passages of Benchmark B.
 
-الاستعمال:
-  python evaluation/benchmark_a/select_on_dev.py --max-pair-latency 1.0
+Usage:
+  python src/benchmark_a/evaluate/select_on_dev.py --max-pair-latency 1.0
 """
 import argparse
 import os
@@ -32,7 +32,7 @@ def choose_checkpoint(results_dir, max_latency):
     have = [m for m in ("base", "small")
             if os.path.exists(os.path.join(results_dir, f"scores_{model_slug(m)}.csv"))]
     if not have:
-        raise SystemExit("⛔ ما في ملفات درجات. شغّلي score_pairs.py أول.")
+        raise SystemExit("⛔ no score files. Run score_pairs.py first.")
     info = {}
     for m in have:
         rows, logits, gold = load_scored(results_dir, m, "dev")
@@ -55,7 +55,7 @@ def choose_checkpoint(results_dir, max_latency):
 
 
 def select(logits, gold):
-    """T ثم العتبات، على نفس البيانات."""
+    """T, then the thresholds, on the same data."""
     t = fit_temperature(logits, gold)
     rows = sweep(softmax(logits, t), gold)
     return t, rows, select_operating_point(rows)
@@ -64,7 +64,7 @@ def select(logits, gold):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--max-pair-latency", type=float, default=1.0,
-                    help="حد الـ latency لكل زوج بالثواني (محدد مسبقاً، §3.7)")
+                    help="latency limit per pair in seconds (fixed in advance, §3.7)")
     ap.add_argument("--results-dir", default=RESULTS_DIR)
     args = ap.parse_args()
 
@@ -92,7 +92,7 @@ def main():
                    "held_out_contradiction_recall": rep["contradiction_recall"],
                    "held_out_macro_f1": rep["macro_f1"], "n_held_out": rep["n"], "feasible": True})
 
-    # ---------- الاختيار النهائي على كل الـ dev ----------
+    # ---------- the final choice on all of dev ----------
     t, sweep_rows, op = select(logits, gold)
     print(f"2) temperature T = {t:.3f}")
     cal_before = calibration_report(softmax(logits, 1.0), gold)
@@ -101,21 +101,21 @@ def main():
           f" | C: {cal_before['contradiction']['ece']:.3f} → {cal_after['contradiction']['ece']:.3f}")
 
     if op is None:
-        print(f"3) ❌ ما في ولا (τe, τc) بتحقق false-reject ≤ {FR_CEILING:.0%} على الـ dev. "
-              "حسب §3.12 الشرط بينذكر بالتقرير وما بيتخفف.")
+        print(f"3) ❌ no (τe, τc) meets false-reject ≤ {FR_CEILING:.0%} on dev. "
+              "By §3.12 the condition is reported, not relaxed.")
     else:
         print(f"3) τe = {op['tau_e']}  τc = {op['tau_c']}  →  dev: FA={op['false_accept_rate']:.3f}  "
               f"FR={op['false_reject_rate']:.3f}  C-recall={op['contradiction_recall']:.3f}  "
               f"macro-F1={op['macro_f1']:.3f}")
 
     feas = [c for c in cv if c["feasible"]]
-    print(f"\n   5-fold CV (اختيار على 4 folds، قياس على الخامس):")
+    print(f"\n   5-fold CV (choose on 4 folds, measure on the fifth):")
     for c in cv:
         if c["feasible"]:
             print(f"     fold {c['fold']}: T={c['temperature']:.2f} τe={c['tau_e']} τc={c['tau_c']} | "
                   f"FA={c['held_out_false_accept']:.3f} FR={c['held_out_false_reject']:.3f} (n={c['n_held_out']})")
         else:
-            print(f"     fold {c['fold']}: ما في نقطة بتحقق الشرط")
+            print(f"     fold {c['fold']}: no point meets the condition")
     if feas:
         for key in ("tau_e", "tau_c", "held_out_false_accept", "held_out_false_reject"):
             v = np.array([c[key] for c in feas])
@@ -131,7 +131,7 @@ def main():
         "n_dev": int(len(gold)),
     })
     _plot(sweep_rows, op, os.path.join(args.results_dir, f"dev_tradeoff_{slug}.png"))
-    print(f"\n📄 selection.json + dev_sweep + dev_tradeoff.png بـ {args.results_dir}")
+    print(f"\n📄 selection.json + dev_sweep + dev_tradeoff.png in {args.results_dir}")
 
 
 def _plot(rows, op, path):

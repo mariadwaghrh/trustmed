@@ -9,13 +9,24 @@ venv/
 .venv/
 
 # ---- النشرات (PDF) ----
-# الـ 31 نشرة بـ data/medical/raw بينرفعوا (من 11 نوفمبر): الـ repo خاص، وهيك الفريق كله
+# الـ 40 نشرة بـ data/medical/raw بينرفعوا: الـ repo خاص، وهيك الفريق كله
 # بيشتغل على نفس الملفات بالزبط (بصماتهم SHA-256 بـ manifest.csv). حقوقها للشركات، فإذا
 # صار الـ repo عام لازم ترجع تنشال. النسخ القديمة المكررة ما بترفع:
 data/medical/raw_archive_before_corpus_fix/
 data/raw_leaflets/
 
+# ---- ملفات التصنيف والمراجعة: ما بتنرفع قبل ما يخلص النقاش والمراجعة ----
+# فيها الـ labels والجواب المقصود، والطالبة الثالثة لازم تقرر بدون ما تشوفهم
+data/benchmarks/benchmark_a/annotation/
+data/benchmarks/benchmark_b/review/
+data/benchmarks/benchmark_b/questions.csv
+
+# ---- ملفات Word المؤقتة ----
+~$*
+
 # ---- ملفات بتنعمل من جديد لما تشغلي الكود ----
 # data/medical/processed بينرفع كامل: الـ chunks، تقرير الـ ingestion، والنص اللي قبل القسم الأول.
+# تجربة run_benchmark_b.py --trial: مش نتائج
+data/benchmarks/benchmark_b/results_trial/
 data/processed/
 data/vector_db/

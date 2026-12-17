@@ -1,19 +1,19 @@
-# D:\Trustmed\evaluation\benchmark_a\final_test.py
+# D:\Trustmed\src\benchmark_a\evaluate\final_test.py
 """
-تقييم 3 — الامتحان النهائي على الـ test split، مرة وحدة بس (Section 3.12).
+Evaluation 3 — the final test on the test split, once only (Section 3.12).
 
-بياخد اللي انختار بـ select_on_dev.py (checkpoint + T + τe + τc) بدون أي تعديل، وبيطلع نتائج
-الفصل الخامس لـ RQ1 و RQ3:
-  - confusion matrix + precision/recall/F1 لكل فئة + macro
-  - المقياسين الأساسيين: contradiction recall و false-accept rate (+ false-reject)
-  - perturbed مقابل natural لفئة الـ contradicted (§3.5.1)، وحسب الفئة السريرية
-  - المعايرة: ECE و Brier لـ E و C، قبل وبعد الـ temperature، + reliability diagrams
+Takes what select_on_dev.py chose (checkpoint + T + τe + τc) without any change, and produces the
+Chapter 5 results for RQ1 and RQ3:
+  - confusion matrix + precision/recall/F1 for each class + macro
+  - the two primary measures: contradiction recall and false-accept rate (+ false-reject)
+  - perturbed against natural for the contradicted class (§3.5.1), and by clinical category
+  - calibration: ECE and Brier for E and C, before and after the temperature, + reliability diagrams
 
-الحماية: إذا final_test.json موجود، السكريبت بيرفض يشتغل. إعادة التشغيل بدها --rerun-reason،
-والسبب بينحفظ بالملف (مثلاً: bug بالكود، مش "النتيجة ما عجبتنا").
+Protection: if final_test.json exists, the script refuses to run. Running again needs --rerun-reason,
+and the reason is saved in the file (for example a bug in the code, not "we did not like the result").
 
-الاستعمال:
-  python evaluation/benchmark_a/final_test.py
+Usage:
+  python src/benchmark_a/evaluate/final_test.py
 """
 import argparse
 import datetime
@@ -28,20 +28,20 @@ from metrics import LABELS, calibration_report, classification_report, decide, r
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--results-dir", default=RESULTS_DIR)
-    ap.add_argument("--rerun-reason", default=None, help="مطلوب إذا الـ test انشغّل قبل")
+    ap.add_argument("--rerun-reason", default=None, help="needed if the test was already run")
     args = ap.parse_args()
 
     out_path = os.path.join(args.results_dir, "final_test.json")
     history = []
     if os.path.exists(out_path):
         if not args.rerun_reason:
-            raise SystemExit("⛔ الـ test انشغّل قبل (final_test.json موجود). الـ test بينستعمل مرة وحدة. "
-                             "إذا في سبب حقيقي (bug)، استعملي --rerun-reason \"...\" وبينسجّل.")
+            raise SystemExit("⛔ The test was already run (final_test.json exists). The test part is used once. "
+                             "If there is a real reason (a bug), use --rerun-reason \"...\" and it will be recorded.")
         history = read_json(out_path).get("run_history", [])
 
     sel = read_json(os.path.join(args.results_dir, "selection.json"))
     if sel["tau_e"] is None:
-        raise SystemExit("⛔ ما في عتبات مختارة (الشرط ما تحقق على الـ dev). ما في test.")
+        raise SystemExit("⛔ No thresholds were chosen (the condition was not met on dev). No test.")
     rows, logits, gold = load_scored(args.results_dir, sel["model_key"], "test")
     gold = np.asarray(gold, dtype=object)
     t, te_, tc_ = sel["temperature"], sel["tau_e"], sel["tau_c"]
@@ -52,7 +52,7 @@ def main():
     construction = np.array([r["construction"] for r in rows], dtype=object)
     category = np.array([r["category"] for r in rows], dtype=object)
 
-    # perturbed مقابل natural بفئة الـ contradicted: الفرق = قديش الأداء جاي من "علامات سطحية"
+    # perturbed against natural in the contradicted class: the gap shows how much of the score comes from "surface cues"
     is_c = gold == "contradicted"
     nat = np.array([c.startswith("natural") for c in construction])
     subsets = {}
@@ -78,10 +78,10 @@ def main():
     write_json(out_path, result)
     _reliability_plot(probs, gold, os.path.join(args.results_dir, "test_reliability.png"))
 
-    # ---------- طباعة ----------
+    # ---------- printing ----------
     o = overall
     print(f"Benchmark A — TEST (n={o['n']})  model={sel['model']}  T={t:.3f}  τe={te_}  τc={tc_}\n")
-    print(f"  false-accept rate     {o['false_accept_rate']:.3f}   ← الأهم")
+    print(f"  false-accept rate     {o['false_accept_rate']:.3f}   ← the most important")
     print(f"  contradiction recall  {o['contradiction_recall']:.3f}")
     print(f"  false-reject rate     {o['false_reject_rate']:.3f}")
     print(f"  macro-F1              {o['macro_f1']:.3f}   accuracy {o['accuracy']:.3f}\n")
@@ -91,7 +91,7 @@ def main():
         print(f"  {lab:14}" + "".join(f"{v:>14}" for v in row))
     print("\n  contradicted: perturbed vs natural")
     for k, v in subsets.items():
-        rec = f"{v['contradiction_recall']:.3f}" if v["n"] else "- (ما في items لسا)"
+        rec = f"{v['contradiction_recall']:.3f}" if v["n"] else "- (no items yet)"
         print(f"    {k:24} n={v['n']:3}  recall={rec}")
     print("\n  calibration (ECE / Brier)    before T        after T")
     for k in ("entailment", "contradiction"):
