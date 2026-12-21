@@ -41,11 +41,12 @@ import uvicorn  # noqa: E402
 from starlette.applications import Starlette  # noqa: E402
 from starlette.middleware import Middleware  # noqa: E402
 from starlette.middleware.trustedhost import TrustedHostMiddleware  # noqa: E402
-from starlette.responses import FileResponse, JSONResponse, StreamingResponse  # noqa: E402
+from starlette.responses import FileResponse, JSONResponse, Response, StreamingResponse  # noqa: E402
 from starlette.routing import Mount, Route  # noqa: E402
 from starlette.staticfiles import StaticFiles  # noqa: E402
 
 from helpers.config import settings  # noqa: E402
+from medicine_check import MedicineCheck  # noqa: E402
 
 STATIC = os.path.join(HERE, "static")
 CHUNKS = os.path.join(settings.PROCESSED_DIR, "trustmed_leaflets_chunks.json")
@@ -217,6 +218,7 @@ def build_result(question, medicine, draft, report, retrieval_sec, total_sec) ->
 
 
 pipeline = Pipeline()
+medicine_check = MedicineCheck(MEDICINES)
 
 
 def is_local_model() -> bool:
@@ -243,6 +245,7 @@ async def ask(request):
         body = await request.json()
         question = " ".join(str(body.get("question") or "").split())
         medicine = body.get("medicine") or None
+        confirmed = body.get("confirmed") is True      # the user was asked which leaflet is meant
     except (ValueError, AttributeError):
         return JSONResponse({"error": "The request was not valid."}, status_code=400)
     if not question or len(question) > MAX_QUESTION_CHARS:
@@ -253,6 +256,14 @@ async def ask(request):
         return JSONResponse({"error": "TrustMed is still loading. Try again in a moment."}, status_code=503)
 
     events = queue.Queue()
+    if not confirmed:
+        found = medicine_check.check(question, medicine)
+        if found["action"] == "ask":
+            return Response(json.dumps({"type": "choose", "named": found["named"], "missing": found["missing"]}) + "\n",
+                            media_type="application/x-ndjson")
+        if found["medicine"] != medicine:
+            medicine = found["medicine"]
+            events.put({"type": "medicine", "medicine": medicine})
 
     def work():
         # In its own thread, so closing the page cannot leave the lock taken

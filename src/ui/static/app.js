@@ -78,6 +78,70 @@ function closeMenu() {
   $("menu").setAttribute("aria-expanded", "false");
 }
 
+// ---------- History ----------
+// Kept in this browser tab only (sessionStorage), never sent to the server (Section 4.7.7).
+// Opening an old question shows the saved result; nothing is searched or generated again.
+const HISTORY_KEY = "trustmed-history", HISTORY_MAX = 30;
+let past = [];           // newest first: { id, question, medicine, time, result }; result is null while it runs
+let opened = null;       // id of the question on the screen
+
+function loadHistory() {
+  try { past = JSON.parse(sessionStorage.getItem(HISTORY_KEY)) || []; } catch { past = []; }
+}
+
+function saveHistory() {
+  past = past.slice(0, HISTORY_MAX);
+  try { sessionStorage.setItem(HISTORY_KEY, JSON.stringify(past.filter(h => h.result))); }
+  catch { /* storage is blocked or full: the list still works until the page is reloaded */ }
+  drawHistory();
+}
+
+function drawHistory() {
+  $("hist-empty").hidden = past.length > 0;
+  $("hist-clear").hidden = !past.some(h => h.result);
+  $("hist").replaceChildren(...past.map(h => {
+    const li = el("li"), b = el("button");
+    b.type = "button";
+    b.title = h.question;
+    if (opened === h.id) b.setAttribute("aria-current", "true");
+    const look = h.result && (h.result.released ? STATUS["Supported"] : STATUS[h.result.status]);
+    const mark = el("span", look ? `mark ${look.cls}` : "mark wait");
+    if (look) mark.append(icon(look.icon));
+    const state = !h.result ? "Still running" : h.result.released ? "Answered" : "Held back";
+    const text = el("span", "text");
+    text.append(el("span", "q", h.question), el("small", "", `${state} · ${h.medicine || "All leaflets"}`));
+    b.append(mark, text);
+    b.disabled = !h.result;
+    b.onclick = () => openPast(h);
+    li.append(b);
+    return li;
+  }));
+}
+
+function openPast(h) {
+  leaveRun();
+  opened = h.id;
+  choose(h.medicine);
+  $("start").hidden = true;
+  $("view").hidden = false;
+  $("failed").hidden = true;
+  $("pick").hidden = true;
+  $("q-label").textContent = `Question, asked at ${h.time}`;
+  $("q-text").textContent = h.question;
+  $("scroll").scrollTop = 0;
+  show(h.result);
+  drawHistory();
+  closeMenu();
+  updateSend();
+}
+
+// The running answer is no longer on the screen. It still finishes, and then waits in the history.
+function leaveRun() {
+  run++;
+  busy = false;
+  clearInterval(timer);
+}
+
 // ---------- Start-up ----------
 function notice(text, bad) {
   $("notice").hidden = !text;
@@ -134,30 +198,75 @@ function fail(text) {
   $("failed").textContent = text;
 }
 
-async function ask(question) {
+// The question names another medicine than the open leaflet, or one without a leaflet: nothing is searched yet
+function pickLeaflet(question, named, missing, before) {
+  $("progress").hidden = true;
+  const box = $("pick"), row = el("div", "pick-row"), names = missing.join(" and ");
+  box.hidden = false;
+  box.replaceChildren();
+  choose(null);          // the old leaflet must not stay at the top, as if it answered this question
+  const add = (label, name, main) => {
+    const b = el("button", main ? "btn" : "btn plain", label);
+    b.type = "button";
+    b.onclick = () => { $("q").value = ""; grow(); choose(name); ask(question, true); };
+    row.append(b);
+  };
+  if (missing.length) box.append(el("p", "pick-title", `TrustMed has no leaflet for ${names}.`));
+  if (named.length) {
+    box.append(el("p", missing.length ? "" : "pick-title", `Is this question about ${named.join(" or ")}?`));
+    named.forEach((n, i) => add(`Search ${n}`, n, i === 0));
+    if (before) box.append(el("p", "", `The leaflet you had open is ${before}. Only one leaflet is searched, so choose the one you mean.`));
+  } else {
+    box.append(el("p", "", "Nothing was searched, because another medicine's leaflet could give a wrong answer. "
+      + "If this is a brand name, find the active substance on the pack and look for it in the list on the left."));
+    $("q").value = question;
+    grow();
+  }
+  if (before) add(named.length ? `Search ${before}` : `My question is about ${before}`, before, false);
+  else if (named.length) add("Search all leaflets", null, false);
+  if (row.children.length) box.append(row);
+}
+
+async function ask(question, confirmed = false) {
   const me = ++run;
+  const now = new Date();
+  const entry = { id: now.getTime(), question, medicine, result: null,
+                  time: now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) };
+  past.unshift(entry);
+  opened = entry.id;
+  drawHistory();
+  $("hist").scrollTop = 0;
   busy = true;
   updateSend();
   $("start").hidden = true;
   $("view").hidden = false;
   $("result").hidden = true;
+  $("pick").hidden = true;
   $("failed").hidden = true;
   $("progress").hidden = false;
+  $("q-label").textContent = "Question";
   $("q-text").textContent = question;
   $("scroll").scrollTop = 0;
   stage("retrieval");
   let finished = false;
   const handle = e => {
+    if (finished) return;
+    if (e.type === "result") { entry.result = e.result; saveHistory(); }
+    if (e.type === "medicine") { entry.medicine = e.medicine; drawHistory(); }
+    if (e.type === "error" || e.type === "choose") { past = past.filter(h => h !== entry); saveHistory(); }
+    if (["result", "error", "choose"].includes(e.type)) finished = true;
     if (me !== run) return;
+    if (e.type === "medicine") choose(e.medicine);
+    if (e.type === "choose") pickLeaflet(question, e.named, e.missing, entry.medicine);
     if (e.type === "stage") stage(e.stage);
-    if (e.type === "result") { finished = true; show(e.result); }
-    if (e.type === "error") { finished = true; fail(e.error); }
+    if (e.type === "result") show(e.result);
+    if (e.type === "error") fail(e.error);
   };
   try {
     const r = await fetch("/api/ask", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, medicine }),
+      body: JSON.stringify({ question, medicine, confirmed }),
     });
     if (!r.ok) {
       handle({ type: "error", error: (await r.json()).error });
@@ -303,16 +412,24 @@ $("q").onkeydown = e => {
 };
 $("toggle").onclick = () => openDetails($("details").hidden);
 $("filter").oninput = drawMedicines;
-$("new").onclick = () => {
-  run++;                       // a running answer finishes on the server but is not shown
-  busy = false;
-  clearInterval(timer);
+$("new").onclick = startPage;
+function startPage() {
+  leaveRun();
+  opened = null;
+  choose(null);                // a new question must not stay on the last leaflet
+  drawHistory();
   $("view").hidden = true;
   $("start").hidden = false;
   $("q").value = "";
   grow();
   closeMenu();
   $("q").focus();
+}
+$("hist-clear").onclick = () => {
+  const gone = past.some(h => h.id === opened && h.result);
+  past = past.filter(h => !h.result);      // a running question stays
+  saveHistory();
+  if (gone) startPage();
 };
 $("menu").onclick = e => {
   e.stopPropagation();
@@ -329,6 +446,9 @@ for (const [med, q] of EXAMPLES) {
   b.onclick = () => { choose(med); if (ready && !busy) ask(q); else { $("q").value = q; grow(); } };
   $("examples").append(b);
 }
+
+loadHistory();
+drawHistory();
 
 (async () => {
   try {

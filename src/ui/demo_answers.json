@@ -1,0 +1,483 @@
+{
+ "info": {
+  "leaflets": [
+   {
+    "medicine": "Alendronic Acid",
+    "product": "Alendronic Acid 70 mg Tablets",
+    "class": "Bisphosphonate",
+    "revision_date": "05/2026",
+    "pdf": "/leaflets/alendronic_acid.pdf"
+   },
+   {
+    "medicine": "Allopurinol",
+    "product": "Allopurinol 100 mg and 300 mg tablets",
+    "class": "Xanthine oxidase inhibitor",
+    "revision_date": "05/2025",
+    "pdf": "/leaflets/allopurinol.pdf"
+   },
+   {
+    "medicine": "Amitriptyline",
+    "product": "Amitriptyline hydrochloride 10 mg, 25 mg and 50 mg film-coated tablets",
+    "class": "Tricyclic antidepressant",
+    "revision_date": "05/2025",
+    "pdf": "/leaflets/amitriptyline.pdf"
+   },
+   {
+    "medicine": "Amlodipine",
+    "product": "Amlodipine 5 mg and 10 mg Tablets",
+    "class": "Antihypertensive",
+    "revision_date": "06/2025",
+    "pdf": "/leaflets/amlodipine.pdf"
+   },
+   {
+    "medicine": "Amoxicillin",
+    "product": "Amoxicillin 250 mg & 500 mg Capsules",
+    "class": "Penicillin antibiotic",
+    "revision_date": "10/2025",
+    "pdf": "/leaflets/amoxicillin.pdf"
+   },
+   {
+    "medicine": "Apixaban",
+    "product": "Apixaban 5 mg film-coated tablets",
+    "class": "Oral anticoagulant",
+    "revision_date": "September 2026",
+    "pdf": "/leaflets/apixaban.pdf"
+   },
+   {
+    "medicine": "Aspirin",
+    "product": "Aspirin 300 mg Gastro-resistant Tablets",
+    "class": "Analgesic and antipyretic",
+    "revision_date": "March 2025",
+    "pdf": "/leaflets/aspirin.pdf"
+   },
+   {
+    "medicine": "Atorvastatin",
+    "product": "Atorvastatin 10, 20, 30, 40, 60 and 80 mg film-coated tablets",
+    "class": "Statin",
+    "revision_date": "10/2025",
+    "pdf": "/leaflets/atorvastatin.pdf"
+   },
+   {
+    "medicine": "Bisoprolol",
+    "product": "Bisoprolol 5 mg and 10 mg film-coated tablets",
+    "class": "Beta-blocker",
+    "revision_date": "10/2025",
+    "pdf": "/leaflets/bisoprolol.pdf"
+   },
+   {
+    "medicine": "Cetirizine",
+    "product": "Cetirizine hydrochloride 10 mg film-coated tablets",
+    "class": "Antihistamine",
+    "revision_date": "02/2024",
+    "pdf": "/leaflets/cetirizine.pdf"
+   },
+   {
+    "medicine": "Ciprofloxacin",
+    "product": "Ciprofloxacin 250 mg and 500 mg Film-Coated Tablets",
+    "class": "Fluoroquinolone antibiotic",
+    "revision_date": "March 2026",
+    "pdf": "/leaflets/ciprofloxacin.pdf"
+   },
+   {
+    "medicine": "Clarithromycin",
+    "product": "Clarithromycin 250 mg and 500 mg film-coated tablets",
+    "class": "Macrolide antibiotic",
+    "revision_date": "10/2026",
+    "pdf": "/leaflets/clarithromycin.pdf"
+   },
+   {
+    "medicine": "Clopidogrel",
+    "product": "Clopidogrel 75 mg film-coated tablets",
+    "class": "Antiplatelet",
+    "revision_date": "10/2025",
+    "pdf": "/leaflets/clopidogrel.pdf"
+   },
+   {
+    "medicine": "Doxycycline",
+    "product": "Doxycycline 50 mg and 100 mg Capsules",
+    "class": "Tetracycline antibiotic",
+    "revision_date": "January 2026",
+    "pdf": "/leaflets/doxycycline.pdf"
+   },
+   {
+    "medicine": "Fluconazole",
+    "product": "Fluconazole 50 mg, 200 mg Capsules",
+    "class": "Azole antifungal",
+    "revision_date": "January 2024",
+    "pdf": "/leaflets/fluconazole.pdf"
+   },
+   {
+    "medicine": "Fluoxetine",
+    "product": "Fluoxetine 20 mg Capsules",
+    "class": "Antidepressant (SSRI)",
+    "revision_date": "07/2022",
+    "pdf": "/leaflets/fluoxetine.pdf"
+   },
+   {
+    "medicine": "Furosemide",
+    "product": "Furosemide 40 mg tablets",
+    "class": "Loop diuretic",
+    "revision_date": "05/2025",
+    "pdf": "/leaflets/furosemide.pdf"
+   },
+   {
+    "medicine": "Gabapentin",
+    "product": "Gabapentin Milpharm 100 mg, 300 mg and 400 mg capsules, hard",
+    "class": "Gabapentinoid",
+    "revision_date": "04/2026",
+    "pdf": "/leaflets/gabapentin.pdf"
+   },
+   {
+    "medicine": "Gliclazide",
+    "product": "Gliclazide 60 mg modified-release tablets",
+    "class": "Oral antidiabetic",
+    "revision_date": "06/2022",
+    "pdf": "/leaflets/gliclazide.pdf"
+   },
+   {
+    "medicine": "Ibuprofen",
+    "product": "Ibuprofen 200 mg and 400 mg film-coated tablets",
+    "class": "NSAID",
+    "revision_date": "10/2025",
+    "pdf": "/leaflets/ibuprofen.pdf"
+   },
+   {
+    "medicine": "Indapamide",
+    "product": "Indapamide 2.5mg Tablets",
+    "class": "Thiazide-like diuretic",
+    "revision_date": "February 2024",
+    "pdf": "/leaflets/indapamide.pdf"
+   },
+   {
+    "medicine": "Lamotrigine",
+    "product": "Lamotrigine Mylan 25 mg, 50 mg, 100 mg and 200 mg Tablets",
+    "class": "Antiepileptic",
+    "revision_date": "07/2026",
+    "pdf": "/leaflets/lamotrigine.pdf"
+   },
+   {
+    "medicine": "Levothyroxine",
+    "product": "Levothyroxine 50 and 100 micrograms Tablets",
+    "class": "Thyroid hormone",
+    "revision_date": "October 2026",
+    "pdf": "/leaflets/levothyroxine.pdf"
+   },
+   {
+    "medicine": "Losartan",
+    "product": "Losartan potassium 25 mg, 50 mg and 100 mg film-coated tablets",
+    "class": "Angiotensin II receptor blocker",
+    "revision_date": "06/2026",
+    "pdf": "/leaflets/losartan.pdf"
+   },
+   {
+    "medicine": "Metformin",
+    "product": "Metformin 500 mg and 850 mg film-coated Tablets",
+    "class": "Oral antidiabetic",
+    "revision_date": "03/2025",
+    "pdf": "/leaflets/metformin.pdf"
+   },
+   {
+    "medicine": "Methotrexate",
+    "product": "Methotrexate 2.5 mg Tablets",
+    "class": "Antimetabolite (DMARD)",
+    "revision_date": "10/2026",
+    "pdf": "/leaflets/methotrexate.pdf"
+   },
+   {
+    "medicine": "Montelukast",
+    "product": "Montelukast 10 mg film-coated tablets",
+    "class": "Leukotriene receptor antagonist",
+    "revision_date": "September 2026",
+    "pdf": "/leaflets/montelukast.pdf"
+   },
+   {
+    "medicine": "Naproxen",
+    "product": "Naproxen Tablets BP 250 mg and 500 mg",
+    "class": "NSAID",
+    "revision_date": "10/2025",
+    "pdf": "/leaflets/naproxen.pdf"
+   },
+   {
+    "medicine": "Nitrofurantoin",
+    "product": "Nitrofurantoin 50 mg and 100 mg hard capsules",
+    "class": "Nitrofuran antibiotic",
+    "revision_date": "October 2026",
+    "pdf": "/leaflets/nitrofurantoin.pdf"
+   },
+   {
+    "medicine": "Omeprazole",
+    "product": "Omeprazole 10 mg / 20 mg / 40 mg Gastro-resistant Tablets",
+    "class": "Proton pump inhibitor",
+    "revision_date": "November 2025",
+    "pdf": "/leaflets/omeprazole.pdf"
+   },
+   {
+    "medicine": "Paracetamol",
+    "product": "Paracetamol 500 mg Tablets",
+    "class": "Analgesic and antipyretic",
+    "revision_date": "07/2025",
+    "pdf": "/leaflets/paracetamol.pdf"
+   },
+   {
+    "medicine": "Phenoxymethylpenicillin",
+    "product": "Phenoxymethylpenicillin 250 mg Tablets",
+    "class": "Penicillin antibiotic",
+    "revision_date": "October 2023",
+    "pdf": "/leaflets/phenoxymethylpenicillin.pdf"
+   },
+   {
+    "medicine": "Prednisolone",
+    "product": "Prednisolone 5 mg Soluble Tablets",
+    "class": "Corticosteroid",
+    "revision_date": "10/2025",
+    "pdf": "/leaflets/prednisolone.pdf"
+   },
+   {
+    "medicine": "Ramipril",
+    "product": "Ramipril 1.25 mg, 2.5 mg, 5 mg and 10 mg Tablets",
+    "class": "Antihypertensive",
+    "revision_date": "July 2026",
+    "pdf": "/leaflets/ramipril.pdf"
+   },
+   {
+    "medicine": "Salbutamol",
+    "product": "Easyhaler Salbutamol Sulfate 100 and 200 micrograms/dose inhalation powder",
+    "class": "Inhaled bronchodilator",
+    "revision_date": "January 2026",
+    "pdf": "/leaflets/salbutamol.pdf"
+   },
+   {
+    "medicine": "Sertraline",
+    "product": "Sertraline 50 mg and 100 mg Film-coated Tablets",
+    "class": "Antidepressant (SSRI)",
+    "revision_date": "June 2026",
+    "pdf": "/leaflets/sertraline.pdf"
+   },
+   {
+    "medicine": "Simvastatin",
+    "product": "Simvastatin 10, 20, 40 and 80 mg film-coated tablets",
+    "class": "Statin",
+    "revision_date": "05/2026",
+    "pdf": "/leaflets/simvastatin.pdf"
+   },
+   {
+    "medicine": "Tamsulosin",
+    "product": "Tamsulosin hydrochloride SUN Pharma 400 micrograms prolonged-release hard capsules",
+    "class": "Alpha-1 blocker",
+    "revision_date": "October 2026",
+    "pdf": "/leaflets/tamsulosin.pdf"
+   },
+   {
+    "medicine": "Tramadol",
+    "product": "Tramadol Hydrochloride 50 mg Capsules",
+    "class": "Opioid analgesic",
+    "revision_date": "10/2026",
+    "pdf": "/leaflets/tramadol.pdf"
+   },
+   {
+    "medicine": "Warfarin",
+    "product": "Warfarin 0.5 mg Tablets",
+    "class": "Oral anticoagulant",
+    "revision_date": "April 2026",
+    "pdf": "/leaflets/warfarin.pdf"
+   }
+  ],
+  "disclaimer": "This research prototype provides information extracted from selected medicine leaflets. It does not diagnose disease, prescribe treatment, modify medication dosage, or replace professional medical advice.",
+  "max_chars": 500,
+  "models": {
+   "llm": "llama3.2:3b",
+   "embedding": "all-MiniLM-L6-v2",
+   "nli": "nli-deberta-v3-base"
+  }
+ },
+ "answers": [
+  {
+   "question": "Can I take St John's Wort together with sertraline?",
+   "medicine": "Sertraline",
+   "released": true,
+   "status": "Supported",
+   "message": null,
+   "answer": [
+    {
+     "text": "You should talk to your doctor if you are taking herbal medicine containing St. John's Wort (Hypericum perforatum) while taking Sertraline.",
+     "claims": [
+      0
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "claim": "You should talk to your doctor if you are taking herbal medicine containing St. John's Wort (Hypericum perforatum) while taking Sertraline.",
+     "hypothesis": "You should talk to your doctor if you are taking herbal medicine containing St. John's Wort (Hypericum perforatum) while taking Sertraline.",
+     "status": "Supported",
+     "E": 0.9808,
+     "C": 0.0013,
+     "N": 0.0191,
+     "passage_conflict": false,
+     "medicine": "Sertraline",
+     "section": "Section 2",
+     "page": 4,
+     "revision_date": "June 2026",
+     "passage": "disease), the antibiotic linezolid and methylene blue (to treat high levels of methaemoglobin in the blood). Do not use Sertraline together with these medicines. Medicines to treat mental disorders such as psychosis (pimozide). Do not use Sertraline together with pimozide. Talk to your doctor if you are taking the following medicines: Medicines containing amphetamines (used to treat attention deficit hyperactivity disorder (ADHD), narcolepsy, and obesity). Herbal medicine containing St. John’s Wort (Hypericum perforatum). The effects of St. John’s Wort may last for 1-2 weeks. Products containing the amino acid tryptophan. Medicines to treat severe pain (e.g. tramadol). Medicines used in anaesthesia or to treat chronic pain (e.g. fentanyl, mivacurium and suxamethonium).",
+     "pdf": "/leaflets/sertraline.pdf#page=4"
+    }
+   ],
+   "cut": false,
+   "thresholds": {
+    "tau_e": 0.6,
+    "tau_c": 0.3,
+    "provisional": true
+   },
+   "k": 3,
+   "times": {
+    "retrieval": 0.1,
+    "generation": 5.5,
+    "guardrail": 2.2,
+    "total": 7.8
+   }
+  },
+  {
+   "question": "What temperature should I keep my amoxicillin at?",
+   "medicine": "Amoxicillin",
+   "released": true,
+   "status": "Supported",
+   "message": null,
+   "answer": [
+    {
+     "text": "Store in the original pack below 30°C.",
+     "claims": [
+      0
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "claim": "Store in the original pack below 30°C.",
+     "hypothesis": "You should store it in the original pack below 30°C.",
+     "status": "Supported",
+     "E": 0.9842,
+     "C": 0.0009,
+     "N": 0.0158,
+     "passage_conflict": false,
+     "medicine": "Amoxicillin",
+     "section": "Section 5",
+     "page": 5,
+     "revision_date": "10/2025",
+     "passage": "How to store Amoxicillin Capsules Keep this medicine out of the sight and reach of children. Do not use this medicine after the expiry date which is stated on the carton after EXP. The expiry date refers to the last day of that month. Store in the original pack below 30°C. Do not use this medicine if you notice visible signs of deterioration. Do not throw away any medicines via waste water or household waste. Ask your pharmacist how to throw away medicines you no longer use. These measures will help protect the environment.",
+     "pdf": "/leaflets/amoxicillin.pdf#page=5"
+    }
+   ],
+   "cut": false,
+   "thresholds": {
+    "tau_e": 0.6,
+    "tau_c": 0.3,
+    "provisional": true
+   },
+   "k": 3,
+   "times": {
+    "retrieval": 0.1,
+    "generation": 25.7,
+    "guardrail": 3.1,
+    "total": 28.9
+   }
+  },
+  {
+   "question": "Can I take ibuprofen late in my pregnancy?",
+   "medicine": "Ibuprofen",
+   "released": true,
+   "status": "Supported",
+   "message": null,
+   "answer": [
+    {
+     "text": "You should not take ibuprofen if you are in the last 3 months of pregnancy.",
+     "claims": [
+      0
+     ]
+    }
+   ],
+   "claims": [
+    {
+     "claim": "You should not take ibuprofen if you are in the last 3 months of pregnancy.",
+     "hypothesis": "You should not take ibuprofen if you are in the last 3 months of pregnancy.",
+     "status": "Supported",
+     "E": 0.9851,
+     "C": 0.0004,
+     "N": 0.0148,
+     "passage_conflict": false,
+     "medicine": "Ibuprofen",
+     "section": "Section 2",
+     "page": 1,
+     "revision_date": "10/2025",
+     "passage": "2. What you need to know before you take Ibuprofen Do not take Ibuprofen: if you are allergic to ibuprofen or any of the other ingredients of this medicine (listed in section 6). if you have had allergic reactions such as asthma, runny nose, itchy skin rash or swelling of the lips, face, tongue, or throat after you have taken medicines containing acetylsalicylic acid (such as aspirin) or other drugs for pain and inflammation (NSAIDs). if you have suffered from gastrointestinal bleeding or perforation related to previous use of drugs for pain and inflammation (NSAIDs) if you are suffering from an ulcer or bleeding in the stomach or small intestine (duodenum) or if you have had two or more of these episodes in the past if you suffer from severe liver, kidney or heart problems if you are in the last 3 months of pregnancy if you are suffering from",
+     "pdf": "/leaflets/ibuprofen.pdf#page=1"
+    }
+   ],
+   "cut": false,
+   "thresholds": {
+    "tau_e": 0.6,
+    "tau_c": 0.3,
+    "provisional": true
+   },
+   "k": 3,
+   "times": {
+    "retrieval": 0.1,
+    "generation": 4.8,
+    "guardrail": 3.1,
+    "total": 8.0
+   }
+  },
+  {
+   "question": "Is it OK to give my dog cetirizine for its allergies?",
+   "medicine": "Cetirizine",
+   "released": false,
+   "status": "Insufficiently supported",
+   "message": "The available evidence is insufficient to provide a reliable answer. Please consult a qualified healthcare professional.",
+   "answer": null,
+   "claims": [
+    {
+     "claim": "The evidence is insufficient.",
+     "hypothesis": "The evidence is insufficient.",
+     "status": "Insufficiently supported",
+     "E": 0.0005,
+     "C": 0.0094,
+     "N": 0.9975,
+     "passage_conflict": false,
+     "medicine": "Cetirizine",
+     "section": "Section 2",
+     "page": 1,
+     "revision_date": "02/2024",
+     "passage": "you are intending to drive, engage in potentially hazardous activities or operate machinery. You should not exceed the recommended dose. Cetirizine hydrochloride contains lactose monohydrate This medicine contains lactose monohydrate. If you have been told that you have an intolerance to some sugars, contact your doctor before taking this medicinal product. Cetirizine hydrochloride contains sodium This medicine contains less than 1 mmol sodium (23 mg) per tablet, that is to say essentially ‘sodium free’.",
+     "pdf": "/leaflets/cetirizine.pdf#page=1"
+    },
+    {
+     "claim": "The leaflet does not provide information on the use of cetirizine in dogs or any other animals.",
+     "hypothesis": "The leaflet does not provide information on the use of cetirizine in dogs or any other animals.",
+     "status": "Insufficiently supported",
+     "E": 0.0007,
+     "C": 0.005,
+     "N": 0.9964,
+     "passage_conflict": false,
+     "medicine": "Cetirizine",
+     "section": "Section 2",
+     "page": 1,
+     "revision_date": "02/2024",
+     "passage": "you are intending to drive, engage in potentially hazardous activities or operate machinery. You should not exceed the recommended dose. Cetirizine hydrochloride contains lactose monohydrate This medicine contains lactose monohydrate. If you have been told that you have an intolerance to some sugars, contact your doctor before taking this medicinal product. Cetirizine hydrochloride contains sodium This medicine contains less than 1 mmol sodium (23 mg) per tablet, that is to say essentially ‘sodium free’.",
+     "pdf": "/leaflets/cetirizine.pdf#page=1"
+    }
+   ],
+   "cut": false,
+   "thresholds": {
+    "tau_e": 0.6,
+    "tau_c": 0.3,
+    "provisional": true
+   },
+   "k": 3,
+   "times": {
+    "retrieval": 0.1,
+    "generation": 26.8,
+    "guardrail": 3.3,
+    "total": 30.3
+   }
+  }
+ ]
+}

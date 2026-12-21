@@ -18,6 +18,14 @@
       <button class="btn" id="new">
         <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New Question
       </button>
+      <section class="history" aria-labelledby="hist-title">
+        <div class="history-head">
+          <h2 id="hist-title">History</h2>
+          <button type="button" id="hist-clear" hidden>Clear</button>
+        </div>
+        <ul id="hist"></ul>
+        <p id="hist-empty">Your questions appear here until you close this tab.</p>
+      </section>
       <h2 id="med-title">Medicine leaflets</h2>
       <input id="filter" type="search" placeholder="Find a medicine" aria-label="Find a medicine" autocomplete="off">
     </div>
@@ -42,7 +50,7 @@
         </div>
 
         <div id="view" hidden>
-          <div class="q-label">Question</div>
+          <div class="q-label" id="q-label">Question</div>
           <h1 id="q-text"></h1>
 
           <div class="panel" id="progress" role="status">
@@ -55,6 +63,8 @@
           </div>
 
           <div class="notice bad" id="failed" role="alert" hidden></div>
+
+          <div class="panel pick" id="pick" role="status" hidden></div>
 
           <div class="panel" id="result" hidden>
             <div class="result-body">
