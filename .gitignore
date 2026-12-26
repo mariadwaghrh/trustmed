@@ -30,3 +30,11 @@ data/benchmarks/benchmark_b/questions.csv
 data/benchmarks/benchmark_b/results_trial/
 data/processed/
 data/vector_db/
+
+# ---- نسخة العرض لـ GitHub Pages: بتنعمل من build_demo.py ----
+demo_site/
+
+# Claim labels of the B answers: kept out until everyone has finished labelling
+data/benchmarks/benchmark_b/labels/
+docs/validation/manual_check_page.html
+data/benchmarks/benchmark_c/labels/

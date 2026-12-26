@@ -34,7 +34,7 @@ trustmed/
 │   ├── guardrail.py            # تقطيع الجواب لـ claims (spaCy) + فحص DeBERTa-v3 NLI + قاعدة القرار بعتبتين τe و τc
 │   │
 │   │   # الواجهة (§4.10)
-│   ├── ui/                     # app.py (سيرفر محلي) + static/ (الصفحة الرئيسية وصفحة الأسئلة)
+│   ├── ui/                     # app.py (سيرفر محلي) + medicine_check.py (اسم الدوا بالسؤال) + static/ (الصفحات)
 │   │
 │   └── smoke_test.py           # 10 أسئلة ثابتة بعد كل تعديل: شو تغيّر عن الـ baseline؟
 │

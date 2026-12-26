@@ -19,4 +19,25 @@ salbutamol.pdf,6339,10,"3, 7, 8",S2-S3 dosage; inhaler instructions with step bo
 sertraline.pdf,4348,11,2,S2 warnings,0,0,0,0,yes,none,PASS
 simvastatin.pdf,5686,2,"1, 2","S1-S6, 2-column sheet",0,0,0,0,yes,"Rotated label 'Simvastatin' inside S2, pharma-code note and 'Ref: Ver. 2.0' (removed)",PASS
 warfarin.pdf,15258,8,"2, 3, 5",S2 food/drink table; S3 dosage,2,0,0,0,yes,"3-column table read column by column (now row by row, split row joined); '6)' restored",PASS
+levothyroxine.pdf,5682,6,"1, 4","S2 start, S3 start",0,0,0,0,yes,none,PASS
+prednisolone.pdf,102585,2,"1, 2","S2 start, S3 start",0,0,0,0,yes,"p1: piece 3 is off (checked 23/12: piece 3 starts mid-sentence and holds the general reading advice and the 'What is in this leaflet' title, labelled Front page; order and sections correct)",PASS
+clarithromycin.pdf,7085,2,"1, 2","S2 start, S3 start",0,0,0,0,yes,none,PASS
+clopidogrel.pdf,5207,2,"1, 2","S2 start, S3 start",0,0,0,0,yes,none,PASS
+tramadol.pdf,14589,9,"1, 5","S2 start, S3 start",0,0,0,0,yes,none,PASS
+furosemide.pdf,12129,6,"1, 3","S2 start, S3 start",0,0,0,0,yes,none,PASS
+alendronic_acid.pdf,100151,6,"1, 3","S2 start, S3 start",0,0,0,0,yes,none,PASS
+methotrexate.pdf,9945,13,"1, 6","S2 start, S3 start",0,0,0,0,yes,none,PASS
+lamotrigine.pdf,8564,10,"1, 5","S2 start, S3 start",0,0,0,0,yes,none,PASS
+bisoprolol.pdf,14905,7,"1, 3","S2 start, S3 start",0,0,0,0,yes,none,PASS
+fluconazole.pdf,4437,9,"2, 4","S2 start, S3 start",0,0,0,0,yes,none,PASS
+losartan.pdf,13601,7,"1, 3","S2 start, S3 start",0,0,0,0,yes,none,PASS
+indapamide.pdf,4188,2,"1, 2","S2 start, S3 start",0,0,0,0,yes,none,PASS
+doxycycline.pdf,13082,7,"1, 3","S2 start, S3 start",0,0,0,0,yes,none,PASS
+nitrofurantoin.pdf,13236,7,"2, 4","S2 start, S3 start",0,0,0,0,yes,none,PASS
+amitriptyline.pdf,100840,10,"1, 5","S2 start, S3 start",0,0,0,0,yes,none,PASS
+gabapentin.pdf,4121,2,"1, 2","S2 start, S3 start",0,0,0,0,yes,p1: missing after 5 (checked 23/12: that text is in a Section 2 chunk; the page picture coloured its repeated copy higher up. The front-page warning box is not indexed: E29),PASS
+allopurinol.pdf,13158,6,"1, 3","S2 start, S3 start",0,0,0,0,yes,none,PASS
+montelukast.pdf,2622,6,"2, 3","S2 start, S3 start",0,0,0,0,yes,none,PASS
+tamsulosin.pdf,2508,6,"1, 3","S2 start, S3 start",0,0,0,0,yes,none,PASS
 TOTAL (19 leaflets checked by eye + naproxen),,89,26 (29%),23 of 26 pages include Section 2 (warnings) or 3 (dosage); tables on 3 pages; inhaler instructions on 2 pages,4 of 26 pages,0 of 26 pages,2 of 26 pages,0 of 26 pages,19 of 19,"Extraction failure: 3 of 23 candidate leaflets failed and were replaced (Flamingo naproxen 101273, Boots aspirin 1910, gliclazide 13676); 0 of the 20 kept",19 PASS + naproxen on your run
+"TOTAL (20 leaflets added in November, checked by eye on 23/12/2026)",,125,40 (32%),the page where Section 2 starts and the page where Section 3 starts,0 of 40 pages,0 of 40 pages,0 of 40 pages,0 of 40 pages,20 of 20,E25 and E26 confirmed as print text only; front-page warning box of gabapentin and tramadol not indexed (E29),20 PASS
