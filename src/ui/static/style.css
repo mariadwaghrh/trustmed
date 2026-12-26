@@ -202,3 +202,14 @@ footer.site p { max-width: 60em; margin: 0 auto 6px; }
   .start h1 { font-size: 25px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition: none !important; } .progress li.now .dot { border-color: var(--red); } }
+
+/* The leaflet page with the passage coloured */
+button.link { background: none; border: 0; padding: 0; font: inherit; color: var(--red); text-decoration: underline; cursor: pointer; }
+.page-view { width: min(900px, 94vw); max-height: 92vh; border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 22px; box-shadow: var(--shadow); }
+.page-view::backdrop { background: rgba(17, 26, 46, .45); }
+.page-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.page-view .muted { color: var(--muted); font-size: 14px; }
+.page-no { font-weight: 600; color: var(--ink); margin: 14px 0 6px; }
+.page-img { display: block; width: 100%; border: 1px solid var(--line); border-radius: 6px; cursor: zoom-in; }
+.page-img.zoom { width: 200%; max-width: none; cursor: zoom-out; }
+#page-body { overflow: auto; max-height: 72vh; margin-top: 8px; }

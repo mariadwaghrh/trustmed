@@ -343,6 +343,42 @@ function citeButton(c, i, withMedicine) {
   return b;
 }
 
+// ---------- The leaflet page with the passage coloured ----------
+async function showPage(c) {
+  const box = $("page-view");
+  const body = $("page-body");
+  $("page-title").textContent = `${c.medicine}, ${c.section}, page ${c.page}`;
+  body.replaceChildren(el("p", "muted", "Drawing the leaflet page…"));
+  box.showModal();
+  try {
+    const res = await fetch("/api/page", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ file: c.file, page: c.page, passage: c.passage, claim: c.claim }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "The page could not be drawn.");
+    body.replaceChildren();
+    let scrolled = false;
+    for (const p of data.pages) {
+      if (data.pages.length > 1) body.append(el("p", "page-no", `Page ${p.page}`));
+      const img = el("img", "page-img");
+      img.src = p.image;
+      img.alt = `Page ${p.page} of the ${c.medicine} leaflet, with the passage coloured yellow`;
+      img.onclick = () => img.classList.toggle("zoom");
+      if (p.top !== null && !scrolled) {
+        // Open the window at the first coloured line, not at the top of the page
+        scrolled = true;
+        img.onload = () => { body.scrollTop = img.offsetTop - body.offsetTop + p.top * img.height - 60; };
+      }
+      body.append(img);
+      if (!p.found) body.append(el("p", "muted", "The passage words could not be matched on this page."));
+    }
+  } catch (e) {
+    body.replaceChildren(el("p", "why", e.message));
+  }
+}
+
 function openDetails(open) {
   $("details").hidden = !open;
   $("toggle").setAttribute("aria-expanded", String(open));
@@ -367,6 +403,13 @@ function drawDetails(r) {
       const src = el("div", "src");
       const kind = c.status === "Supported" ? "Source" : c.status === "Contradicted" ? "Disagrees with" : "Closest passage";
       src.append(el("span", "", `${kind}: ${c.medicine}, ${c.section}, page ${c.page}, revised ${c.revision_date}`));
+      if (c.file && typeof DEMO === "undefined") {
+        // The saved demo has no local server, so it keeps only the link
+        const b = el("button", "link", "Show it on the leaflet page");
+        b.type = "button";
+        b.onclick = () => showPage(c);
+        src.append(b);
+      }
       if (c.pdf) {
         const a = el("a", "", "Open this page");
         a.href = c.pdf;

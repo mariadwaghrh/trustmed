@@ -1,0 +1,26 @@
+{
+  "fingerprint": "b4a1a56d455c3ea3",
+  "index": "exact",
+  "variant": "original",
+  "k": 3,
+  "model": "llama3.2:3b",
+  "model_digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+  "temperature": 0.0,
+  "seed": 42,
+  "max_answer_tokens": 256,
+  "prompt": "You are a medication information assistant. Answer the question using ONLY the provided leaflet context. If the context does not contain enough information to answer, say that the evidence is insufficient. Do not add information from outside the context.\n---\nLeaflet Context:\n{context}\n\nQuestion: {question}\n\nAnswer:",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "questions_sha256": "874de811eba3b0640ef18405ec7d3e277489402a91a8af2c8c9a9978833e5149",
+  "chunks_sha256": "13232995133de58242f0258cd76811019b0d5112af347e647ff07ecf74431ead",
+  "ollama": "local",
+  "python": "3.11.16",
+  "system": "Windows-10-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 142 Stepping 12, GenuineIntel",
+  "packages": {
+    "langchain-ollama": "1.1.0",
+    "sentence-transformers": "6.1.0",
+    "transformers": "5.17.0",
+    "torch": "2.14.0",
+    "psycopg2-binary": "2.9.13"
+  }
+}

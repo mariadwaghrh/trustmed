@@ -47,6 +47,7 @@ from starlette.staticfiles import StaticFiles  # noqa: E402
 
 from helpers.config import settings  # noqa: E402
 from medicine_check import MedicineCheck  # noqa: E402
+import leaflet_page  # noqa: E402
 
 STATIC = os.path.join(HERE, "static")
 CHUNKS = os.path.join(settings.PROCESSED_DIR, "trustmed_leaflets_chunks.json")
@@ -73,7 +74,15 @@ def load_leaflets() -> list[dict]:
     } for med, fn in sorted(files.items())]
 
 
+def load_page_ends() -> dict:
+    """(file, first page, passage text) -> last page of the chunk, for the coloured leaflet page."""
+    with open(CHUNKS, encoding="utf-8") as f:
+        return {(c["filename"], int(c["page"]), " ".join(c["content"].split())): int(c["page_end"])
+                for c in json.load(f)}
+
+
 LEAFLETS = load_leaflets()
+PAGE_END = load_page_ends()
 MEDICINES = {x["medicine"]: x for x in LEAFLETS}
 PDF_FILES = {x["filename"] for x in LEAFLETS}
 
@@ -200,6 +209,7 @@ def build_result(question, medicine, draft, report, retrieval_sec, total_sec) ->
             "revision_date": cit.get("revision_date"),
             "passage": cit.get("supporting_passage"),
             "pdf": f"{leaflet['pdf']}#page={cit['page']}" if leaflet and cit.get("page") else None,
+            "file": leaflet["filename"] if leaflet else None,
         })
     return {
         "question": question,
@@ -290,6 +300,22 @@ async def leaflet_pdf(request):
                         content_disposition_type="inline", filename=name)
 
 
+async def page_picture(request):
+    """The cited leaflet page with the passage coloured (leaflet_page.py). Only passages of the corpus are drawn."""
+    try:
+        body = await request.json()
+        name, page = body["file"], int(body["page"])
+        passage = " ".join(str(body["passage"]).split())
+        claim = str(body.get("claim") or "")[:1000]
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return JSONResponse({"error": "The request was not valid."}, status_code=400)
+    page_end = PAGE_END.get((name, page, passage))
+    if name not in PDF_FILES or page_end is None:
+        return JSONResponse({"error": "That passage is not in the leaflet collection."}, status_code=404)
+    pages = leaflet_page.render(os.path.join(settings.RAW_DATA_DIR, name), page, page_end, passage, claim)
+    return JSONResponse({"pages": pages})
+
+
 async def home(request):
     return FileResponse(os.path.join(STATIC, "index.html"))
 
@@ -306,6 +332,7 @@ app = Starlette(
         Route("/api/info", info),
         Route("/api/ask", ask, methods=["POST"]),
         Route("/leaflets/{name}", leaflet_pdf),
+        Route("/api/page", page_picture, methods=["POST"]),
         Mount("/static", StaticFiles(directory=STATIC)),
     ],
     middleware=[Middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])],

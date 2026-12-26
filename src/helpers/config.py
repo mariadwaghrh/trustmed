@@ -70,7 +70,7 @@ class Settings:
     CHUNK_SIZE: int = 200
     CHUNK_OVERLAP: int = 40
     MAX_TOKEN_LIMIT: int = 256
-    TOP_K: int = 3
+    TOP_K: int = 5   # chosen on the Benchmark B development questions (decisions.json, 21/12/2026); was 3 before
 
     # Guardrail thresholds (Dual-Threshold Guardrails - §3.10)
     TAU_E: float = 0.60

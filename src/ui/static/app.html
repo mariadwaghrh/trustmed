@@ -98,6 +98,14 @@
     </div>
   </main>
 </div>
-<script src="/static/app.js"></script>
+<dialog id="page-view" class="page-view" aria-labelledby="page-title">
+    <div class="page-top">
+      <h3 id="page-title"></h3>
+      <form method="dialog"><button class="btn plain" type="submit">Close</button></form>
+    </div>
+    <p class="muted">Yellow shows the passage TrustMed used, in the original leaflet; orange shows the words of the claim. Click the page to zoom.</p>
+    <div id="page-body"></div>
+  </dialog>
+  <script src="/static/app.js"></script>
 </body>
 </html>
