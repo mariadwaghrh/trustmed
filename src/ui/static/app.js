@@ -37,9 +37,6 @@ const STATUS = {
 let info = { leaflets: [], max_chars: 500, models: {} };
 let medicine = null;     // null = search all leaflets
 let ready = false;
-let busy = false;
-let run = 0;             // a new question or "New Question" makes older results stale
-let timer = null;
 
 // ---------- Medicines ----------
 function drawMedicines() {
@@ -78,68 +75,66 @@ function closeMenu() {
   $("menu").setAttribute("aria-expanded", "false");
 }
 
-// ---------- History ----------
+// ---------- Chats ----------
+// A chat is a list of questions shown one under the other, like a conversation. Each question is still
+// searched, answered and checked on its own: earlier questions are not sent to the model.
 // Kept in this browser tab only (sessionStorage), never sent to the server (Section 4.7.7).
-// Opening an old question shows the saved result; nothing is searched or generated again.
-const HISTORY_KEY = "trustmed-history", HISTORY_MAX = 30;
-let past = [];           // newest first: { id, question, medicine, time, result }; result is null while it runs
-let opened = null;       // id of the question on the screen
+// Opening an old chat shows the saved results; nothing is searched or generated again.
+const HISTORY_KEY = "trustmed-chats", HISTORY_MAX = 30;
+let chats = [];          // newest first: { id, turns: [{ id, question, medicine, time, result, error }] }
+let current = null;      // id of the chat on the screen, null = start page
+let seq = 0;
+const running = new Set();   // turns still waiting for their answer
+
+const newId = () => `${Date.now()}-${seq++}`;
+const chatOf = id => chats.find(c => c.id === id);
+const isRunning = c => c.turns.some(t => running.has(t));
 
 function loadHistory() {
-  try { past = JSON.parse(sessionStorage.getItem(HISTORY_KEY)) || []; } catch { past = []; }
+  try { chats = JSON.parse(sessionStorage.getItem(HISTORY_KEY)) || []; } catch { chats = []; }
 }
 
 function saveHistory() {
-  past = past.slice(0, HISTORY_MAX);
-  try { sessionStorage.setItem(HISTORY_KEY, JSON.stringify(past.filter(h => h.result))); }
+  chats = chats.slice(0, HISTORY_MAX);
+  const keep = chats.map(c => ({ id: c.id, turns: c.turns.filter(t => t.result || t.reply) })).filter(c => c.turns.length);
+  try { sessionStorage.setItem(HISTORY_KEY, JSON.stringify(keep, (k, v) => (k === "ui" || k === "timer" ? undefined : v))); }
   catch { /* storage is blocked or full: the list still works until the page is reloaded */ }
   drawHistory();
 }
 
 function drawHistory() {
-  $("hist-empty").hidden = past.length > 0;
-  $("hist-clear").hidden = !past.some(h => h.result);
-  $("hist").replaceChildren(...past.map(h => {
-    const li = el("li"), b = el("button");
+  const shown = chats.filter(c => c.turns.length);
+  $("hist-empty").hidden = shown.length > 0;
+  $("hist-clear").hidden = !shown.some(c => !isRunning(c));
+  $("hist").replaceChildren(...shown.map(c => {
+    const li = el("li"), b = el("button"), last = c.turns[c.turns.length - 1];
     b.type = "button";
-    b.title = h.question;
-    if (opened === h.id) b.setAttribute("aria-current", "true");
-    const look = h.result && (h.result.released ? STATUS["Supported"] : STATUS[h.result.status]);
-    const mark = el("span", look ? `mark ${look.cls}` : "mark wait");
+    b.title = c.turns[0].question;
+    if (current === c.id) b.setAttribute("aria-current", "true");
+    const look = !running.has(last) && last.result && (last.result.released ? STATUS["Supported"] : STATUS[last.result.status]);
+    const mark = el("span", look ? `mark ${look.cls}` : running.has(last) ? "mark wait" : "mark");
     if (look) mark.append(icon(look.icon));
-    const state = !h.result ? "Still running" : h.result.released ? "Answered" : "Held back";
+    const n = c.turns.length;
+    const state = running.has(last) ? "Still running" : `${n} question${n > 1 ? "s" : ""}`;
     const text = el("span", "text");
-    text.append(el("span", "q", h.question), el("small", "", `${state} · ${h.medicine || "All leaflets"}`));
+    text.append(el("span", "q", c.turns[0].question), el("small", "", `${state} · ${last.medicine || "All leaflets"}`));
     b.append(mark, text);
-    b.disabled = !h.result;
-    b.onclick = () => openPast(h);
+    b.onclick = () => openChat(c);
     li.append(b);
     return li;
   }));
 }
 
-function openPast(h) {
-  leaveRun();
-  opened = h.id;
-  choose(h.medicine);
+function openChat(c) {
+  current = c.id;
+  choose(c.turns[c.turns.length - 1].medicine);
   $("start").hidden = true;
-  $("view").hidden = false;
-  $("failed").hidden = true;
-  $("pick").hidden = true;
-  $("q-label").textContent = `Question, asked at ${h.time}`;
-  $("q-text").textContent = h.question;
-  $("scroll").scrollTop = 0;
-  show(h.result);
+  $("thread").hidden = false;
+  $("thread").replaceChildren(...c.turns.map(drawTurn));
+  $("scroll").scrollTop = $("scroll").scrollHeight;
   drawHistory();
   closeMenu();
   updateSend();
-}
-
-// The running answer is no longer on the screen. It still finishes, and then waits in the history.
-function leaveRun() {
-  run++;
-  busy = false;
-  clearInterval(timer);
 }
 
 // ---------- Start-up ----------
@@ -166,49 +161,163 @@ async function watchStatus() {
   if (!ready) setTimeout(watchStatus, 1500);
 }
 
+// One question at a time in a chat, so the answers stay in the order they were asked
 function updateSend() {
-  $("send").disabled = !ready || busy || !$("q").value.trim();
+  const c = chatOf(current);
+  $("send").disabled = !ready || Boolean(c && isRunning(c)) || !$("q").value.trim();
 }
 
-// ---------- Asking ----------
-function stage(name) {
-  clearInterval(timer);
+// ---------- Greetings and small talk ----------
+// A greeting is answered here, without a search: there is nothing in a leaflet to check it against, and the
+// guardrail would only hold it back. Anything else, however short, goes through the whole pipeline.
+const SMALL_TALK = [
+  [/^(hi+|hey+|hello+|hiya|yo|salam|salaam|assalamu? ?alaikum|marhaba|good (morning|afternoon|evening))( there| trustmed)?$/,
+   m => `Hi! I'm TrustMed, an assistant for questions about medicines. I answer only from the official leaflets saved on `
+     + `this computer, and I check every sentence against the leaflet before I show it to you. Choose a medicine on the `
+     + `left and ask, for example “What is ${m} used for?”`],
+  [/^(how are you|how r u|hows it going|whats up|sup)( today)?$/,
+   m => `I'm ready to help! Ask me about one of the 40 medicines on the left, for example “How should I store ${m}?”`],
+  [/^(who are you|what are you|what can you do|what do you do|help|what is trustmed)$/,
+   m => `I'm TrustMed. I answer questions about 40 medicines using only their official UK leaflets, and I show an `
+     + `answer only when the leaflet confirms every sentence of it. If it does not, I tell you, instead of guessing. `
+     + `I cannot diagnose an illness or replace a doctor or pharmacist. Try “What is ${m} used for?”`],
+  [/^(thanks?|thank you|thank u|thx|ty|ok(ay)?( thanks?)?|great|cool|nice|perfect|got it)( so much| a lot)?$/,
+   () => "You're welcome! Ask me anything else about a medicine leaflet."],
+  [/^(bye|goodbye|see you|see ya|good night)$/,
+   () => "Take care! If you feel unwell, speak to a doctor or pharmacist."],
+];
+function smallTalk(question) {
+  const q = question.toLowerCase().replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
+  const hit = SMALL_TALK.find(([re]) => re.test(q));
+  return hit ? hit[1](medicine || "Ibuprofen") : null;
+}
+
+// ---------- Warning signs ----------
+// A leaflet cannot help in an emergency, so a question that describes a warning sign gets an urgent notice first.
+// The question is still answered and checked as usual; this check only adds the notice, and the evaluation does
+// not use it. Words that are not on the list are not noticed.
+const URGENT = [
+  [/\bchest (pain|hurts?|tight(ness)?)|\bheart (hurts?|pain|is (racing|pounding))|\bpain in my (chest|heart)/i,
+   "Chest or heart pain can be serious."],
+  [/\b(can'?t|cannot|hard to|trouble|difficulty|struggling to) breath|\bshort(ness)? of breath/i,
+   "Trouble breathing can be serious."],
+  [/\b(swollen|swelling|swells?)\b.*\b(face|lips?|tongue|throat)|\b(face|lips?|tongue|throat)\b.*\b(swollen|swelling|swells?)|anaphyla/i,
+   "Swelling of the face, lips, tongue or throat can be a severe allergic reaction."],
+  [/\boverdose|\btook (too many|too much|double)|\btaken (too many|too much)|\bswallowed\b.*\b(many|bottle|pack)/i,
+   "Taking too much of a medicine can be dangerous even if you feel well."],
+  [/\b(kill (myself|me)|suicid|end my life|hurt myself|self[- ]harm)/i,
+   "You deserve support right now."],
+  [/\b(faint(ed|ing)?|passed out|unconscious|seizure|fit\b|stroke|can'?t (move|speak|feel) )/i,
+   "These signs can be serious."],
+  [/\b(vomit(ing)? blood|blood in (my )?(vomit|stool|poo)|black (stool|poo)|bleeding (a lot|won'?t stop|heavily))/i,
+   "Bleeding like this can be serious."],
+];
+function urgentNotice(question) {
+  const hit = URGENT.find(([re]) => re.test(question));
+  if (!hit) return null;
+  const box = el("div", "urgent");
+  box.setAttribute("role", "alert");
+  box.append(el("strong", "", `⚠ ${hit[1]} Do not wait for this app.`),
+    el("p", "", "If it is severe, sudden or getting worse, call 911 (emergency, Jordan) or go to the nearest emergency "
+      + "department now. Otherwise, speak to a doctor or pharmacist today."));
+  return box;
+}
+
+// ---------- One question and its answer ----------
+function drawTurn(t) {
+  const root = el("div", "turn");
+  const user = el("div", "user-row");
+  user.append(el("div", "bubble", t.question), el("small", "meta", `${t.medicine || "All leaflets"} · ${t.time}`));
+  const bot = el("div", "bot-row"), avatar = el("div", "avatar"), body = el("div", "bot");
+  avatar.append(icon(CHECK));
+  avatar.setAttribute("aria-hidden", "true");
+
+  const progress = el("div", "panel");
+  progress.setAttribute("role", "status");
+  const steps = el("ol", "progress");
+  for (const [stage, label] of [["retrieval", "Searching the leaflets"], ["generation", "Writing a draft answer"],
+                                ["guardrail", "Checking every claim"]]) {
+    const li = el("li");
+    li.dataset.stage = stage;
+    li.append(el("span", "dot"), el("span", "", label), el("span", "sec"));
+    steps.append(li);
+  }
+  const note = el("div", "progress-note");
+  progress.append(steps, note);
+
+  const reply = el("div", "panel reply");
+  const failed = el("div", "notice bad");
+  failed.setAttribute("role", "alert");
+  const pick = el("div", "panel pick");
+  const result = el("div", "panel");
+  const resultBody = el("div", "result-body"), badge = el("span", "badge"), answer = el("div", "answer"), why = el("p", "why");
+  const checks = el("div", "checks");
+  resultBody.append(badge, answer, why, checks);
+  const foot = el("div", "result-foot"), toggle = el("button", "toggle"), toggleText = el("span");
+  toggle.type = "button";
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.append(toggleText, icon("M6 9l6 6 6-6"));
+  foot.append(toggle);
+  const details = el("div", "details");
+  result.append(resultBody, foot, details);
+  toggle.onclick = () => openDetails(t, details.hidden);
+
+  const urgent = urgentNotice(t.question);
+  if (urgent) body.append(urgent);
+  body.append(reply, progress, failed, pick, result);
+  bot.append(avatar, body);
+  root.append(user, bot);
+  t.ui = { root, reply, progress, steps, note, failed, pick, result, badge, answer, why, checks, toggle, toggleText, details };
+  paint(t);
+  return root;
+}
+
+function paint(t) {
+  const u = t.ui;
+  if (!u) return;
+  u.reply.hidden = !t.reply;
+  if (t.reply) u.reply.textContent = t.reply;
+  u.progress.hidden = Boolean(t.reply || t.result || t.error || t.pick);
+  u.failed.hidden = !t.error;
+  u.pick.hidden = !t.pick;
+  u.result.hidden = !t.result;
+  if (t.error) u.failed.textContent = t.error;
+  if (t.pick) drawPick(t);
+  if (t.result) show(t);
+  if (!u.progress.hidden) drawStage(t);
+}
+
+function setStage(t, name) {
+  t.stage = name;
+  t.since = performance.now();
+  clearInterval(t.timer);
+  drawStage(t);
+  t.timer = setInterval(() => drawStage(t), 500);
+}
+
+function drawStage(t) {
+  const u = t.ui;
+  if (!u) return;
   const order = ["retrieval", "generation", "guardrail"];
-  const at = order.indexOf(name);
-  for (const li of $("steps").children) {
+  const at = order.indexOf(t.stage);
+  for (const li of u.steps.children) {
     const i = order.indexOf(li.dataset.stage);
     li.className = i < at ? "done" : i === at ? "now" : "";
-    if (i > at) li.querySelector(".sec").textContent = "";
+    li.querySelector(".sec").textContent = i === at && t.since ? `${Math.round((performance.now() - t.since) / 1000)} s` : "";
   }
-  if (name === "waiting") {
-    $("progress-note").textContent = "Finishing the previous question first.";
-    return;
-  }
-  $("progress-note").textContent = "This can take up to a minute. The draft is not shown until every claim is checked.";
-  const t0 = performance.now();
-  const sec = $("steps").children[at].querySelector(".sec");
-  const tick = () => { sec.textContent = `${Math.round((performance.now() - t0) / 1000)} s`; };
-  tick();
-  timer = setInterval(tick, 500);
-}
-
-function fail(text) {
-  $("progress").hidden = true;
-  $("failed").hidden = false;
-  $("failed").textContent = text;
+  u.note.textContent = t.stage === "waiting" ? "Finishing the previous question first."
+    : "This can take up to a minute. The draft is not shown until every claim is checked.";
 }
 
 // The question names another medicine than the open leaflet, or one without a leaflet: nothing is searched yet
-function pickLeaflet(question, named, missing, before) {
-  $("progress").hidden = true;
-  const box = $("pick"), row = el("div", "pick-row"), names = missing.join(" and ");
-  box.hidden = false;
+function drawPick(t) {
+  const { named, missing, before } = t.pick;
+  const box = t.ui.pick, row = el("div", "pick-row"), names = missing.join(" and ");
   box.replaceChildren();
-  choose(null);          // the old leaflet must not stay at the top, as if it answered this question
   const add = (label, name, main) => {
     const b = el("button", main ? "btn" : "btn plain", label);
     b.type = "button";
-    b.onclick = () => { $("q").value = ""; grow(); choose(name); ask(question, true); };
+    b.onclick = () => { if (isRunning(chatOf(current) || { turns: [] })) return; choose(name); ask(t.question, true, t); };
     row.append(b);
   };
   if (missing.length) box.append(el("p", "pick-title", `TrustMed has no leaflet for ${names}.`));
@@ -219,48 +328,74 @@ function pickLeaflet(question, named, missing, before) {
   } else {
     box.append(el("p", "", "Nothing was searched, because another medicine's leaflet could give a wrong answer. "
       + "If this is a brand name, find the active substance on the pack and look for it in the list on the left."));
-    $("q").value = question;
-    grow();
   }
   if (before) add(named.length ? `Search ${before}` : `My question is about ${before}`, before, false);
   else if (named.length) add("Search all leaflets", null, false);
   if (row.children.length) box.append(row);
 }
 
-async function ask(question, confirmed = false) {
-  const me = ++run;
+async function ask(question, confirmed = false, again = null) {
+  let chat = chatOf(current);
+  if (!chat) {
+    chat = { id: newId(), turns: [] };
+    chats.unshift(chat);
+    current = chat.id;
+    $("thread").replaceChildren();
+  } else {
+    chats = [chat, ...chats.filter(c => c !== chat)];
+  }
   const now = new Date();
-  const entry = { id: now.getTime(), question, medicine, result: null,
-                  time: now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) };
-  past.unshift(entry);
-  opened = entry.id;
-  drawHistory();
-  $("hist").scrollTop = 0;
-  busy = true;
-  updateSend();
+  const t = again || { id: newId(), question, result: null,
+                       time: now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) };
+  t.medicine = medicine;
+  t.pick = null;
+  t.error = null;
+  const hello = !again && !confirmed && smallTalk(question);
+  if (hello) {
+    t.reply = hello;
+    chat.turns.push(t);
+    $("thread").append(drawTurn(t));
+    $("start").hidden = true;
+    $("thread").hidden = false;
+    saveHistory();
+    updateSend();
+    t.ui.root.scrollIntoView({ block: "start", behavior: "smooth" });
+    return;
+  }
+  if (!again) {
+    chat.turns.push(t);
+    $("thread").append(drawTurn(t));
+  } else {
+    t.ui.root.querySelector(".meta").textContent = `${t.medicine || "All leaflets"} · ${t.time}`;
+  }
+  running.add(t);
   $("start").hidden = true;
-  $("view").hidden = false;
-  $("result").hidden = true;
-  $("pick").hidden = true;
-  $("failed").hidden = true;
-  $("progress").hidden = false;
-  $("q-label").textContent = "Question";
-  $("q-text").textContent = question;
-  $("scroll").scrollTop = 0;
-  stage("retrieval");
+  $("thread").hidden = false;
+  drawHistory();
+  updateSend();
+  setStage(t, "retrieval");
+  paint(t);
+  t.ui.root.scrollIntoView({ block: "start", behavior: "smooth" });
+
   let finished = false;
+  const onScreen = () => current === chat.id;
   const handle = e => {
     if (finished) return;
-    if (e.type === "result") { entry.result = e.result; saveHistory(); }
-    if (e.type === "medicine") { entry.medicine = e.medicine; drawHistory(); }
-    if (e.type === "error" || e.type === "choose") { past = past.filter(h => h !== entry); saveHistory(); }
+    if (e.type === "stage") setStage(t, e.stage);
+    if (e.type === "medicine") {
+      t.medicine = e.medicine;
+      t.ui.root.querySelector(".meta").textContent = `${t.medicine || "All leaflets"} · ${t.time}`;
+      if (onScreen()) choose(e.medicine);
+    }
+    if (e.type === "choose") {
+      t.pick = { named: e.named, missing: e.missing, before: t.medicine };
+      if (onScreen()) choose(null);      // the old leaflet must not stay at the top, as if it answered this question
+      if (onScreen() && !e.named.length && !t.medicine) { $("q").value = question; grow(); }
+    }
+    if (e.type === "result") t.result = e.result;
+    if (e.type === "error") t.error = e.error;
     if (["result", "error", "choose"].includes(e.type)) finished = true;
-    if (me !== run) return;
-    if (e.type === "medicine") choose(e.medicine);
-    if (e.type === "choose") pickLeaflet(question, e.named, e.missing, entry.medicine);
-    if (e.type === "stage") stage(e.stage);
-    if (e.type === "result") show(e.result);
-    if (e.type === "error") fail(e.error);
+    paint(t);
   };
   try {
     const r = await fetch("/api/ask", {
@@ -285,56 +420,191 @@ async function ask(question, confirmed = false) {
   } catch {
     handle({ type: "error", error: "The TrustMed server stopped answering. Check that it is still running, then ask again." });
   }
-  if (me === run) {
-    clearInterval(timer);
-    busy = false;
-    updateSend();
-  }
+  clearInterval(t.timer);
+  running.delete(t);
+  saveHistory();
+  updateSend();
 }
 
 // ---------- Result ----------
 const sectionShort = s => (s || "").replace(/^Section /, "Sec. ");
 
-function show(r) {
-  $("progress").hidden = true;
-  $("result").hidden = false;
+function show(t) {
+  const r = t.result, u = t.ui;
   const total = r.claims.length;
   const ok = r.claims.filter(c => c.status === "Supported").length;
 
-  const badge = $("badge");
   const look = r.released ? STATUS["Supported"] : STATUS[r.status];
-  badge.className = `badge ${look.cls}`;
-  badge.replaceChildren(icon(look.icon), document.createTextNode(
-    r.released ? `Verified · ${ok}/${total} claims supported` : `Held back · ${ok}/${total} claims supported`));
+  const mix = isMixed(r);
+  u.badge.className = `badge ${look.cls}`;
+  u.badge.replaceChildren(icon(look.icon), document.createTextNode(
+    r.released ? `Verified · ${ok}/${total} claims supported`
+      : mix ? `Partly verified · ${ok} of ${total} sentences confirmed`
+      : r.status === "Contradicted" ? "Not shown · disagrees with the leaflet" : "Not shown · could not be checked"));
 
-  const answer = $("answer");
-  answer.replaceChildren();
-  if (r.released) {
+  u.answer.replaceChildren();
+  if (mix) {
+    drawMixed(t);
+  } else if (r.released) {
     for (const seg of r.answer) {
-      answer.append(seg.text);
-      for (const i of seg.claims) answer.append(citeButton(r.claims[i], i, !r.medicine));
+      u.answer.append(seg.text);
+      for (const i of seg.claims) u.answer.append(citeButton(t, r.claims[i], i, !r.medicine));
     }
   } else {
-    answer.textContent = r.message;
+    u.answer.textContent = r.message;
   }
-  $("why").hidden = r.released && !r.cut;
-  $("why").textContent = r.released ? "This answer was shortened: it reached the length limit, and its unfinished last sentence was left out." : !total ? "The draft had no claim that could be checked."
+  u.why.hidden = (r.released && !r.cut) || (!r.released && total > 0);
+  u.why.textContent = r.released ? "This answer was shortened: it reached the length limit, and its unfinished last sentence was left out." : !total ? "The draft had no claim that could be checked."
     : r.status === "Contradicted"
       ? "At least one claim in the draft disagrees with the leaflet, so nothing was released."
       : "At least one claim in the draft was not clearly supported by the leaflet, so nothing was released.";
 
-  $("toggle-text").textContent = r.released ? "View Claim Verification & Evidence" : "See Why It Was Held Back";
-  drawDetails(r);
-  openDetails(false);
+  drawChecks(t);
+  u.toggleText.textContent = r.released ? "View Claim Verification & Evidence" : "Details for the team (not checked)";
+  drawDetails(t);
+  openDetails(t, false);
 }
 
-function citeButton(c, i, withMedicine) {
+// A held-back answer shows, sentence by sentence, what could and could not be confirmed, so the user knows why
+// nothing was released. The rule does not change: the answer is still held back as a whole, because leaving out
+// one sentence (for example a warning) can change what the rest means.
+const CHECK_WORDS = {
+  "Supported": "Confirmed by the leaflet",
+  "Insufficiently supported": "Could not be confirmed",
+  "Contradicted": "Disagrees with the leaflet",
+};
+// Mixed view (a trial, 30/12/2026): when no claim is contradicted and at least one is confirmed, the confirmed
+// sentences are shown in their order, and each sentence that could not be confirmed is replaced by the leaflet's
+// own passage, in yellow, for the user to read. The model's unconfirmed sentence is never shown. The guardrail
+// decision is the same (the answer is not released as checked), only the way the held-back answer is shown changes.
+const isMixed = r => !r.released && r.claims.length > 0 && r.claims.some(c => c.status === "Supported")
+  && !r.claims.some(c => c.status === "Contradicted");
+
+const STOP_WORDS = new Set(("the and for with that this from your you are can may not but have has into than then them "
+  + "they their there what when which while will would should could about after before other these those such also "
+  + "only more most some take taken taking tablet tablets medicine").split(" "));
+
+function marked(passage, claim) {
+  // The words of the passage that also appear in the sentence that could not be confirmed, so the eye finds them
+  const words = new Set((claim.toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => w.length > 3 && !STOP_WORDS.has(w)));
+  const box = el("blockquote", "mix-passage");
+  for (const part of passage.split(/([A-Za-z0-9]+)/)) {
+    if (words.has(part.toLowerCase())) box.append(el("mark", "", part));
+    else box.append(part);
+  }
+  return box;
+}
+
+function drawMixed(t) {
+  const r = t.result, u = t.ui;
+  const leaflet = r.medicine ? `the ${r.medicine} leaflet` : "the leaflet";
+  r.claims.forEach((c, i) => {
+    if (c.status === "Supported") {
+      const p = el("p", "mix-ok", c.claim);
+      p.append(citeButton(t, c, i, !r.medicine));
+      u.answer.append(p);
+      return;
+    }
+    const gap = el("div", "mix-gap");
+    gap.append(el("strong", "", `⚠ TrustMed could not check this part. Read what ${leaflet} says:`));
+    if (c.passage) {
+      const quote = marked(c.passage, c.claim);
+      // open the passage at its first highlighted word, not at the top
+      setTimeout(() => { const m = quote.querySelector("mark"); if (m) quote.scrollTop = Math.max(0, m.offsetTop - 24); }, 0);
+      gap.append(quote,
+        el("p", "mix-where", `${c.medicine}, ${c.section}, page ${c.page}. The leaflet's own words; the highlighted words `
+          + "are the ones closest to this part of the answer."));
+      const links = el("div", "src");
+      if (c.file && typeof DEMO === "undefined") {
+        const go = el("button", "link", "Show it on the leaflet page");
+        go.type = "button";
+        go.onclick = () => showPage(c);
+        links.append(go);
+      }
+      gap.append(links);
+    } else {
+      gap.append(el("p", "mix-where", "No passage of the leaflet was found for this part."));
+    }
+    u.answer.append(gap);
+  });
+}
+
+function drawChecks(t) {
+  const r = t.result, box = t.ui.checks;
+  box.replaceChildren();
+  box.hidden = r.released || !r.claims.length;
+  if (box.hidden) return;
+  if (isMixed(r)) {
+    const tip = el("div", "checks-tip");
+    tip.append(el("strong", "", "Before you use this"),
+      el("p", "", "Only the sentences with a source were checked against the leaflet. Read the yellow part in the "
+        + "leaflet's own words, and ask a pharmacist or doctor if you are not sure."));
+    box.append(tip);
+    return;
+  }
+  const leaflet = r.medicine ? `the ${r.medicine} leaflet` : "the leaflets";
+  const ok = r.claims.map((c, i) => [c, i]).filter(([c]) => c.status === "Supported");
+  const bad = r.claims.some(c => c.status === "Contradicted");
+  // Only sentences that the leaflet confirms are shown here; the others stay in the details, under a warning
+  if (bad) {
+    box.append(el("p", "checks-lead", `Part of the answer disagrees with ${leaflet}, so none of it is shown.`));
+  } else if (!ok.length) {
+    box.append(el("p", "checks-lead", `TrustMed could not find the answer to this question in ${leaflet}.`));
+  } else {
+    box.append(el("p", "checks-lead", `Part of the answer could not be found in ${leaflet}, so the full answer is not `
+      + "shown. One missing part, such as a warning, can change what the rest means."));
+    box.append(el("h4", "", `What ${leaflet} does say`));
+    const list = el("ul", "check-list");
+    for (const [c, i] of ok) {
+      const li = el("li", "check ok"), text = el("p", "check-text", c.claim);
+      text.append(citeButton(t, c, i, !r.medicine));
+      li.append(text);
+      list.append(li);
+    }
+    box.append(list);
+  }
+  // When nothing could be confirmed, the closest passage is still useful: it is the leaflet's own text, not the
+  // model's, so the user can read what the leaflet says (it may not answer the question, and the page says so)
+  if (!ok.length) {
+    const near = r.claims.filter(c => c.passage).sort((x, y) => y.E - x.E)[0];
+    if (near) {
+      const part = el("div", "near");
+      part.append(el("h4", "", `The closest part of ${leaflet}`),
+        el("p", "near-where", `${near.medicine}, ${near.section}, page ${near.page}. This is the leaflet's own text. `
+          + "It may not answer your question exactly."),
+        el("blockquote", "", near.passage));
+      const links = el("div", "src");
+      if (near.file && typeof DEMO === "undefined") {
+        const go = el("button", "link", "Show it on the leaflet page");
+        go.type = "button";
+        go.onclick = () => showPage(near);
+        links.append(go);
+      }
+      if (near.pdf) {
+        const pdf = el("a", "", "Open the leaflet");
+        pdf.href = near.pdf;
+        pdf.target = "_blank";
+        links.append(pdf);
+      }
+      part.append(links);
+      box.append(part);
+    }
+  }
+  const tip = el("div", "checks-tip");
+  tip.append(el("strong", "", "What you can do"),
+    el("p", "", urgentNotice(t.question) ? "Speak to a doctor or pharmacist, as the warning above says."
+      : "Ask a pharmacist or doctor. Or ask one short, specific question"
+      + (r.medicine ? `, for example “What is ${r.medicine} used for?” or “How much ${r.medicine} can I take in a day?”` : ".")));
+  box.append(tip);
+}
+
+function citeButton(t, c, i, withMedicine) {
   const b = el("button", "cite", `${withMedicine ? c.medicine + ", " : ""}${sectionShort(c.section)}, p.${c.page}`);
   b.type = "button";
   b.setAttribute("aria-label", `Evidence for claim ${i + 1}: ${c.medicine}, ${c.section}, page ${c.page}`);
   b.onclick = () => {
-    openDetails(true);
-    const target = $(`claim-${i}`);
+    openDetails(t, true);
+    const target = t.ui.details.querySelector(`[data-claim="${i}"]`);
     target.scrollIntoView({ block: "start", behavior: "smooth" });
     target.classList.remove("flash");
     void target.offsetWidth;
@@ -379,13 +649,13 @@ async function showPage(c) {
   }
 }
 
-function openDetails(open) {
-  $("details").hidden = !open;
-  $("toggle").setAttribute("aria-expanded", String(open));
+function openDetails(t, open) {
+  t.ui.details.hidden = !open;
+  t.ui.toggle.setAttribute("aria-expanded", String(open));
 }
 
-function drawDetails(r) {
-  const box = $("details");
+function drawDetails(t) {
+  const r = t.result, box = t.ui.details;
   box.replaceChildren();
   if (!r.released && r.claims.length) {
     box.append(el("p", "not-released", "These are claims from the draft that was not released. Do not use them as medical information."));
@@ -393,7 +663,7 @@ function drawDetails(r) {
   r.claims.forEach((c, i) => {
     const look = STATUS[c.status];
     const row = el("div", "claim");
-    row.id = `claim-${i}`;
+    row.dataset.claim = i;
     const head = el("div", "claim-head");
     const badge = el("span", `badge ${look.cls}`);
     badge.append(icon(look.icon), `Claim ${i + 1}: ${look.label}`);
@@ -421,13 +691,13 @@ function drawDetails(r) {
     if (c.passage_conflict) row.append(el("p", "why", "The passages both support and contradict this claim. Contradiction decides."));
     box.append(row);
   });
-  const t = r.thresholds, d = el("div", "run");
+  const th = r.thresholds, d = el("div", "run");
   // The scores are for the team and the committee, so they come last and not next to the claims
   r.claims.forEach((c, i) => d.append(
     el("div", "", `Claim ${i + 1} scores: entailment ${c.E.toFixed(2)}, contradiction ${c.C.toFixed(2)}.`)));
   d.append(
-    el("div", "", `Rule: released only if every claim has entailment of at least ${t.tau_e.toFixed(2)} and contradiction below ${t.tau_c.toFixed(2)}.`
-      + (t.provisional ? " These thresholds are provisional." : "")),
+    el("div", "", `Rule: released only if every claim has entailment of at least ${th.tau_e.toFixed(2)} and contradiction below ${th.tau_c.toFixed(2)}.`
+      + (th.provisional ? " These thresholds are provisional." : "")),
     el("div", "", `${r.medicine || "All leaflets"}, ${r.k} passages. Search ${r.times.retrieval} s, draft ${r.times.generation} s, check ${r.times.guardrail} s, total ${r.times.total} s.`),
     el("div", "", `Models: ${info.models.embedding}, ${info.models.llm}, ${info.models.nli}.`));
   box.append(d);
@@ -437,7 +707,7 @@ function drawDetails(r) {
 $("form").onsubmit = e => {
   e.preventDefault();
   const q = $("q").value.trim();
-  if (!q || !ready || busy) return;
+  if (!q || $("send").disabled) return;
   $("q").value = "";
   grow();
   ask(q);
@@ -453,15 +723,13 @@ $("q").oninput = grow;
 $("q").onkeydown = e => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("form").requestSubmit(); }
 };
-$("toggle").onclick = () => openDetails($("details").hidden);
 $("filter").oninput = drawMedicines;
 $("new").onclick = startPage;
 function startPage() {
-  leaveRun();
-  opened = null;
-  choose(null);                // a new question must not stay on the last leaflet
+  current = null;
+  choose(null);                // a new chat must not stay on the last leaflet
   drawHistory();
-  $("view").hidden = true;
+  $("thread").hidden = true;
   $("start").hidden = false;
   $("q").value = "";
   grow();
@@ -469,8 +737,8 @@ function startPage() {
   $("q").focus();
 }
 $("hist-clear").onclick = () => {
-  const gone = past.some(h => h.id === opened && h.result);
-  past = past.filter(h => !h.result);      // a running question stays
+  const gone = current && !isRunning(chatOf(current));
+  chats = chats.filter(isRunning);         // a chat with a running question stays
   saveHistory();
   if (gone) startPage();
 };
@@ -486,7 +754,7 @@ for (const [med, q] of EXAMPLES) {
   const b = el("button", "", q);
   b.type = "button";
   b.prepend(el("small", "", med));
-  b.onclick = () => { choose(med); if (ready && !busy) ask(q); else { $("q").value = q; grow(); } };
+  b.onclick = () => { choose(med); if (ready) ask(q); else { $("q").value = q; grow(); } };
   $("examples").append(b);
 }
 

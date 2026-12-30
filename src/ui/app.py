@@ -318,11 +318,20 @@ async def page_picture(request):
 
 
 async def home(request):
-    return FileResponse(os.path.join(STATIC, "index.html"))
+    return FileResponse(os.path.join(STATIC, "index.html"), headers={"Cache-Control": "no-cache"})
 
 
 async def app_page(request):
-    return FileResponse(os.path.join(STATIC, "app.html"))
+    return FileResponse(os.path.join(STATIC, "app.html"), headers={"Cache-Control": "no-cache"})
+
+
+class FreshStatic(StaticFiles):
+    """The page files, checked again on every load, so a browser never mixes a new page with an old script."""
+
+    def file_response(self, *args, **kwargs):
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
 
 
 app = Starlette(
@@ -334,7 +343,7 @@ app = Starlette(
         Route("/api/ask", ask, methods=["POST"]),
         Route("/leaflets/{name}", leaflet_pdf),
         Route("/api/page", page_picture, methods=["POST"]),
-        Mount("/static", StaticFiles(directory=STATIC)),
+        Mount("/static", FreshStatic(directory=STATIC)),
     ],
     middleware=[Middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])],
 )

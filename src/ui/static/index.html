@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TrustMed: medication leaflet questions</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23a50f23'/><path d='M9 16.5l5 5 9.5-11' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/></svg>">
-<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/style.css?v=20261230f">
 </head>
 <body>
 <header class="top">
@@ -14,6 +14,7 @@
     <span class="pill" id="mode" hidden>Offline</span>
     <nav>
       <a href="#how">How It Works</a>
+      <a href="#results">Results</a>
       <a href="#leaflets">Leaflets</a>
       <a href="#architecture">Architecture</a>
       <a class="btn" href="/app">Launch App</a>
@@ -51,6 +52,14 @@
       </div>
     </div>
   </div>
+
+  <section class="band alt" id="results">
+    <div class="wrap">
+      <h2>Results</h2>
+      <p class="lead">Measured on held-out test data that was used only once, after every setting had been fixed.</p>
+      <img class="poster" src="/static/results_poster.png" alt="TrustMed trust scorecard: 100% of wrong answers stopped (2 of 2), 100% of contradiction calls right, 100% offline, 84% right passage found, 77% of claims judged correctly, 77% of hidden errors caught against 45% when checking the whole answer, and 69% of correct answers shown.">
+    </div>
+  </section>
 
   <section class="band" id="how">
     <div class="wrap">

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TrustMed: ask a question</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23a50f23'/><path d='M9 16.5l5 5 9.5-11' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/></svg>">
-<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/style.css?v=20261230f">
 </head>
-<body>
+<body class="app-page">
 <div class="app" id="app">
   <aside class="side" id="side">
     <div class="side-head">
@@ -16,7 +16,7 @@
     </div>
     <div class="side-tools">
       <button class="btn" id="new">
-        <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New Question
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New Chat
       </button>
       <section class="history" aria-labelledby="hist-title">
         <div class="history-head">
@@ -24,7 +24,7 @@
           <button type="button" id="hist-clear" hidden>Clear</button>
         </div>
         <ul id="hist"></ul>
-        <p id="hist-empty">Your questions appear here until you close this tab.</p>
+        <p id="hist-empty">Your chats appear here until you close this tab.</p>
       </section>
       <h2 id="med-title">Medicine leaflets</h2>
       <input id="filter" type="search" placeholder="Find a medicine" aria-label="Find a medicine" autocomplete="off">
@@ -49,38 +49,7 @@
           <div class="examples" id="examples"></div>
         </div>
 
-        <div id="view" hidden>
-          <div class="q-label" id="q-label">Question</div>
-          <h1 id="q-text"></h1>
-
-          <div class="panel" id="progress" role="status">
-            <ol class="progress" id="steps">
-              <li data-stage="retrieval"><span class="dot"></span><span>Searching the leaflets</span><span class="sec"></span></li>
-              <li data-stage="generation"><span class="dot"></span><span>Writing a draft answer</span><span class="sec"></span></li>
-              <li data-stage="guardrail"><span class="dot"></span><span>Checking every claim</span><span class="sec"></span></li>
-            </ol>
-            <div class="progress-note" id="progress-note"></div>
-          </div>
-
-          <div class="notice bad" id="failed" role="alert" hidden></div>
-
-          <div class="panel pick" id="pick" role="status" hidden></div>
-
-          <div class="panel" id="result" hidden>
-            <div class="result-body">
-              <span class="badge" id="badge"></span>
-              <div class="answer" id="answer"></div>
-              <p class="why" id="why"></p>
-            </div>
-            <div class="result-foot">
-              <button id="toggle" aria-expanded="false" aria-controls="details">
-                <span id="toggle-text"></span>
-                <svg class="icon" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
-              </button>
-            </div>
-            <div class="details" id="details" hidden></div>
-          </div>
-        </div>
+        <div class="thread" id="thread" hidden></div>
       </div>
     </div>
 
@@ -90,7 +59,12 @@
         <form class="ask-box" id="form">
           <textarea id="q" rows="1" placeholder="Ask about a medication leaflet..." aria-label="Your question"></textarea>
           <button id="send" aria-label="Ask" disabled>
-            <svg class="icon" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+            <!-- snake send icon (Leen) -->
+            <svg class="icon snake-icon" viewBox="0 0 48 48">
+              <path d="M29 9 C29 1 8 3 9 14 C10 24 38 17 38 29 C38 40 9 30 12 40 Q15 47 30 43"
+                    fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+              <ellipse cx="29" cy="9" rx="4" ry="6" fill="currentColor" stroke="none"/>
+            </svg>
           </button>
         </form>
         <p class="disclaimer" id="disclaimer"></p>
@@ -106,6 +80,6 @@
     <p class="muted">Yellow shows the passage TrustMed used, in the original leaflet; orange shows the words of the claim. Click the page to zoom.</p>
     <div id="page-body"></div>
   </dialog>
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=20261230f"></script>
 </body>
 </html>

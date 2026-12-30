@@ -17,9 +17,6 @@ data/raw_leaflets/
 
 # ---- ملفات التصنيف والمراجعة: ما بتنرفع قبل ما يخلص النقاش والمراجعة ----
 # فيها الـ labels والجواب المقصود، والطالبة الثالثة لازم تقرر بدون ما تشوفهم
-data/benchmarks/benchmark_a/annotation/
-data/benchmarks/benchmark_b/review/
-data/benchmarks/benchmark_b/questions.csv
 
 # ---- ملفات Word المؤقتة ----
 ~$*
@@ -35,7 +32,9 @@ data/vector_db/
 demo_site/
 
 # Claim labels of the B answers: kept out until everyone has finished labelling
-data/benchmarks/benchmark_b/labels/
+# still being labelled blind (Hala's citations and the natural-set decisions): add them after the last decision
+data/benchmarks/benchmark_b/labels/citations/
 data/benchmarks/benchmark_b/natural_set/labels/
 docs/validation/manual_check_page.html
-data/benchmarks/benchmark_c/labels/
+*.lnk
+*.tmp
