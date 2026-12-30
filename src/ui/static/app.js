@@ -565,7 +565,7 @@ function drawChecks(t) {
   }
   // When nothing could be confirmed, the closest passage is still useful: it is the leaflet's own text, not the
   // model's, so the user can read what the leaflet says (it may not answer the question, and the page says so)
-  if (!ok.length) {
+  if (!ok.length || bad) {
     const near = r.claims.filter(c => c.passage).sort((x, y) => y.E - x.E)[0];
     if (near) {
       const part = el("div", "near");
@@ -591,10 +591,14 @@ function drawChecks(t) {
     }
   }
   const tip = el("div", "checks-tip");
+  // Two example questions, never the one the user has just asked
+  const same = q => q.toLowerCase().replace(/[^a-z ]/g, "").trim();
+  const ideas = r.medicine ? [`What is ${r.medicine} used for?`, `How much ${r.medicine} can I take in a day?`,
+                              `How should I store ${r.medicine}?`].filter(q => same(q) !== same(t.question)).slice(0, 2) : [];
   tip.append(el("strong", "", "What you can do"),
     el("p", "", urgentNotice(t.question) ? "Speak to a doctor or pharmacist, as the warning above says."
-      : "Ask a pharmacist or doctor. Or ask one short, specific question"
-      + (r.medicine ? `, for example “What is ${r.medicine} used for?” or “How much ${r.medicine} can I take in a day?”` : ".")));
+      : "Read the leaflet part above, or ask a pharmacist or doctor. You can also ask one short, specific question"
+      + (ideas.length ? `, for example ${ideas.map(q => `“${q}”`).join(" or ")}` : ".")));
   box.append(tip);
 }
 
