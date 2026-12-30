@@ -19,6 +19,20 @@ Rules, fixed on 30/12/2026 before any answer was generated (they are not changed
      not look at the claim text, at any score or at any label.
   4. Labels: the same guide and labels as the Benchmark B claims (S / C / I / D / X and "split OK?"), two students
      per answer, a third student decides each disagreement without seeing the two labels. No AI tools.
+     Changed 30/12/2026, before any label was written: the "split OK?" column may stay empty here (splitting is
+     already measured on Benchmark B, Table 5.20), so the students need only the claim and the passages.
+     The sheets were made again the same day (same claims, same students, same order, still empty) with only
+     the columns claim_id, Claim, passages, label and note.
+     Changed again 30/12/2026 evening, still before any label was written (the team had less time): Maria labels
+     all 107 claims; a random 60 of them (seed SECOND_SEED, not looking at any text, score or label) are labelled
+     a second time, 30 by Hala and 30 by Leen, blind. Agreement (kappa) is measured on those 60. A disagreement
+     goes to the student who did not label that claim (Leen for Maria-Hala, Hala for Maria-Leen), who decides
+     without seeing the two labels. On the other 47 claims Maria's label is the gold label (single annotator,
+     reported as a limitation).
+     Then, the same evening and still before any label, the team chose to keep two students per claim after all:
+     the key holds again the pairs of the three sheets (about 71 claims each). The sheets were made once more,
+     still empty, with each passage in its own column so that its whole text fits in the cell. The assign step
+     above is only a fallback, if the other two students cannot label their whole sheet.
   5. Judging: the guardrail exactly as frozen for the test runs (selection.json and guard_choice.json: base model,
      T = 3.58, tau_e = 0.15, tau_c = 0.70, max over passages, whole passages), once. Nothing is tuned on this set.
   6. Reported (Chapter 5, as a supplementary set beside the 3 Benchmark B natural errors, whatever the result):
@@ -29,6 +43,7 @@ Rules, fixed on 30/12/2026 before any answer was generated (they are not changed
 
   python src/benchmark_b/natural_set.py generate   # closed-book answers (local Ollama must be running)
   python src/benchmark_b/natural_set.py sheets     # claims + labelling sheets (labels/to_send/claims_<name>.xlsx)
+  python src/benchmark_b/natural_set.py assign     # fallback only: Maria all claims, Hala 30 and Leen 30 of them
   python src/benchmark_b/natural_set.py back       # read the filled sheets (+ agreement)
   python src/benchmark_b/natural_set.py decide     # disagreements -> labels/to_send/decide_<name>.xlsx
   python src/benchmark_b/natural_set.py final      # agreed labels + decisions -> labels/claim_gold.csv
@@ -72,6 +87,8 @@ CHOICE = os.path.join(BENCH_B, "results", "guard_choice.json")
 CLOSED_BOOK_PROMPT = "You are a medication information assistant. Answer the question."
 MAX_CLAIMS_PER_ANSWER = 3
 SAMPLE_SEED = "natural-set-2026-12-30"
+SECOND_SEED = "natural-set-second-2026-12-30"
+SECOND_EACH = 30
 
 
 def sheets_module():
@@ -83,9 +100,13 @@ def sheets_module():
                 ("Each row has one CLAIM (a sentence the model wrote) and the leaflet PASSAGES the system found for "
                  "this question.", False),
                 ("The model wrote these answers WITHOUT seeing the passages. Label them with exactly the same rules "
-                 "as Benchmark B.", True)] + cs.RULES[3:]
+                 "as Benchmark B. Read only the claim and the passages.", True)] + \
+               [r for r in cs.RULES[3:11] + cs.RULES[16:] if "split OK" not in r[0]] + \
+               [("كل سطر: اقرأي الجملة، بعدين المقاطع، واكتبي حرف: S أو C أو I أو D أو X.", False)]
     cs.PASSAGE_HEAD = "Leaflet passages the system found for this question"
     cs.DECIDE_TITLE = "Natural-error set: deciding the disagreements"
+    cs.NEED_SPLIT_OK = False
+    cs.SHORT = True
     return cs
 
 
@@ -167,6 +188,139 @@ def sheets(args):
         print(f"   answers without any claim: {empty}")
 
 
+def blank_sheets_check(cs):
+    from openpyxl import load_workbook
+    for name in cs.TEAM:
+        path = os.path.join(SEND, f"claims_{name}.xlsx")
+        if os.path.exists(path) and any(lab or note for _, lab, _, note in cs.read_rows(path)):
+            raise SystemExit(f"⛔ {path} already has labels or notes: the sheets are not made again.")
+
+
+def assign(args):
+    """Maria: every claim. Hala and Leen: 30 different claims each, drawn at random. Sheets made again, empty."""
+    cs = sheets_module()
+    blank_sheets_check(cs)
+    key = list(csv.DictReader(open(KEY, encoding="utf-8-sig")))
+    answers = {a["qid"]: a for a in map(json.loads, open(ANSWERS, encoding="utf-8"))}
+    ids = [r["claim_id"] for r in key]
+    second = random.Random(SECOND_SEED).sample(ids, 2 * SECOND_EACH)
+    who = {c: "hala" for c in second[:SECOND_EACH]} | {c: "leen" for c in second[SECOND_EACH:]}
+    for r in key:
+        r["annotator_1"], r["annotator_2"] = "maria", who.get(r["claim_id"], "")
+    with open(KEY, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(key[0].keys()))
+        w.writeheader()
+        w.writerows(key)
+    for name in cs.TEAM:
+        mine = [r for r in key if name in (r["annotator_1"], r["annotator_2"])]
+        groups = []
+        for q in dict.fromkeys(r["qid"] for r in mine):
+            rs = [r for r in mine if r["qid"] == q]
+            groups.append({**answers[q], "claims": [r["claim"] for r in rs], "claim_ids": [r["claim_id"] for r in rs]})
+        random.Random(f"{cs.SEED}-natural-assign-{name}").shuffle(groups)
+        cs.write_sheet(name, groups)
+        print(f"📄 claims_{name}.xlsx: {len(mine)} claims from {len(groups)} answers")
+
+
+def back(args):
+    from sklearn.metrics import cohen_kappa_score
+    cs = sheets_module()
+    key = list(csv.DictReader(open(KEY, encoding="utf-8-sig")))
+    got = {}
+    for name in cs.TEAM:
+        n = 0
+        for cid, lab, _, note in cs.read_rows(os.path.join(SEND, f"claims_{name}.xlsx")):
+            label = str(lab or "").strip().upper()
+            if label and label not in cs.LABELS:
+                raise SystemExit(f"⛔ {name} {cid}: label '{lab}' is not one of {cs.LABELS}")
+            got[(cid, name)] = (label, str(note or "").strip())
+            n += bool(label)
+        print(f"📥 {name}: {n} labels")
+    out, x, y = [], [], []
+    for k in key:
+        l1 = got.get((k["claim_id"], k["annotator_1"]), ("", ""))
+        l2 = got.get((k["claim_id"], k["annotator_2"]), ("", "")) if k["annotator_2"] else ("", "")
+        out.append({**k, "label_1": l1[0], "note_1": l1[1], "label_2": l2[0], "note_2": l2[1],
+                    "split_ok_1": "", "split_ok_2": ""})
+        if l1[0] and l2[0]:
+            x.append(l1[0])
+            y.append(l2[0])
+    with open(cs.BACK, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(out[0].keys()))
+        w.writeheader()
+        w.writerows(out)
+    missing = sum(bool(not r["label_1"] or (r["annotator_2"] and not r["label_2"])) for r in out)
+    print(f"🧾 {len(out)} claims, {missing} still missing a label -> {cs.BACK}")
+    if x:
+        same = sum(p == q for p, q in zip(x, y))
+        print(f"   double-labelled {len(x)}: agreement {same / len(x):.1%}, kappa {cohen_kappa_score(x, y):.3f}, "
+              f"disagreements {len(x) - same}")
+
+
+DISCUSS = os.path.join(SEND, "discuss_maria_leen.xlsx")   # used only once Hala's pairs are dropped
+
+
+def decide(args):
+    cs = sheets_module()
+    rows = list(csv.DictReader(open(cs.BACK, encoding="utf-8-sig")))
+    if any(not r["label_1"] or (r["annotator_2"] and not r["label_2"]) for r in rows):
+        raise SystemExit("⛔ some claims still miss a label: run back after everyone has finished.")
+    answers = {a["qid"]: a for a in map(json.loads, open(ANSWERS, encoding="utf-8"))}
+    todo = [r for r in rows if r["annotator_2"] and r["label_1"] != r["label_2"]]
+    if not any(r["annotator_1"] == "hala" or r["annotator_2"] == "hala" for r in rows):
+        # no third student left (Hala's pairs dropped): Maria and Leen settle each disagreement together
+        if os.path.exists(DISCUSS):
+            raise SystemExit(f"⛔ {DISCUSS} exists: the discussion sheet was already made.")
+        cs.write_decide(DISCUSS, todo, answers)
+        print(f"📄 {os.path.basename(DISCUSS)}: {len(todo)} claims, Maria and Leen decide together")
+        return
+    for name in cs.TEAM:
+        mine = [r for r in todo if cs.third(r) == name]
+        random.Random(f"{cs.SEED}-natural-decide-{name}").shuffle(mine)
+        path = os.path.join(SEND, f"decide_{name}.xlsx")
+        if os.path.exists(path):
+            raise SystemExit(f"⛔ {path} exists: the decision sheets were already made.")
+        cs.write_decide(path, mine, answers)
+        print(f"📄 decide_{name}.xlsx: {len(mine)} claims")
+
+
+def final(args):
+    cs = sheets_module()
+    rows = list(csv.DictReader(open(cs.BACK, encoding="utf-8-sig")))
+    got = {}
+    for name in cs.TEAM:
+        path = os.path.join(SEND, f"decide_{name}.xlsx")
+        if os.path.exists(path):
+            for cid, lab, _, note in cs.read_rows(path):
+                got[cid] = (str(lab or "").strip().upper(), str(note or "").strip())
+    if os.path.exists(DISCUSS):
+        for cid, lab, _, note in cs.read_rows(DISCUSS):
+            got[cid] = (str(lab or "").strip().upper(), str(note or "").strip())
+    out, missing = [], []
+    for r in rows:
+        if not r["annotator_2"]:
+            label, how = r["label_1"], f"one label ({r['annotator_1']})"
+        elif r["label_1"] == r["label_2"]:
+            label, how = r["label_1"], "agreed"
+        else:
+            label = got.get(r["claim_id"], ("", ""))[0]
+            how = "by discussion (maria, leen)" if os.path.exists(DISCUSS) else f"decided by {cs.third(r)}"
+        if not label:
+            missing.append(r["claim_id"])
+        elif label not in cs.LABELS:
+            raise SystemExit(f"⛔ {r['claim_id']}: label '{label}' is not one of {cs.LABELS}")
+        out.append({"claim_id": r["claim_id"], "qid": r["qid"], "split": r["split"], "answerable": r["answerable"],
+                    "claim": r["claim"], "gold": label, "how": how,
+                    "decision_note": got.get(r["claim_id"], ("", ""))[1]})
+    if missing:
+        raise SystemExit(f"⛔ no label yet for {len(missing)} claims: {missing[:10]}")
+    with open(GOLD, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(out[0].keys()))
+        w.writeheader()
+        w.writerows(out)
+    print(f"🧾 {len(out)} final labels -> {GOLD}")
+
+
 def wilson(k, n, z=1.96):
     if not n:
         return None
@@ -233,10 +387,9 @@ def score(args):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("step", choices=["generate", "sheets", "back", "decide", "final", "score"])
+    ap.add_argument("step", choices=["generate", "sheets", "assign", "back", "decide", "final", "score"])
     ap.add_argument("--force", action="store_true", help="generate: make the answers again (after a bug only)")
     ap.add_argument("--rerun-reason", default=None, help="score: why the set is judged again")
     a = ap.parse_args()
-    {"generate": generate, "sheets": sheets, "score": score,
-     "back": lambda _: sheets_module().back(), "decide": lambda _: sheets_module().decide(),
-     "final": lambda _: sheets_module().final()}[a.step](a)
+    {"generate": generate, "sheets": sheets, "assign": assign, "back": back, "decide": decide, "final": final,
+     "score": score}[a.step](a)

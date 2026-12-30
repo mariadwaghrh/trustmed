@@ -51,6 +51,32 @@ LABELS = ["S", "C", "I", "D", "X"]
 SEED = 42
 PASSAGE_HEAD = "Passages the system read"          # natural_set.py changes these two
 DECIDE_TITLE = "Benchmark B claims: deciding the disagreements"
+NEED_SPLIT_OK = True   # natural_set.py: the "split OK?" column may stay empty
+SHORT = False          # natural_set.py: sheets with only claim_id, claim, passages, label and note
+LABEL_HEAD, SPLIT_HEAD, NOTE_HEAD = "label (S / C / I / D / X)", "split OK? (y / n)", "note"
+
+
+def columns(a, claim, ptext, cid):
+    """(header, width, value) of each column of a labelling row; the yellow columns come last."""
+    cols = [("claim_id", 10, cid), ("Question", 30, a["question"]), ("Whole answer", 40, a["answer"]),
+            ("Claim", 40, painted(claim, ptext, 11, True)), (PASSAGE_HEAD, 95, painted(ptext, claim)),
+            (LABEL_HEAD, 12, ""), (SPLIT_HEAD, 10, ""), (NOTE_HEAD, 30, "")]
+    if SHORT:   # claim, label and note first, then each passage in its own column so its whole text fits
+        cols = [cols[0], cols[3], cols[5], (NOTE_HEAD, 22, "")]
+        for i, p in enumerate(a["passages"], 1):
+            text = f"[{p['medicine']} | {p['section']} | page {p['page']}]\n{p['content'].strip()}"
+            cols.append((f"Passage {i}", 70, painted(text, claim)))
+    return cols
+
+
+def read_rows(path):
+    """(claim_id, label, split OK, note) of each filled-in row, found by the column titles."""
+    ws = load_workbook(path)["Claims"]
+    head = [c.value for c in ws[1]]
+    at = {h: head.index(h) if h in head else None for h in ("claim_id", LABEL_HEAD, SPLIT_HEAD, NOTE_HEAD)}
+    for r in ws.iter_rows(min_row=2, values_only=True):
+        if r[at["claim_id"]]:
+            yield tuple(r[at[h]] if at[h] is not None else None for h in at)
 
 RULES = [
     ("Benchmark B answers: labelling guide", True),
@@ -151,41 +177,54 @@ def write_sheet(name, answers):
     border = Border(left=thin, right=thin, top=thin, bottom=thin)
     yellow = PatternFill("solid", fgColor="FFFF00")
     grey = PatternFill("solid", fgColor="F2F2F2")
-    head = ["claim_id", "Question", "Whole answer", "Claim", PASSAGE_HEAD,
-            "label (S / C / I / D / X)", "split OK? (y / n)", "note"]
-    for j, (h, wd) in enumerate(zip(head, [10, 30, 40, 40, 95, 12, 10, 30]), 1):
-        c = ws.cell(row=1, column=j, value=h)
-        c.font = Font(name=FONT, bold=True)
-        c.fill = yellow if j >= 6 else PatternFill("solid", fgColor="D9E2F3")
-        c.border = border
-        c.alignment = Alignment(wrap_text=True, vertical="center")
-        ws.column_dimensions[c.column_letter].width = wd
-    row = 2
+    first = 0
     for k, a in enumerate(answers):
         ptext = passages_text(a["passages"])
         ids = a.get("claim_ids") or [f"{a['qid']}-{j}" for j in range(1, len(a["claims"]) + 1)]
         for cid, claim in zip(ids, a["claims"]):
-            cells = [cid, a["question"], a["answer"], painted(claim, ptext, 11, True),
-                     painted(ptext, claim), "", "", ""]
-            for col, v in enumerate(cells, 1):
-                c = ws.cell(row=row, column=col, value=v)
-                c.font = Font(name=FONT, size=10, bold=(col == 4))
-                c.alignment = Alignment(wrap_text=True, vertical="top")
-                c.border = border
-                if col >= 6:
-                    c.fill = yellow
-                elif k % 2:
-                    c.fill = grey  # answers alternate white and grey, so the rows of one answer stay together
-            row += 1
-    dv = DataValidation(type="list", formula1='"' + ",".join(LABELS) + '"', allow_blank=True)
-    dv_yn = DataValidation(type="list", formula1='"y,n"', allow_blank=True)
-    ws.add_data_validation(dv)
-    ws.add_data_validation(dv_yn)
-    dv.add(f"F2:F{row - 1}")
-    dv_yn.add(f"G2:G{row - 1}")
-    ws.freeze_panes = "B2"
+            cols = columns(a, claim, ptext, cid)
+            first = first or row_cells(ws, 1, [(h, w, h) for h, w, _ in cols], border, yellow, header=True)
+            row_cells(ws, ws.max_row + 1, cols, border, yellow, grey if k % 2 else None)
+    finish(ws, wb, os.path.join(SEND, f"claims_{name}.xlsx"))
+
+
+def row_cells(ws, row, cols, border, yellow, fill=None, header=False, need=None):
+    """One row of a sheet; the label, split OK and note columns are yellow (grey where need says not needed)."""
+    for col, (h, wd, v) in enumerate(cols, 1):
+        c = ws.cell(row=row, column=col, value=v)
+        c.border = border
+        if header:
+            c.font = Font(name=FONT, bold=True)
+            c.alignment = Alignment(wrap_text=True, vertical="center")
+            ws.column_dimensions[c.column_letter].width = wd
+        else:
+            c.font = Font(name=FONT, size=10, bold=(h == "Claim"))
+            c.alignment = Alignment(wrap_text=True, vertical="top")
+            if SHORT and h.startswith("Passage "):   # tall enough for the longest passage (409 is Excel's limit)
+                lines = sum(max(1, -(-len(t) // int(wd * 1.05))) for t in str(v).split("\n"))
+                ws.row_dimensions[row].height = max(ws.row_dimensions[row].height or 0, min(409, 14 * lines + 8))
+        if h in (LABEL_HEAD, SPLIT_HEAD, NOTE_HEAD):
+            c.fill = yellow if (need is None or need.get(h, True)) else PatternFill("solid", fgColor="D9D9D9")
+        elif header:
+            c.fill = PatternFill("solid", fgColor="D9E2F3")
+        elif fill:
+            c.fill = fill  # answers alternate white and grey, so the rows of one answer stay together
+    return 1
+
+
+def finish(ws, wb, path):
+    """Drop-down lists for the label and split OK columns, frozen header, save."""
+    head = [c.value for c in ws[1]]
+    last = max(ws.max_row, 2)
+    for h, opts in ((LABEL_HEAD, LABELS), (SPLIT_HEAD, ["y", "n"])):
+        if h in head:
+            dv = DataValidation(type="list", formula1='"' + ",".join(opts) + '"', allow_blank=True)
+            ws.add_data_validation(dv)
+            letter = ws.cell(row=1, column=head.index(h) + 1).column_letter
+            dv.add(f"{letter}2:{letter}{last}")
+    ws.freeze_panes = "E2" if SHORT else "B2"   # SHORT: claim, label and note stay in view
     wb.active = 1
-    wb.save(os.path.join(SEND, f"claims_{name}.xlsx"))
+    wb.save(path)
 
 
 def back():
@@ -195,16 +234,14 @@ def back():
     for name in TEAM:
         path = os.path.join(SEND, f"claims_{name}.xlsx")
         n = 0
-        for r in load_workbook(path)["Claims"].iter_rows(min_row=2, values_only=True):
-            if not r[0]:
-                continue
-            label = (r[5] or "").strip().upper()
-            ok = (r[6] or "").strip().lower()
+        for cid, lab, sok, note in read_rows(path):
+            label = str(lab or "").strip().upper()
+            ok = str(sok or "").strip().lower()
             if label and label not in LABELS:
-                raise SystemExit(f"⛔ {name} {r[0]}: label '{r[5]}' is not one of {LABELS}")
+                raise SystemExit(f"⛔ {name} {cid}: label '{lab}' is not one of {LABELS}")
             if ok and ok not in ("y", "n"):
-                raise SystemExit(f"⛔ {name} {r[0]}: split OK '{r[6]}' is not y or n")
-            got[(r[0], name)] = (label, ok, (r[7] or "").strip())
+                raise SystemExit(f"⛔ {name} {cid}: split OK '{sok}' is not y or n")
+            got[(cid, name)] = (label, ok, str(note or "").strip())
             n += bool(label)
         print(f"📥 {name}: {n} labels")
     out, a, b, done = [], [], [], 0
@@ -265,39 +302,14 @@ def write_decide(path, rows, answers):
     thin = Side(style="thin", color="BFBFBF")
     border = Border(left=thin, right=thin, top=thin, bottom=thin)
     yellow = PatternFill("solid", fgColor="FFFF00")
-    grey = PatternFill("solid", fgColor="D9D9D9")
-    head = ["claim_id", "Question", "Whole answer", "Claim", PASSAGE_HEAD,
-            "label (S / C / I / D / X)", "split OK? (y / n)", "note"]
-    for j, (h, wd) in enumerate(zip(head, [10, 30, 40, 40, 95, 12, 10, 30]), 1):
-        c = ws.cell(row=1, column=j, value=h)
-        c.font = Font(name=FONT, bold=True)
-        c.fill = yellow if j >= 6 else PatternFill("solid", fgColor="D9E2F3")
-        c.border = border
-        c.alignment = Alignment(wrap_text=True, vertical="center")
-        ws.column_dimensions[c.column_letter].width = wd
-    for i, r in enumerate(rows, 2):
+    for i, r in enumerate(rows):
         a = answers[r["qid"]]
-        ptext = passages_text(a["passages"])
-        cells = [r["claim_id"], a["question"], a["answer"], painted(r["claim"], ptext, 11, True),
-                 painted(ptext, r["claim"]), "", "", ""]
-        need = {6: r["label_1"] != r["label_2"], 7: r["split_ok_1"] != r["split_ok_2"], 8: True}
-        for col, v in enumerate(cells, 1):
-            c = ws.cell(row=i, column=col, value=v)
-            c.font = Font(name=FONT, size=10, bold=(col == 4))
-            c.alignment = Alignment(wrap_text=True, vertical="top")
-            c.border = border
-            if col >= 6:
-                c.fill = yellow if need[col] else grey
-    last = len(rows) + 1
-    dv = DataValidation(type="list", formula1='"' + ",".join(LABELS) + '"', allow_blank=True)
-    dv_yn = DataValidation(type="list", formula1='"y,n"', allow_blank=True)
-    ws.add_data_validation(dv)
-    ws.add_data_validation(dv_yn)
-    dv.add(f"F2:F{max(last, 2)}")
-    dv_yn.add(f"G2:G{max(last, 2)}")
-    ws.freeze_panes = "B2"
-    wb.active = 1
-    wb.save(path)
+        cols = columns(a, r["claim"], passages_text(a["passages"]), r["claim_id"])
+        if i == 0:
+            row_cells(ws, 1, [(h, w, h) for h, w, _ in cols], border, yellow, header=True)
+        need = {LABEL_HEAD: r["label_1"] != r["label_2"], SPLIT_HEAD: r["split_ok_1"] != r["split_ok_2"]}
+        row_cells(ws, i + 2, cols, border, yellow, need=need)
+    finish(ws, wb, path)
 
 
 def final():
@@ -305,15 +317,14 @@ def final():
     got = {}
     for name in TEAM:
         path = os.path.join(SEND, f"decide_{name}.xlsx")
-        for r in load_workbook(path)["Claims"].iter_rows(min_row=2, values_only=True):
-            if r[0]:
-                got[r[0]] = ((r[5] or "").strip().upper(), (r[6] or "").strip().lower(), (r[7] or "").strip())
+        for cid, lab, sok, note in read_rows(path):
+            got[cid] = (str(lab or "").strip().upper(), str(sok or "").strip().lower(), str(note or "").strip())
     out, missing = [], []
     for r in rows:
         d = got.get(r["claim_id"], ("", "", ""))
         label = r["label_1"] if r["label_1"] == r["label_2"] else d[0]
         split_ok = r["split_ok_1"] if r["split_ok_1"] == r["split_ok_2"] else d[1]
-        if not label or not split_ok:
+        if not label or (NEED_SPLIT_OK and not split_ok):
             missing.append(r["claim_id"])
         if label and label not in LABELS:
             raise SystemExit(f"⛔ {r['claim_id']}: decided label '{label}' is not one of {LABELS}")
