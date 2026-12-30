@@ -72,9 +72,13 @@ class Settings:
     MAX_TOKEN_LIMIT: int = 256
     TOP_K: int = 5   # chosen on the Benchmark B development questions (decisions.json, 21/12/2026); was 3 before
 
-    # Guardrail thresholds (Dual-Threshold Guardrails - §3.10)
-    TAU_E: float = 0.60
-    TAU_C: float = 0.30
+    # Guardrail settings (Dual-Threshold Guardrails - §3.10), chosen on the Benchmark A dev split (30/12/2026,
+    # data/benchmarks/benchmark_a/results/selection.json); aggregation and evidence unit chosen on the Benchmark B
+    # dev answers (data/benchmarks/benchmark_b/results/guard_choice.json). Before: 0.60 / 0.30 with no temperature.
+    TAU_E: float = 0.15
+    TAU_C: float = 0.70
+    NLI_TEMPERATURE: float = 3.5817255158395422
+    NLI_AGGREGATION: str = "max"
 
     # Which chunk embedding search uses: "original" (the chunk text, as in the proposal) or "titled"
     # (medicine name and section title above the chunk text; Hala's title enrichment, Nov 2026).
@@ -100,3 +104,5 @@ MAX_TOKEN_LIMIT = settings.MAX_TOKEN_LIMIT
 TOP_K = settings.TOP_K
 TAU_E = settings.TAU_E
 TAU_C = settings.TAU_C
+NLI_TEMPERATURE = settings.NLI_TEMPERATURE
+NLI_AGGREGATION = settings.NLI_AGGREGATION

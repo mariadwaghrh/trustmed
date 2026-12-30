@@ -150,8 +150,11 @@ def main():
     if not args.fast:
         from generate import MedicalLLM
         from guardrail import NLIGuardrail
+        from helpers.config import settings
         generator = MedicalLLM()
-        guardrail = NLIGuardrail()
+        # the settings chosen on the Benchmark A and B dev data, as in the web interface
+        guardrail = NLIGuardrail(tau_e=settings.TAU_E, tau_c=settings.TAU_C,
+                                 temperature=settings.NLI_TEMPERATURE, aggregation=settings.NLI_AGGREGATION)
 
     results = []
     t_all = time.perf_counter()

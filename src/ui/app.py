@@ -53,9 +53,8 @@ STATIC = os.path.join(HERE, "static")
 CHUNKS = os.path.join(settings.PROCESSED_DIR, "trustmed_leaflets_chunks.json")
 MANIFEST = os.path.join(settings.RAW_DATA_DIR, "manifest.csv")
 MAX_QUESTION_CHARS = 500
-# tau_e and tau_c in config.py are development values until Benchmark A's dev split sets them (Section 3.12).
-# Change this to False when the chosen values are in config.py.
-THRESHOLDS_PROVISIONAL = True
+# tau_e, tau_c and the temperature in config.py are the values chosen on the Benchmark A dev split (30/12/2026).
+THRESHOLDS_PROVISIONAL = False
 
 
 def load_leaflets() -> list[dict]:
@@ -108,7 +107,8 @@ class Pipeline:
             self.warm_up()
             self.loading = "Loading the guardrail"
             from guardrail import NLIGuardrail
-            self.guardrail = NLIGuardrail(tau_e=settings.TAU_E, tau_c=settings.TAU_C)
+            self.guardrail = NLIGuardrail(tau_e=settings.TAU_E, tau_c=settings.TAU_C,
+                                           temperature=settings.NLI_TEMPERATURE, aggregation=settings.NLI_AGGREGATION)
             self.loading = "Checking the database"
             self.retriever.retrieve("test", top_k=1)
             self.ready = True
@@ -220,7 +220,8 @@ def build_result(question, medicine, draft, report, retrieval_sec, total_sec) ->
         "answer": cite_answer(released_text, [c["claim"] for c in claims]) if released else None,
         "claims": claims,
         "cut": draft["hit_length_cap"],
-        "thresholds": {"tau_e": settings.TAU_E, "tau_c": settings.TAU_C, "provisional": THRESHOLDS_PROVISIONAL},
+        "thresholds": {"tau_e": settings.TAU_E, "tau_c": settings.TAU_C, "temperature": settings.NLI_TEMPERATURE,
+                       "provisional": THRESHOLDS_PROVISIONAL},
         "k": settings.TOP_K,
         "times": {"retrieval": round(retrieval_sec, 1), "generation": draft["total_sec"],
                   "guardrail": round(report["guardrail_latency_sec"], 1), "total": round(total_sec, 1)},
