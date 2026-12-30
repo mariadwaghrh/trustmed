@@ -1,0 +1,12 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="20">
+<title>TrustMed runs</title><style>
+body{font-family:Segoe UI,Arial,sans-serif;margin:30px;color:#1f2937} h1{color:#1e3a8a;margin:0}
+.sub{color:#6b7280;margin:4px 0 20px} table{border-collapse:collapse;width:100%;max-width:1000px;margin-bottom:26px}
+td,th{padding:9px 12px;border-bottom:1px solid #e5e7eb;text-align:left;font-size:16px;vertical-align:top}
+th{background:#1e3a8a;color:#fff} .warn{background:#fff7d6;padding:12px 16px;border-radius:10px;max-width:975px}
+</style></head><body>
+<h1>TrustMed: guardrail runs</h1><div class="sub">Updated 30/12 13:55:27 · reloads every 20 seconds</div>
+<table><tr><th></th><th>Step</th><th>What</th><th>State</th></tr><tr><td>✅</td><td>A1</td><td>Benchmark A: score all 263 pairs (base model)</td><td>done 12:25</td></tr><tr><td>✅</td><td>A2</td><td>Benchmark A: score all 263 pairs (small model)</td><td>done 12:28</td></tr><tr><td>✅</td><td>A3</td><td>Choose model, temperature and thresholds (A dev)</td><td>done 12:28</td></tr><tr><td>✅</td><td>A4</td><td>Final test on A test (once)</td><td>done 12:29</td></tr><tr><td>✅</td><td>B1</td><td>Benchmark B: score every claim and passage</td><td>done 13:49</td></tr><tr><td>✅</td><td>B2</td><td>Choose aggregation and evidence unit (B dev)</td><td>done 13:55</td></tr><tr><td>🔄</td><td>B3</td><td>Benchmark B test answers + time and memory (once)</td><td>running or next</td></tr><tr><td>⏳</td><td>C1</td><td>Benchmark C: claim-level against whole-answer (once)</td><td>waiting</td></tr></table>
+<h2>Results so far</h2><table><tr><td><b>A dev (choice)</b></td><td>model nli-deberta-v3-base, T = 3.58, τe = 0.15, τc = 0.7 → false-accept 8.5%, false-reject 24.6%, contradiction recall 80.6%</td></tr><tr><td><b>A test (final)</b></td><td>false-accept 18.5%, false-reject 18.6%, contradiction recall 62.1%</td></tr><tr><td><b>B dev (choice)</b></td><td>aggregation max, evidence unit sentence</td></tr></table>
+<div class="warn">⚠️ Keep the laptop free while steps run: the times are measured. Official numbers come from the laptop.</div>
+</body></html>

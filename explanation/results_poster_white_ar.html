@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<!-- TrustMed white ad poster (1080 x 1350). Every score is a real test result from Chapter 5:
+     100 wrong answers stopped: Benchmark B test, claim-level guardrail, 0 of 2 failing answers released
+     100 contradiction calls correct: Benchmark A test, precision of "contradicted" = 1.000
+     100 offline: no cloud call in the pipeline
+     84  right passage found: Recall@5 = 0.844 on the 32 answerable B test questions
+     77  claims judged correctly: Benchmark A test accuracy 83/108 = 76.9%
+     77  hidden errors caught: Benchmark C, 17 of 22 failing answers (whole-answer check: 10 = 45%)
+     69  correct answers released: 18 of 26 fully supported B test answers -->
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>TrustMed بطاقة الثقة</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1080px; height: 1350px; overflow: hidden; background: #fff; color: #1b1f2a;
+         font-family: "Segoe UI", "Arabic Typesetting", Tahoma, sans-serif; position: relative; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(10px); }
+  .b1 { width: 640px; height: 640px; right: -220px; top: -200px; background: radial-gradient(circle, #ffe3e8, transparent 70%); }
+  .b2 { width: 520px; height: 520px; left: -200px; bottom: 120px; background: radial-gradient(circle, #fff1d6, transparent 70%); }
+  .snake { position: absolute; left: 40px; top: 90px; width: 300px; opacity: .06; }
+  .wrap { position: relative; padding: 60px 70px; }
+  .brand { display: flex; align-items: center; gap: 14px; font-size: 34px; font-weight: 800; letter-spacing: -1px; }
+  .brand i { width: 42px; height: 42px; border-radius: 12px; background: #a8102a; color: #fff; display: grid; place-items: center;
+             font-style: normal; font-size: 26px; }
+  .brand span { margin-right: auto; font-size: 18px; font-weight: 700; color: #a8102a; background: #fdecef; border-radius: 30px; padding: 8px 18px; }
+  h1 { margin-top: 30px; font-size: 66px; line-height: 1.25; font-weight: 900; }
+  h1 em { font-style: normal; color: #a8102a; }
+  .sub { margin-top: 14px; font-size: 23px; color: #5b6070; max-width: 520px; line-height: 1.35; }
+  .screen { position: absolute; left: 60px; direction: ltr; top: 215px; width: 380px; border-radius: 18px; overflow: hidden; background: #fff;
+            box-shadow: 0 30px 70px rgba(80,10,25,.22), 0 0 0 1px rgba(0,0,0,.06); transform: rotate(-2.5deg); }
+  .bar { height: 28px; background: #f1f2f5; display: flex; align-items: center; gap: 7px; padding: 0 12px; }
+  .bar b { width: 10px; height: 10px; border-radius: 50%; display: block; }
+  .screen img { width: 100%; display: block; }
+  .badge { position: absolute; left: 36px; top: 590px; background: #12a150; color: #fff; font-weight: 800; font-size: 20px;
+           padding: 10px 18px; border-radius: 30px; box-shadow: 0 10px 24px rgba(18,161,80,.35); transform: rotate(4deg); }
+  .lower { position: absolute; left: 70px; right: 70px; top: 712px; }
+  .title2 { font-size: 22px; font-weight: 800; color: #a8102a; }
+  .grid { margin-top: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card { background: #fff; border-radius: 22px; padding: 18px 14px 16px; text-align: center;
+          box-shadow: 0 10px 30px rgba(30,20,40,.08), 0 0 0 1px rgba(0,0,0,.04); }
+  .ring { direction: ltr; position: relative; width: 112px; height: 112px; margin: 0 auto; }
+  .ring svg { transform: rotate(-90deg); }
+  .ring .v { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 900; letter-spacing: -1px; }
+  .ring .v small { font-size: 16px; font-weight: 700; color: #8a8f9c; margin-left: 2px; }
+  .card .l { margin-top: 8px; font-size: 19px; font-weight: 700; line-height: 1.25; }
+  .card .d { margin-top: 4px; font-size: 15px; color: #7a7f8c; }
+  .strip { margin-top: 20px; display: flex; align-items: center; gap: 22px; background: #1b1f2a; color: #fff; border-radius: 22px; padding: 16px 28px; }
+  .strip .n { font-size: 44px; font-weight: 900; color: #ffd166; }
+  .strip .t { font-size: 19px; line-height: 1.35; }
+  .foot { margin-top: 18px; display: flex; justify-content: space-between; font-size: 15px; color: #8a8f9c; }
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+<img class="snake" src="../src/ui/static/snak.png" alt="">
+<div class="wrap" dir="rtl">
+  <div class="brand"><i>✓</i>TrustMed<span>● يعمل بدون إنترنت 100%</span></div>
+  <h1>هل تثق بذكاء<br>اصطناعي طبي؟<br><em>نحن قِسناها.</em></h1>
+  <div class="sub">كل جملة تُفحص مقابل النشرة الرسمية للدواء قبل أن تصل إليك.</div>
+
+  <div class="screen">
+    <div class="bar"><b style="background:#ff5f57"></b><b style="background:#febc2e"></b><b style="background:#28c840"></b></div>
+    <img src="poster_ui.png" alt="">
+  </div>
+  <div class="badge">✓ مُثبتة من النشرة</div>
+
+  <div class="lower">
+  <div class="title2">بطاقة الثقة · من 100</div>
+  <div class="grid" id="grid"></div>
+
+  <div class="strip"><div class="n" dir="ltr">69%</div>
+    <div class="t">من الإجابات الصحيحة تظهر للمستخدم. عندما لا يكون TrustMed متأكداً، يصمت<br>وينصحك بمراجعة الصيدلاني. السلامة أولاً.</div></div>
+
+  <div class="foot"><span>نتائج على بيانات اختبار منفصلة · 40 نشرة · لابتوب واحد</span><span>جامعة البلقاء التطبيقية · مشروع تخرج 2026/2027</span></div>
+  </div>
+</div>
+<script>
+  const items = [
+    [100, "#a8102a", "الإجابات الخاطئة أُوقفت", "2 من 2 في 40 سؤال اختبار"],
+    [100, "#a8102a", "كشف التناقض صحيح", "كل ما قال عنه «متناقض» كان كذلك"],
+    [100, "#12a150", "خصوصية تامة", "لا يغادر أي سؤال الجهاز"],
+    [84,  "#2f6fde", "يجد المقطع الصحيح", "ضمن أول 5 نتائج"],
+    [77,  "#e08a00", "يحكم على الجمل بشكل صحيح", "83 من 108 جملة"],
+    [77,  "#e08a00", "يكشف الأخطاء المخفية", "مقابل 45% عند فحص الإجابة كاملة"],
+  ];
+  const C = 2 * Math.PI * 47;
+  document.getElementById("grid").innerHTML = items.map(([v, col, l, d]) => `
+    <div class="card"><div class="ring">
+      <svg width="112" height="112"><circle cx="56" cy="56" r="47" fill="none" stroke="#f0f1f4" stroke-width="11"/>
+      <circle cx="56" cy="56" r="47" fill="none" stroke="${col}" stroke-width="11" stroke-linecap="round"
+        stroke-dasharray="${C * v / 100} ${C}"/></svg>
+      <div class="v">${v}<small>%</small></div></div>
+      <div class="l">${l}</div><div class="d">${d}</div></div>`).join("");
+</script>
+</body>
+</html>
