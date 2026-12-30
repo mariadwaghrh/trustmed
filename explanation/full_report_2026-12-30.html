@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>TrustMed - التقرير الكامل 30/12</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; color: #1f2937; font-size: 13px; line-height: 1.55; margin: 0; }
+  h1 { font-size: 22px; margin: 0 0 2px; color: #0f4c5c; }
+  .sub { color: #6b7280; margin-bottom: 14px; }
+  h2 { font-size: 16px; margin: 18px 0 6px; padding: 5px 10px; border-radius: 6px; color: #fff; }
+  .a h2 { background: #2563eb; } .b h2 { background: #7c3aed; } .c h2 { background: #db2777; }
+  .g h2 { background: #059669; } .n h2 { background: #d97706; } .s h2 { background: #0f4c5c; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0; }
+  th, td { border: 1px solid #d1d5db; padding: 4px 8px; text-align: center; }
+  th { background: #f3f4f6; }
+  td.l, th.l { text-align: right; }
+  .good { color: #047857; font-weight: 700; } .bad { color: #b91c1c; font-weight: 700; }
+  .box { background: #f9fafb; border-right: 4px solid #9ca3af; padding: 6px 10px; margin: 6px 0; border-radius: 4px; }
+  .win { border-right-color: #059669; background: #ecfdf5; }
+  .warn { border-right-color: #d97706; background: #fffbeb; }
+  section { break-inside: avoid; }
+  ul { margin: 4px 0; padding-right: 20px; }
+  .en { direction: ltr; unicode-bidi: embed; font-family: Consolas, monospace; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<h1>🛡️ TrustMed: التقرير الكامل للنتايج</h1>
+<div class="sub">الأربعاء 30/12/2026 · كل الـ labelling خلص · A و B و C انفحصوا مرة وحدة على الـ test</div>
+
+<section class="s">
+<h2>⭐ الخلاصة بسطرين</h2>
+<div class="box win">بالـ <b>B test</b> (أجوبة Llama الحقيقية): بدون guardrail <b>جوابين غلط من 2</b> وصلوا للمستخدم.
+مع مشروعنا (فحص كل جملة): <b class="good">ولا جواب غلط وصل (0 من 2)</b>. وبـ <b>C</b>: فحص كل جملة مسك <b class="good">77%</b> من الأجوبة الغلط، وفحص الجواب كامل مسك <b>45%</b> بس.</div>
+<div class="box warn">الثمن: النظام <b>حذر زيادة</b>، بيرفض جزء من الأجوبة الصح (31% بـ B). وعدد الأخطاء الحقيقية بـ B <b>صغير (2)</b>، فلازم نكتب هاد بصراحة.</div>
+</section>
+
+<section class="a">
+<h2>🅰 Benchmark A: هل الـ model بيفهم الجملة مقابل النص؟ (263 زوج)</h2>
+<b>اللي اخترناه على الـ dev (155 زوج):</b>
+<table>
+<tr><th class="l">الإعداد</th><th>القيمة</th><th class="l">ليش</th></tr>
+<tr><td class="l">الـ model</td><td class="en">nli-deberta-v3-base</td><td class="l">أحسن من small (macro-F1 0.73 مقابل 0.65) وأسرع من ثانية</td></tr>
+<tr><td class="l">Temperature T</td><td>3.58</td><td class="l">بيخلي الأرقام "صادقة" أكتر (calibration)</td></tr>
+<tr><td class="l">τe / τc</td><td>0.15 / 0.70</td><td class="l">أقل غلط مع رفض ≤ 25% (dev: FA 8.5%، FR 24.6%)</td></tr>
+</table>
+<b>النتيجة على الـ test (108 زوج، مرة وحدة):</b>
+<table>
+<tr><th>غلط طلع (FA)</th><th>تناقضات انمسكت</th><th>صح انرفض (FR)</th><th>macro-F1</th><th>accuracy</th></tr>
+<tr><td>18.5% (12 من 65)</td><td>62% (18 من 29)</td><td>18.6% (8 من 43)</td><td>0.77</td><td>0.77</td></tr>
+</table>
+<ul>
+<li>Calibration تحسّن: ECE للـ E من <b>0.28 ← 0.19</b> ✅</li>
+<li>الأخطاء المصنوعة: مسك <b>69%</b> (18 من 26). الأخطاء الطبيعية الـ 3: <b class="bad">مسك 0</b> (أصعب بكتير)</li>
+<li>⚠️ الـ thresholds مش ثابتة بين الـ 5 folds (τc بين 0.10 و 0.70): بنكتبها كـ limitation</li>
+</ul>
+</section>
+
+<section class="b">
+<h2>🅱 Benchmark B: النظام كامل على أسئلة حقيقية (40 سؤال test)</h2>
+<table>
+<tr><th class="l">الطريقة</th><th>أجوبة طلعت</th><th>أجوبة غلط طلعت</th><th>أجوبة صح انرفضت</th></tr>
+<tr><td class="l">بدون guardrail</td><td>40</td><td class="bad">2 من 2</td><td>0 من 26</td></tr>
+<tr><td class="l">فحص الجواب كامل</td><td>22</td><td class="bad">2 من 2</td><td>6 من 26 (23%)</td></tr>
+<tr><td class="l"><b>فحص كل جملة (مشروعنا)</b></td><td>18</td><td class="good">0 من 2</td><td>8 من 26 (31%)</td></tr>
+</table>
+<ul>
+<li>الـ 12 سؤال اللي ما إلهم جواب بالنشرات: كل الطرق <b>رفضتهم صح</b> (ما عدا بدون guardrail)</li>
+<li>على مستوى الجمل (45 جملة): 2 من 3 جمل متناقضة ما انمسكت لحالها، بس الجواب كله انرفض بسبب جملة تانية فيه</li>
+<li>⏱️ <b>الوقت الرسمي على اللابتوب:</b> الـ guardrail ياخد <b>3.8 ثانية</b> للجواب (p95 = 11 ثانية)، والـ RAM أعلى إشي <b>1.39 GB</b>. نفس قرارات النظام الحقيقي: <b>40 من 40</b> ✅</li>
+</ul>
+<div class="box warn"><b>قرار الـ aggregation:</b> ولا طريقة نجحت بشرط FR ≤ 25% على B dev. القاعدة كانت رح تختار top1 بناءً على <b>جملة وحدة</b> (الـ dev فيه جملتين غلط بس).
+قرّرنا نخلي <b>max + passage</b> (طريقة Chapter 3) <b>قبل</b> ما نشوف الـ test، والسبب مكتوب بالملف. وحسبنا top1 للمقارنة: طلع أسوأ (طلّع 1 من 2 غلط ورفض 11 صح).</div>
+</section>
+
+<section class="c">
+<h2>©  Benchmark C: ليش نقسّم الجواب لجمل؟ (47 جواب)</h2>
+<table>
+<tr><th class="l">نوع الجواب</th><th>العدد</th><th>فحص الجواب كامل مسكه</th><th>فحص كل جملة مسكه</th></tr>
+<tr><td class="l">جملة وحدة متناقضة</td><td>8</td><td>2</td><td class="good">6</td></tr>
+<tr><td class="l">جملة وحدة مش موجودة بالنص</td><td>6</td><td>4</td><td class="good">5</td></tr>
+<tr><td class="l">جملتين غلط من نفس النوع</td><td>4</td><td>1</td><td class="good">2</td></tr>
+<tr><td class="l">مخلوط</td><td>4</td><td>3</td><td class="good">4</td></tr>
+<tr><th class="l">كل الأجوبة الغلط</th><th>22</th><th>10 (45%)</th><th class="good">17 (77%)</th></tr>
+<tr><td class="l">الأجوبة الصح اللي انرفضت</td><td>25</td><td>5 (20%)</td><td class="bad">11 (44%)</td></tr>
+</table>
+<ul>
+<li>👉 الجواب فيه <b>جملة غلط وحدة</b>: فحص الجواب كامل مسك 6 من 14، وفحص كل جملة مسك <b>11 من 14</b>. هاد بالزبط سبب المشروع 🎯</li>
+<li>أطول زوج 329 token، يعني <b>ما في إشي انقطع</b> (الحد 512) ✅</li>
+<li>الطريقتين اختلفوا على 17 جواب</li>
+</ul>
+</section>
+
+<section class="g">
+<h2>🖥️ السيرفر (Colab GPU) مقابل اللابتوب: للمقارنة بس</h2>
+<table>
+<tr><th class="l"></th><th>اللابتوب (CPU)</th><th>Colab (T4 GPU)</th></tr>
+<tr><td class="l">زوج واحد (base)</td><td>673 ms</td><td class="good">26 ms (×26 أسرع)</td></tr>
+<tr><td class="l">كل B و C (11,606 زوج)</td><td>حوالي ساعة ونص</td><td class="good">5.7 دقيقة</td></tr>
+<tr><td class="l">نفس النتيجة؟</td><td colspan="2">✅ نفس القرارات 263/263 بـ A، وأكبر فرق بالأرقام 0.0002</td></tr>
+</table>
+</section>
+
+<section class="n">
+<h2>📋 شو ضايل</h2>
+<table>
+<tr><th class="l">الشغلة</th><th class="l">مين</th></tr>
+<tr><td class="l">تعبئة جداول Chapter 5 (5.2، 5.10، 5.16، 5.18، 5.19، 5.20) بهاي الأرقام</td><td class="l">أنا (Claude)</td></tr>
+<tr><td class="l">Table 5.17: صحة الـ citations، بدها طالبتين يفحصوا عيّنة</td><td class="l">إنتو (بدنا نتفق)</td></tr>
+<tr><td class="l">حلا تعيد فحص B و C على اللابتوب تبعها (الخطوات جاهزة)</td><td class="l">حلا</td></tr>
+<tr><td class="l">تحديث Chapter 4 (4.10) والـ demo بـ k = 5</td><td class="l">أنا</td></tr>
+<tr><td class="l">هل نحدّث إعدادات النظام (τ و T) للقيم اللي اخترناها؟</td><td class="l">قرارك</td></tr>
+<tr><td class="l">Chapter 6 (الخلاصة و future work)</td><td class="l">لحد السبت</td></tr>
+</table>
+</section>
+
+</body>
+</html>

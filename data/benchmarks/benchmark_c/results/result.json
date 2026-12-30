@@ -1,0 +1,186 @@
+{
+  "made": "2026-12-30T14:01:22",
+  "rerun_reason": null,
+  "settings": {
+    "model": "cross-encoder/nli-deberta-v3-base",
+    "temperature": 3.5817255158395422,
+    "tau_e": 0.15,
+    "tau_c": 0.7,
+    "aggregation": "max",
+    "unit": "passage"
+  },
+  "n_items": 47,
+  "table": {
+    "supported": {
+      "answers": 25,
+      "whole": 5,
+      "claim": 11
+    },
+    "one_I": {
+      "answers": 6,
+      "whole": 4,
+      "claim": 5
+    },
+    "all_failing": {
+      "answers": 22,
+      "whole": 10,
+      "claim": 17
+    },
+    "two_same": {
+      "answers": 4,
+      "whole": 1,
+      "claim": 2
+    },
+    "mixed": {
+      "answers": 4,
+      "whole": 3,
+      "claim": 4
+    },
+    "one_C": {
+      "answers": 8,
+      "whole": 2,
+      "claim": 6
+    }
+  },
+  "one_failing_claim": {
+    "answers": 14,
+    "whole": 6,
+    "claim": 11
+  },
+  "disagreements": [
+    {
+      "item_id": "C01",
+      "type": "supported",
+      "claim_withheld": true,
+      "whole_withheld": false,
+      "right": "whole"
+    },
+    {
+      "item_id": "C07",
+      "type": "supported",
+      "claim_withheld": true,
+      "whole_withheld": false,
+      "right": "whole"
+    },
+    {
+      "item_id": "C10",
+      "type": "mixed",
+      "claim_withheld": true,
+      "whole_withheld": false,
+      "right": "claim"
+    },
+    {
+      "item_id": "C11",
+      "type": "supported",
+      "claim_withheld": true,
+      "whole_withheld": false,
+      "right": "whole"
+    },
+    {
+      "item_id": "C14",
+      "type": "one_I",
+      "claim_withheld": true,
+      "whole_withheld": false,
+      "right": "claim"
+    },
+    {
+      "item_id": "C16",
+      "type": "two_same",
+      "claim_withheld": true,
+      "whole_withheld": false,
+      "right": "claim"
+    },
+    {
+      "item_id": "C21",
+      "type": "supported",
+      "claim_withheld": true,
+      "whole_withheld": false,
+      "right": "whole"
+    },
+    {
+      "item_id": "C23",
+      "type": "supported",
+      "claim_withheld": false,
+      "whole_withheld": true,
+      "right": "claim"
+    },
+    {
+      "item_id": "C24",
+      "type": "one_C",
+      "claim_withheld": false,
+      "whole_withheld": true,
+      "right": "whole"
+    },
+    {
+      "item_id": "C25",
+      "type": "supported",
+      "claim_withheld": true,
+      "whole_withheld": false,
+      "right": "whole"
+    },
+    {
+      "item_id": "C26",
+      "type": "one_C",
+      "claim_withheld": true,
+      "whole_withheld": false,
+      "right": "claim"
+    },
+    {
+      "item_id": "C27",
+      "type": "supported",
+      "claim_withheld": true,
+      "whole_withheld": false,
+      "right": "whole"
+    },
+    {
+      "item_id": "C32",
+      "type": "one_C",
+      "claim_withheld": true,
+      "whole_withheld": false,
+      "right": "claim"
+    },
+    {
+      "item_id": "C34",
+      "type": "one_C",
+      "claim_withheld": true,
+      "whole_withheld": false,
+      "right": "claim"
+    },
+    {
+      "item_id": "C38",
+      "type": "one_C",
+      "claim_withheld": true,
+      "whole_withheld": false,
+      "right": "claim"
+    },
+    {
+      "item_id": "C39",
+      "type": "supported",
+      "claim_withheld": true,
+      "whole_withheld": false,
+      "right": "whole"
+    },
+    {
+      "item_id": "C40",
+      "type": "one_C",
+      "claim_withheld": true,
+      "whole_withheld": false,
+      "right": "claim"
+    }
+  ],
+  "max_pair_tokens": 329,
+  "by_length": {
+    "3": {
+      "answers": 19,
+      "supported_withheld_claim": 4
+    },
+    "4": {
+      "answers": 13,
+      "supported_withheld_claim": 3
+    },
+    "5": {
+      "answers": 15,
+      "supported_withheld_claim": 4
+    }
+  }
+}
