@@ -1,0 +1,11 @@
+NLI guardrail model on a GPU, for comparison only (2026-12-30). Official numbers are the laptop's.
+
+Same 263 Benchmark A pairs (premise after normalize_leaflet_chunk, hypothesis after to_hypothesis, as in score_pairs.py),
+one pair at a time, max_length 512, after 5 warm-up pairs. GPU: Tesla T4 (Google Colab). Laptop: Section 4.2, CPU only.
+
+model                              GPU median   GPU p95    laptop median   speed-up   largest logit difference   same top class   same guardrail decision (T 3.582, tau_e 0.15, tau_c 0.70)
+cross-encoder/nli-deberta-v3-base    25.6 ms     37.1 ms       672.9 ms       ~26x         0.0001                  263 / 263         263 / 263
+cross-encoder/nli-deberta-v3-small   13.3 ms     17.2 ms       331.4 ms       ~25x         0.0000                  263 / 263         (not computed)
+
+So the GPU gives the same scores and the same decisions, about 26 times faster per pair.
+Code: the cell in explanation/colab_guardrail_gpu.ipynb (the same steps); input data/benchmarks/benchmark_a/results/gpu_pairs.csv.

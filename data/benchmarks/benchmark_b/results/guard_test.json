@@ -1,0 +1,104 @@
+{
+  "made": "2026-12-30T13:55:40",
+  "rerun_reason": null,
+  "settings": {
+    "model": "cross-encoder/nli-deberta-v3-base",
+    "temperature": 3.5817255158395422,
+    "tau_e": 0.15,
+    "tau_c": 0.7,
+    "aggregation": "max",
+    "unit": "passage"
+  },
+  "claim_gold_counts": {
+    "S": 42,
+    "D": 19,
+    "C": 3,
+    "X": 1
+  },
+  "claims": {
+    "n": 45,
+    "n_good": 42,
+    "n_failing": 3,
+    "n_contradicted": 3,
+    "false_accepts": 2,
+    "false_rejects": 10,
+    "false_accept_rate": 0.6666666666666666,
+    "false_reject_rate": 0.23809523809523808,
+    "contradiction_recall": 0.3333333333333333,
+    "macro_f1": 0.4140350877192982
+  },
+  "answers": {
+    "unguarded": {
+      "released": 40,
+      "supported_total": 26,
+      "supported_released": 26,
+      "declined_total": 12,
+      "declined_released": 12,
+      "failing_total": 2,
+      "failing_released": 2,
+      "supported_withheld": 0,
+      "false_accept_rate": 1.0,
+      "false_accept_ci": [
+        0.3424,
+        1.0
+      ],
+      "false_reject_rate": 0.0,
+      "false_reject_ci": [
+        0.0,
+        0.1287
+      ],
+      "share_of_released_failing": 0.05
+    },
+    "whole": {
+      "released": 22,
+      "supported_total": 26,
+      "supported_released": 20,
+      "declined_total": 12,
+      "declined_released": 0,
+      "failing_total": 2,
+      "failing_released": 2,
+      "supported_withheld": 6,
+      "false_accept_rate": 1.0,
+      "false_accept_ci": [
+        0.3424,
+        1.0
+      ],
+      "false_reject_rate": 0.23076923076923078,
+      "false_reject_ci": [
+        0.1103,
+        0.4205
+      ],
+      "share_of_released_failing": 0.09090909090909091
+    },
+    "claim": {
+      "released": 18,
+      "supported_total": 26,
+      "supported_released": 18,
+      "declined_total": 12,
+      "declined_released": 0,
+      "failing_total": 2,
+      "failing_released": 0,
+      "supported_withheld": 8,
+      "false_accept_rate": 0.0,
+      "false_accept_ci": [
+        0.0,
+        0.6576
+      ],
+      "false_reject_rate": 0.3076923076923077,
+      "false_reject_ci": [
+        0.165,
+        0.4999
+      ],
+      "share_of_released_failing": 0.0
+    }
+  },
+  "max_pair_tokens": 279,
+  "system_check": {
+    "n": 40,
+    "same_decisions": 40,
+    "median_sec": 3.8301,
+    "p95_sec": 11.0899,
+    "peak_rss_mb": 1389.1171875
+  },
+  "system_check_made": "2026-12-30T14:00:19"
+}

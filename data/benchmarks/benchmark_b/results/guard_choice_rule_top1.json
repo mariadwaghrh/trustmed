@@ -1,0 +1,176 @@
+{
+  "aggregation": "top1",
+  "unit": "passage",
+  "made": "2026-12-30T13:11:18",
+  "n_dev_claims": 87,
+  "table": {
+    "aggregation": {
+      "max": {
+        "n": 87,
+        "n_good": 85,
+        "n_failing": 2,
+        "n_contradicted": 0,
+        "false_accepts": 1,
+        "false_rejects": 23,
+        "false_accept_rate": 0.5,
+        "false_reject_rate": 0.27058823529411763,
+        "contradiction_recall": null,
+        "macro_f1": 0.3305613305613305
+      },
+      "top1": {
+        "n": 87,
+        "n_good": 85,
+        "n_failing": 2,
+        "n_contradicted": 0,
+        "false_accepts": 0,
+        "false_rejects": 36,
+        "false_accept_rate": 0.0,
+        "false_reject_rate": 0.4235294117647059,
+        "contradiction_recall": null,
+        "macro_f1": 0.27981713056339924
+      },
+      "top2": {
+        "n": 87,
+        "n_good": 85,
+        "n_failing": 2,
+        "n_contradicted": 0,
+        "false_accepts": 1,
+        "false_rejects": 23,
+        "false_accept_rate": 0.5,
+        "false_reject_rate": 0.27058823529411763,
+        "contradiction_recall": null,
+        "macro_f1": 0.311025311025311
+      },
+      "concat": {
+        "n": 87,
+        "n_good": 85,
+        "n_failing": 2,
+        "n_contradicted": 0,
+        "false_accepts": 1,
+        "false_rejects": 27,
+        "false_accept_rate": 0.5,
+        "false_reject_rate": 0.3176470588235294,
+        "contradiction_recall": null,
+        "macro_f1": 0.2907407407407408
+      }
+    },
+    "unit": {
+      "passage": {
+        "n": 87,
+        "n_good": 85,
+        "n_failing": 2,
+        "n_contradicted": 0,
+        "false_accepts": 0,
+        "false_rejects": 36,
+        "false_accept_rate": 0.0,
+        "false_reject_rate": 0.4235294117647059,
+        "contradiction_recall": null,
+        "macro_f1": 0.27981713056339924
+      },
+      "sentence": {
+        "n": 87,
+        "n_good": 85,
+        "n_failing": 2,
+        "n_contradicted": 0,
+        "false_accepts": 1,
+        "false_rejects": 51,
+        "false_accept_rate": 0.5,
+        "false_reject_rate": 0.6,
+        "contradiction_recall": null,
+        "macro_f1": 0.18888888888888888
+      }
+    }
+  },
+  "from_selection": {
+    "model": "cross-encoder/nli-deberta-v3-base",
+    "temperature": 3.5817255158395422,
+    "tau_e": 0.15,
+    "tau_c": 0.7
+  },
+  "components": {
+    "full_system": {
+      "n": 87,
+      "n_good": 85,
+      "n_failing": 2,
+      "n_contradicted": 0,
+      "false_accepts": 0,
+      "false_rejects": 36,
+      "false_accept_rate": 0.0,
+      "false_reject_rate": 0.4235294117647059,
+      "contradiction_recall": null,
+      "macro_f1": 0.27981713056339924
+    },
+    "first_passage_only": {
+      "n": 87,
+      "n_good": 85,
+      "n_failing": 2,
+      "n_contradicted": 0,
+      "false_accepts": 0,
+      "false_rejects": 36,
+      "false_accept_rate": 0.0,
+      "false_reject_rate": 0.4235294117647059,
+      "contradiction_recall": null,
+      "macro_f1": 0.27981713056339924
+    },
+    "first_two_passages": {
+      "n": 87,
+      "n_good": 85,
+      "n_failing": 2,
+      "n_contradicted": 0,
+      "false_accepts": 1,
+      "false_rejects": 23,
+      "false_accept_rate": 0.5,
+      "false_reject_rate": 0.27058823529411763,
+      "contradiction_recall": null,
+      "macro_f1": 0.311025311025311
+    },
+    "all_passages_joined": {
+      "n": 87,
+      "n_good": 85,
+      "n_failing": 2,
+      "n_contradicted": 0,
+      "false_accepts": 1,
+      "false_rejects": 27,
+      "false_accept_rate": 0.5,
+      "false_reject_rate": 0.3176470588235294,
+      "contradiction_recall": null,
+      "macro_f1": 0.2907407407407408
+    },
+    "single_sentences": {
+      "n": 87,
+      "n_good": 85,
+      "n_failing": 2,
+      "n_contradicted": 0,
+      "false_accepts": 1,
+      "false_rejects": 51,
+      "false_accept_rate": 0.5,
+      "false_reject_rate": 0.6,
+      "contradiction_recall": null,
+      "macro_f1": 0.18888888888888888
+    },
+    "without_list_rewriting": {
+      "n": 87,
+      "n_good": 85,
+      "n_failing": 2,
+      "n_contradicted": 0,
+      "false_accepts": 0,
+      "false_rejects": 36,
+      "false_accept_rate": 0.0,
+      "false_reject_rate": 0.4235294117647059,
+      "contradiction_recall": null,
+      "macro_f1": 0.27981713056339924
+    },
+    "no_temperature": {
+      "n": 87,
+      "n_good": 85,
+      "n_failing": 2,
+      "n_contradicted": 0,
+      "false_accepts": 0,
+      "false_rejects": 63,
+      "false_accept_rate": 0.0,
+      "false_reject_rate": 0.7411764705882353,
+      "contradiction_recall": null,
+      "macro_f1": 0.16484942886812046
+    }
+  }
+}

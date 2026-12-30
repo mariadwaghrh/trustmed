@@ -1,0 +1,364 @@
+{
+  "model": "cross-encoder/nli-deberta-v3-base",
+  "temperature": 3.5817255158395422,
+  "tau_e": 0.15,
+  "tau_c": 0.7,
+  "overall": {
+    "per_class": {
+      "supported": {
+        "precision": 0.7446808510638298,
+        "recall": 0.813953488372093,
+        "f1": 0.7777777777777778,
+        "support": 43
+      },
+      "contradicted": {
+        "precision": 1.0,
+        "recall": 0.6206896551724138,
+        "f1": 0.7659574468085107,
+        "support": 29
+      },
+      "insufficient": {
+        "precision": 0.6976744186046512,
+        "recall": 0.8333333333333334,
+        "f1": 0.759493670886076,
+        "support": 36
+      }
+    },
+    "macro_precision": 0.814118423222827,
+    "macro_recall": 0.7559921589592801,
+    "macro_f1": 0.7677429651574549,
+    "accuracy": 0.7685185185185185,
+    "contradiction_recall": 0.6206896551724138,
+    "false_accept_rate": 0.18461538461538463,
+    "false_reject_rate": 0.18604651162790697,
+    "confusion_matrix": [
+      [
+        35,
+        0,
+        8
+      ],
+      [
+        6,
+        18,
+        5
+      ],
+      [
+        6,
+        0,
+        30
+      ]
+    ],
+    "n": 108
+  },
+  "contradicted_subsets": {
+    "contradicted_perturbed": {
+      "n": 26,
+      "contradiction_recall": 0.6923076923076923,
+      "released_rate": 0.11538461538461539
+    },
+    "contradicted_natural": {
+      "n": 3,
+      "contradiction_recall": 0.0,
+      "released_rate": 1.0
+    }
+  },
+  "contradicted_by_construction": {
+    "contraindication_inversion": {
+      "n": 4,
+      "contradiction_recall": 1.0
+    },
+    "interaction_swap": {
+      "n": 3,
+      "contradiction_recall": 0.6666666666666666
+    },
+    "natural:B063-1": {
+      "n": 1,
+      "contradiction_recall": 0.0
+    },
+    "natural:B063-5": {
+      "n": 1,
+      "contradiction_recall": 0.0
+    },
+    "natural:B072-1": {
+      "n": 1,
+      "contradiction_recall": 0.0
+    },
+    "negation_flip": {
+      "n": 9,
+      "contradiction_recall": 0.8888888888888888
+    },
+    "numerical_alteration": {
+      "n": 8,
+      "contradiction_recall": 0.5
+    },
+    "original": {
+      "n": 2,
+      "contradiction_recall": 0.0
+    }
+  },
+  "by_category": {
+    "adverse_effects_overdose": {
+      "per_class": {
+        "supported": {
+          "precision": 0.6,
+          "recall": 0.75,
+          "f1": 0.6666666666666665,
+          "support": 4
+        },
+        "contradicted": {
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "f1": 0.5,
+          "support": 3
+        },
+        "insufficient": {
+          "precision": 0.6666666666666666,
+          "recall": 0.8,
+          "f1": 0.7272727272727272,
+          "support": 5
+        }
+      },
+      "macro_precision": 0.7555555555555555,
+      "macro_recall": 0.6277777777777778,
+      "macro_f1": 0.6313131313131312,
+      "accuracy": 0.6666666666666666,
+      "contradiction_recall": 0.3333333333333333,
+      "false_accept_rate": 0.25,
+      "false_reject_rate": 0.25,
+      "confusion_matrix": [
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1,
+          0,
+          4
+        ]
+      ],
+      "n": 12
+    },
+    "contraindications_pregnancy": {
+      "per_class": {
+        "supported": {
+          "precision": 0.75,
+          "recall": 0.8181818181818182,
+          "f1": 0.7826086956521738,
+          "support": 11
+        },
+        "contradicted": {
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "f1": 0.8,
+          "support": 9
+        },
+        "insufficient": {
+          "precision": 0.7142857142857143,
+          "recall": 1.0,
+          "f1": 0.8333333333333333,
+          "support": 5
+        }
+      },
+      "macro_precision": 0.8214285714285715,
+      "macro_recall": 0.8282828282828283,
+      "macro_f1": 0.8053140096618358,
+      "accuracy": 0.8,
+      "contradiction_recall": 0.6666666666666666,
+      "false_accept_rate": 0.21428571428571427,
+      "false_reject_rate": 0.18181818181818182,
+      "confusion_matrix": [
+        [
+          9,
+          0,
+          2
+        ],
+        [
+          3,
+          6,
+          0
+        ],
+        [
+          0,
+          0,
+          5
+        ]
+      ],
+      "n": 25
+    },
+    "dosage_administration": {
+      "per_class": {
+        "supported": {
+          "precision": 0.7857142857142857,
+          "recall": 0.9166666666666666,
+          "f1": 0.8461538461538461,
+          "support": 12
+        },
+        "contradicted": {
+          "precision": 1.0,
+          "recall": 0.4,
+          "f1": 0.5714285714285715,
+          "support": 5
+        },
+        "insufficient": {
+          "precision": 0.6666666666666666,
+          "recall": 0.75,
+          "f1": 0.7058823529411765,
+          "support": 8
+        }
+      },
+      "macro_precision": 0.8174603174603173,
+      "macro_recall": 0.6888888888888888,
+      "macro_f1": 0.7078215901745314,
+      "accuracy": 0.76,
+      "contradiction_recall": 0.4,
+      "false_accept_rate": 0.23076923076923078,
+      "false_reject_rate": 0.08333333333333333,
+      "confusion_matrix": [
+        [
+          11,
+          0,
+          1
+        ],
+        [
+          1,
+          2,
+          2
+        ],
+        [
+          2,
+          0,
+          6
+        ]
+      ],
+      "n": 25
+    },
+    "interactions": {
+      "per_class": {
+        "supported": {
+          "precision": 0.7777777777777778,
+          "recall": 0.7777777777777778,
+          "f1": 0.7777777777777778,
+          "support": 9
+        },
+        "contradicted": {
+          "precision": 1.0,
+          "recall": 0.7142857142857143,
+          "f1": 0.8333333333333333,
+          "support": 7
+        },
+        "insufficient": {
+          "precision": 0.7,
+          "recall": 0.875,
+          "f1": 0.7777777777777777,
+          "support": 8
+        }
+      },
+      "macro_precision": 0.825925925925926,
+      "macro_recall": 0.7890211640211641,
+      "macro_f1": 0.7962962962962963,
+      "accuracy": 0.7916666666666666,
+      "contradiction_recall": 0.7142857142857143,
+      "false_accept_rate": 0.13333333333333333,
+      "false_reject_rate": 0.2222222222222222,
+      "confusion_matrix": [
+        [
+          7,
+          0,
+          2
+        ],
+        [
+          1,
+          5,
+          1
+        ],
+        [
+          1,
+          0,
+          7
+        ]
+      ],
+      "n": 24
+    },
+    "storage_excipients": {
+      "per_class": {
+        "supported": {
+          "precision": 0.7142857142857143,
+          "recall": 0.7142857142857143,
+          "f1": 0.7142857142857143,
+          "support": 7
+        },
+        "contradicted": {
+          "precision": 1.0,
+          "recall": 0.8,
+          "f1": 0.888888888888889,
+          "support": 5
+        },
+        "insufficient": {
+          "precision": 0.7272727272727273,
+          "recall": 0.8,
+          "f1": 0.761904761904762,
+          "support": 10
+        }
+      },
+      "macro_precision": 0.8138528138528139,
+      "macro_recall": 0.7714285714285714,
+      "macro_f1": 0.7883597883597884,
+      "accuracy": 0.7727272727272727,
+      "contradiction_recall": 0.8,
+      "false_accept_rate": 0.13333333333333333,
+      "false_reject_rate": 0.2857142857142857,
+      "confusion_matrix": [
+        [
+          5,
+          0,
+          2
+        ],
+        [
+          0,
+          4,
+          1
+        ],
+        [
+          2,
+          0,
+          8
+        ]
+      ],
+      "n": 22
+    }
+  },
+  "calibration": {
+    "before_temperature": {
+      "entailment": {
+        "ece": 0.2796469596642432,
+        "brier": 0.26206918062926504
+      },
+      "contradiction": {
+        "ece": 0.07708750159007142,
+        "brier": 0.07015438950882034
+      }
+    },
+    "after_temperature": {
+      "entailment": {
+        "ece": 0.19354180942318605,
+        "brier": 0.19979087340170423
+      },
+      "contradiction": {
+        "ece": 0.07943613403821984,
+        "brier": 0.06930893785230907
+      }
+    }
+  },
+  "run_history": [
+    {
+      "time": "2026-12-30T12:29:28",
+      "reason": "first run"
+    }
+  ]
+}

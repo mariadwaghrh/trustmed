@@ -1,0 +1,183 @@
+{
+  "aggregation": "max",
+  "unit": "passage",
+  "made": "2026-12-30T13:55:14",
+  "rule_result": {
+    "aggregation": "top1",
+    "unit": "passage"
+  },
+  "override_reason": "No aggregation kept the dev false-reject rate at or below 25%, so the Table 5.2 rule fell back to the lowest false-accept rate, which picked top1 (FA 0/2, FR 36/85) over max (FA 1/2, FR 23/85). B dev has only 2 failing claims, so that choice rests on one claim. The team kept max, the method argued for in Section 3.10, before the test answers were judged; top1 is reported beside it on the test split as a sensitivity check. The same happened for the evidence unit: with max, single sentences gave FA 0/2 but FR 62/85, so the rule picked sentence on one claim; the team kept whole passages, which is also the only unit the running system has.",
+  "decided_by": "Maria, 2026-12-30, before the B test and Benchmark C were run",
+  "n_dev_claims": 87,
+  "table": {
+    "aggregation": {
+      "max": {
+        "n": 87,
+        "n_good": 85,
+        "n_failing": 2,
+        "n_contradicted": 0,
+        "false_accepts": 1,
+        "false_rejects": 23,
+        "false_accept_rate": 0.5,
+        "false_reject_rate": 0.27058823529411763,
+        "contradiction_recall": null,
+        "macro_f1": 0.3305613305613305
+      },
+      "top1": {
+        "n": 87,
+        "n_good": 85,
+        "n_failing": 2,
+        "n_contradicted": 0,
+        "false_accepts": 0,
+        "false_rejects": 36,
+        "false_accept_rate": 0.0,
+        "false_reject_rate": 0.4235294117647059,
+        "contradiction_recall": null,
+        "macro_f1": 0.27981713056339924
+      },
+      "top2": {
+        "n": 87,
+        "n_good": 85,
+        "n_failing": 2,
+        "n_contradicted": 0,
+        "false_accepts": 1,
+        "false_rejects": 23,
+        "false_accept_rate": 0.5,
+        "false_reject_rate": 0.27058823529411763,
+        "contradiction_recall": null,
+        "macro_f1": 0.311025311025311
+      },
+      "concat": {
+        "n": 87,
+        "n_good": 85,
+        "n_failing": 2,
+        "n_contradicted": 0,
+        "false_accepts": 1,
+        "false_rejects": 27,
+        "false_accept_rate": 0.5,
+        "false_reject_rate": 0.3176470588235294,
+        "contradiction_recall": null,
+        "macro_f1": 0.2907407407407408
+      }
+    },
+    "unit": {
+      "passage": {
+        "n": 87,
+        "n_good": 85,
+        "n_failing": 2,
+        "n_contradicted": 0,
+        "false_accepts": 1,
+        "false_rejects": 23,
+        "false_accept_rate": 0.5,
+        "false_reject_rate": 0.27058823529411763,
+        "contradiction_recall": null,
+        "macro_f1": 0.3305613305613305
+      },
+      "sentence": {
+        "n": 87,
+        "n_good": 85,
+        "n_failing": 2,
+        "n_contradicted": 0,
+        "false_accepts": 0,
+        "false_rejects": 62,
+        "false_accept_rate": 0.0,
+        "false_reject_rate": 0.7294117647058823,
+        "contradiction_recall": null,
+        "macro_f1": 0.1419753086419753
+      }
+    }
+  },
+  "from_selection": {
+    "model": "cross-encoder/nli-deberta-v3-base",
+    "temperature": 3.5817255158395422,
+    "tau_e": 0.15,
+    "tau_c": 0.7
+  },
+  "components": {
+    "full_system": {
+      "n": 87,
+      "n_good": 85,
+      "n_failing": 2,
+      "n_contradicted": 0,
+      "false_accepts": 1,
+      "false_rejects": 23,
+      "false_accept_rate": 0.5,
+      "false_reject_rate": 0.27058823529411763,
+      "contradiction_recall": null,
+      "macro_f1": 0.3305613305613305
+    },
+    "first_passage_only": {
+      "n": 87,
+      "n_good": 85,
+      "n_failing": 2,
+      "n_contradicted": 0,
+      "false_accepts": 0,
+      "false_rejects": 36,
+      "false_accept_rate": 0.0,
+      "false_reject_rate": 0.4235294117647059,
+      "contradiction_recall": null,
+      "macro_f1": 0.27981713056339924
+    },
+    "first_two_passages": {
+      "n": 87,
+      "n_good": 85,
+      "n_failing": 2,
+      "n_contradicted": 0,
+      "false_accepts": 1,
+      "false_rejects": 23,
+      "false_accept_rate": 0.5,
+      "false_reject_rate": 0.27058823529411763,
+      "contradiction_recall": null,
+      "macro_f1": 0.311025311025311
+    },
+    "all_passages_joined": {
+      "n": 87,
+      "n_good": 85,
+      "n_failing": 2,
+      "n_contradicted": 0,
+      "false_accepts": 1,
+      "false_rejects": 27,
+      "false_accept_rate": 0.5,
+      "false_reject_rate": 0.3176470588235294,
+      "contradiction_recall": null,
+      "macro_f1": 0.2907407407407408
+    },
+    "single_sentences": {
+      "n": 87,
+      "n_good": 85,
+      "n_failing": 2,
+      "n_contradicted": 0,
+      "false_accepts": 0,
+      "false_rejects": 62,
+      "false_accept_rate": 0.0,
+      "false_reject_rate": 0.7294117647058823,
+      "contradiction_recall": null,
+      "macro_f1": 0.1419753086419753
+    },
+    "without_list_rewriting": {
+      "n": 87,
+      "n_good": 85,
+      "n_failing": 2,
+      "n_contradicted": 0,
+      "false_accepts": 1,
+      "false_rejects": 23,
+      "false_accept_rate": 0.5,
+      "false_reject_rate": 0.27058823529411763,
+      "contradiction_recall": null,
+      "macro_f1": 0.3305613305613305
+    },
+    "no_temperature": {
+      "n": 87,
+      "n_good": 85,
+      "n_failing": 2,
+      "n_contradicted": 0,
+      "false_accepts": 0,
+      "false_rejects": 64,
+      "false_accept_rate": 0.0,
+      "false_reject_rate": 0.7529411764705882,
+      "contradiction_recall": null,
+      "macro_f1": 0.15676682972280456
+    }
+  },
+  "rule_result_unit_given_max": "sentence"
+}

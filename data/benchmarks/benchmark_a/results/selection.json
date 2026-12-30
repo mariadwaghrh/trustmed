@@ -1,0 +1,112 @@
+{
+  "model_key": "base",
+  "model": "cross-encoder/nli-deberta-v3-base",
+  "checkpoint_reason": "base checkpoint within latency limit (default choice, §3.7)",
+  "checkpoints": {
+    "base": {
+      "median_latency_sec": 0.6729,
+      "dev_macro_f1_argmax": 0.7339379011792805,
+      "within_latency_limit": true
+    },
+    "small": {
+      "median_latency_sec": 0.3314,
+      "dev_macro_f1_argmax": 0.647152642232343,
+      "within_latency_limit": true
+    }
+  },
+  "temperature": 3.5817255158395422,
+  "tau_e": 0.15,
+  "tau_c": 0.7,
+  "fr_ceiling": 0.25,
+  "dev_operating_point": {
+    "tau_e": 0.15,
+    "tau_c": 0.7,
+    "false_accept_rate": 0.0851063829787234,
+    "false_reject_rate": 0.2459016393442623,
+    "contradiction_recall": 0.8055555555555556,
+    "macro_f1": 0.8061191626409018
+  },
+  "cv": [
+    {
+      "fold": "0",
+      "temperature": 3.504,
+      "tau_e": 0.1,
+      "tau_c": 0.1,
+      "held_out_false_accept": 0.06666666666666667,
+      "held_out_false_reject": 0.36363636363636365,
+      "held_out_contradiction_recall": 1.0,
+      "held_out_macro_f1": 0.7345029239766081,
+      "n_held_out": 26,
+      "feasible": true
+    },
+    {
+      "fold": "1",
+      "temperature": 3.706,
+      "tau_e": 0.1,
+      "tau_c": 0.1,
+      "held_out_false_accept": 0.125,
+      "held_out_false_reject": 0.3,
+      "held_out_contradiction_recall": 1.0,
+      "held_out_macro_f1": 0.6092503987240829,
+      "n_held_out": 26,
+      "feasible": true
+    },
+    {
+      "fold": "2",
+      "temperature": 3.493,
+      "tau_e": 0.15,
+      "tau_c": 0.1,
+      "held_out_false_accept": 0.1111111111111111,
+      "held_out_false_reject": 0.5384615384615384,
+      "held_out_contradiction_recall": 1.0,
+      "held_out_macro_f1": 0.5825396825396826,
+      "n_held_out": 31,
+      "feasible": true
+    },
+    {
+      "fold": "3",
+      "temperature": 3.535,
+      "tau_e": 0.15,
+      "tau_c": 0.7,
+      "held_out_false_accept": 0.08333333333333333,
+      "held_out_false_reject": 0.36363636363636365,
+      "held_out_contradiction_recall": 0.8571428571428571,
+      "held_out_macro_f1": 0.7968253968253968,
+      "n_held_out": 35,
+      "feasible": true
+    },
+    {
+      "fold": "4",
+      "temperature": 3.684,
+      "tau_e": 0.1,
+      "tau_c": 0.15,
+      "held_out_false_accept": 0.09523809523809523,
+      "held_out_false_reject": 0.0625,
+      "held_out_contradiction_recall": 0.875,
+      "held_out_macro_f1": 0.7910685805422647,
+      "n_held_out": 37,
+      "feasible": true
+    }
+  ],
+  "dev_calibration_before": {
+    "entailment": {
+      "ece": 0.21622679505489928,
+      "brier": 0.20988218871613576
+    },
+    "contradiction": {
+      "ece": 0.07297173497112072,
+      "brier": 0.06823965188088113
+    }
+  },
+  "dev_calibration_after": {
+    "entailment": {
+      "ece": 0.17229917606389553,
+      "brier": 0.1682001649291243
+    },
+    "contradiction": {
+      "ece": 0.07522106332160847,
+      "brier": 0.062082352595335566
+    }
+  },
+  "n_dev": 155
+}

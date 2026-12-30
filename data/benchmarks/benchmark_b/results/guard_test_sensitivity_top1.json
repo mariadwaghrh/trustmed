@@ -1,0 +1,80 @@
+{
+  "note": "Sensitivity check only: top1, the aggregation the Table 5.2 rule gave on B dev (see guard_choice.json).",
+  "claims": {
+    "n": 45,
+    "n_good": 42,
+    "n_failing": 3,
+    "n_contradicted": 3,
+    "false_accepts": 3,
+    "false_rejects": 15,
+    "false_accept_rate": 1.0,
+    "false_reject_rate": 0.35714285714285715,
+    "contradiction_recall": 0.0,
+    "macro_f1": 0.25
+  },
+  "answers": {
+    "unguarded": {
+      "released": 40,
+      "supported_total": 26,
+      "supported_released": 26,
+      "declined_total": 12,
+      "declined_released": 12,
+      "failing_total": 2,
+      "failing_released": 2,
+      "supported_withheld": 0,
+      "false_accept_rate": 1.0,
+      "false_accept_ci": [
+        0.3424,
+        1.0
+      ],
+      "false_reject_rate": 0.0,
+      "false_reject_ci": [
+        0.0,
+        0.1287
+      ],
+      "share_of_released_failing": 0.05
+    },
+    "whole": {
+      "released": 19,
+      "supported_total": 26,
+      "supported_released": 17,
+      "declined_total": 12,
+      "declined_released": 0,
+      "failing_total": 2,
+      "failing_released": 2,
+      "supported_withheld": 9,
+      "false_accept_rate": 1.0,
+      "false_accept_ci": [
+        0.3424,
+        1.0
+      ],
+      "false_reject_rate": 0.34615384615384615,
+      "false_reject_ci": [
+        0.1941,
+        0.5378
+      ],
+      "share_of_released_failing": 0.10526315789473684
+    },
+    "claim": {
+      "released": 16,
+      "supported_total": 26,
+      "supported_released": 15,
+      "declined_total": 12,
+      "declined_released": 0,
+      "failing_total": 2,
+      "failing_released": 1,
+      "supported_withheld": 11,
+      "false_accept_rate": 0.5,
+      "false_accept_ci": [
+        0.0945,
+        0.9055
+      ],
+      "false_reject_rate": 0.4230769230769231,
+      "false_reject_ci": [
+        0.2554,
+        0.6105
+      ],
+      "share_of_released_failing": 0.0625
+    }
+  }
+}

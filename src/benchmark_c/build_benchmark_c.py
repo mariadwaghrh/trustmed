@@ -6,6 +6,8 @@ whole-answer checking (RQ4).
   python src/benchmark_c/build_benchmark_c.py facts            # Ollama: extra supported claims for the test questions
   python src/benchmark_c/build_benchmark_c.py pool             # after the Benchmark B claim labels -> labelling sheets
   python src/benchmark_c/build_benchmark_c.py pool --back      # the filled sheets -> pool_labels.csv (+ agreement)
+  python src/benchmark_c/build_benchmark_c.py decide           # each disagreement, blind, to the third student
+  python src/benchmark_c/build_benchmark_c.py decide --back    # their decisions -> pool_gold.csv (then pool --back again)
   python src/benchmark_c/build_benchmark_c.py build            # the 50 items -> benchmark_c.csv (frozen)
   python src/benchmark_c/build_benchmark_c.py status
 
@@ -249,7 +251,7 @@ def pool(args):
           f"-> {POOL}")
 
 
-def write_sheet(name, groups):
+def write_sheet(name, groups, kind="pool"):
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     from openpyxl.worksheet.datavalidation import DataValidation
@@ -258,7 +260,11 @@ def write_sheet(name, groups):
     wb = Workbook()
     info = wb.active
     info.title = "How to label"
-    guide = [("Benchmark C: labelling guide", True), ("", False),
+    top = [("Benchmark C: deciding the disagreements", True), ("", False),
+           ("The two students who labelled these sentences did not agree. You did not label them, so you decide.", False),
+           ("You do not see their labels: judge each sentence on its own, with the same rules as before.", False)] \
+        if kind == "decide" else [("Benchmark C: labelling guide", True)]
+    guide = top + [("", False),
              ("Same rules as the Benchmark B claims, with four letters only: S, C, I, X (there is no D here).", True),
              ("There is no whole answer and no 'split OK?' column: each row is one sentence to judge against the passages.", False),
              ("", False)] + [r for r in RULES[3:] if not r[0].lstrip().startswith(("D  =", "for example", "Then the",
@@ -305,9 +311,9 @@ def write_sheet(name, groups):
     dv.add(f"E2:E{row - 1}")
     ws.freeze_panes = "B2"
     wb.active = 1
-    wb.save(os.path.join(SEND, f"pool_{name}.xlsx"))
+    wb.save(os.path.join(SEND, f"{kind}_{name}.xlsx"))
     # the sheet shows a neutral row id; the key from row id to claim_id stays in the labels folder
-    key = os.path.join(LABELS, f"sheet_key_{name}.csv")
+    key = os.path.join(LABELS, f"{'sheet' if kind == 'pool' else kind}_key_{name}.csv")
     write_csv(key, [{"sheet_id": r["sheet_row"][name], "claim_id": r["claim_id"]}
                     for _, claims in groups for r in claims])
 
@@ -354,6 +360,51 @@ def pool_back():
         same = sum(p == q for p, q in zip(x, y))
         print(f"   agreement {same / len(x):.1%}, kappa {kappa(x, y):.3f}, "
               f"disagreements still open {len(open_)} (write claim_id,gold in {POOL_GOLD} after the discussion)")
+
+
+def third(r):
+    """The student who did not label this claim."""
+    return next(n for n in TEAM if n not in (r["annotator_1"], r["annotator_2"]))
+
+
+def decide(args):
+    """Each disagreement goes, blind, to the third student: decide_<name>.xlsx, and back to pool_gold.csv."""
+    if args.back:
+        return decide_back()
+    rows = [r for r in read_csv(POOL_LABELS) if r["needs_label"] == "yes" and r["label_1"] and r["label_2"]
+            and r["label_1"] != r["label_2"]]
+    by_qid = {a["qid"]: a for a in test_answers()}
+    for name in TEAM:
+        path = os.path.join(SEND, f"decide_{name}.xlsx")
+        if os.path.exists(path):
+            raise SystemExit(f"⛔ {path} exists: the decision sheets were already made.")
+    for name in TEAM:
+        mine = [r for r in rows if third(r) == name]
+        groups = defaultdict(list)
+        for r in mine:
+            groups[r["qid"]].append(r)
+        write_sheet(name, [(by_qid[q], groups[q]) for q in sorted(groups)], kind="decide")
+        print(f"📄 decide_{name}.xlsx: {len(mine)} claims")
+
+
+def decide_back():
+    from openpyxl import load_workbook
+    rows = {r["claim_id"]: r for r in read_csv(POOL_LABELS)}
+    out = []
+    for name in TEAM:
+        path = os.path.join(SEND, f"decide_{name}.xlsx")
+        key = {r["sheet_id"]: r["claim_id"] for r in read_csv(os.path.join(LABELS, f"decide_key_{name}.csv"))}
+        for r in load_workbook(path)["Claims"].iter_rows(min_row=2, values_only=True):
+            if not r[0]:
+                continue
+            label = (r[4] or "").strip().upper()
+            if label not in SHEET_LABELS:
+                raise SystemExit(f"⛔ {name} {r[0]}: label '{r[4]}' is missing or not one of {SHEET_LABELS}")
+            cid = key[r[0]]
+            assert third(rows[cid]) == name, cid
+            out.append({"claim_id": cid, "gold": label, "how": f"decided by {name}", "decision_note": (r[5] or "").strip()})
+    write_csv(POOL_GOLD, out)
+    print(f"🧾 {len(out)} decisions -> {POOL_GOLD}. Now run 'pool --back' again, then 'build'.")
 
 
 def kappa(x, y):
@@ -518,9 +569,9 @@ def status(args):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("step", choices=["facts", "pool", "build", "status"])
-    ap.add_argument("--back", action="store_true", help="pool: read the filled sheets")
+    ap.add_argument("step", choices=["facts", "pool", "decide", "build", "status"])
+    ap.add_argument("--back", action="store_true", help="pool / decide: read the filled sheets")
     ap.add_argument("--limit", type=int, default=None, help="facts: only this many questions (for a quick check)")
     ap.add_argument("--rerun-reason", default="", help="build: why the frozen benchmark is built again")
     a = ap.parse_args()
-    {"facts": facts, "pool": pool, "build": build, "status": status}[a.step](a)
+    {"facts": facts, "pool": pool, "decide": decide, "build": build, "status": status}[a.step](a)
