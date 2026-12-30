@@ -1,192 +1,191 @@
-<div align="center">
+# TrustMed
 
-# ✅ TrustMed
+Offline question answering over 40 English medication leaflets, built on retrieval-augmented generation (RAG). Before an answer reaches the user, it is split into atomic claims. Each claim is checked against the leaflet text with a natural language inference (NLI) cross-encoder, and only then is the answer shown.
 
-**نظام أسئلة وأجوبة عن نشرات الأدوية، بيشتغل offline، وبيفحص كل جملة بالجواب مقابل النشرة قبل ما توصل للمستخدم**
+Graduation project, Faculty of Artificial Intelligence, Al-Balqa Applied University, 2026/2027.
 
-`Offline RAG` · `Llama 3.2 3B` · `pgvector` · `DeBERTa-v3 NLI guardrail` · `40 leaflets` · `CPU only`
+<p align="center">
+  <img src="explanation/trustmed_chat_demo.gif" alt="TrustMed demo: several questions in one chat" width="760">
+</p>
 
-<img src="explanation/results_poster_final_ar.png" alt="TrustMed: بطاقة الثقة" width="560">
-
-مشروع تخرج · جامعة البلقاء التطبيقية · كلية الذكاء الاصطناعي · 2026/2027
-
-</div>
-
----
-
-## 🎬 شوفه شغّال
-
-<div align="center">
-
-<img src="explanation/trustmed_chat_demo.gif" alt="TrustMed demo: several questions in one chat" width="760">
-
-</div>
-
-بنفس الشات: تحية ← سؤال جرعة مع مصدره ← الأدلة ← سؤال متابعة ← سؤال بالعربي ← تحذير طوارئ ← جزء ما انفحص بيطلع **بكلمات النشرة نفسها** ← صفحة النشرة.
-
-| الفيديو | شو فيه |
+| Video | What it shows |
 |---|---|
-| [`trustmed_chat_demo.mp4`](explanation/trustmed_chat_demo.mp4) | الـ demo كامل (دقيقتين، بدون صوت) |
-| [`trustmed_results_video.mp4`](explanation/trustmed_results_video.mp4) | كيف بيشتغل + كل النتائج (3:20، صوت إنجليزي + ترجمة) |
+| [`trustmed_chat_demo.mp4`](explanation/trustmed_chat_demo.mp4) | One chat with several questions (2 min, no sound) |
+| [`trustmed_results_video.mp4`](explanation/trustmed_results_video.mp4) | How the system works and all test results (3:20, English voice and captions) |
 
----
+The results poster is in [`explanation/results_poster_final.png`](explanation/results_poster_final.png) (Arabic: [`results_poster_final_ar.png`](explanation/results_poster_final_ar.png)). The thesis is in [`docs/TrustMed_Thesis_Chapters_1_to_6.pdf`](docs/TrustMed_Thesis_Chapters_1_to_6.pdf).
 
-## 🎯 النتائج باختصار
+## Results
 
-كلها على **بيانات test** انستخدمت **مرة وحدة**، بعد ما كل الإعدادات انقفلت (Chapter 5).
+All numbers come from test data that was used once, after every setting had been fixed on development data (Chapter 5).
 
-| شو قسنا | النتيجة |
+| Measure | Result |
 |---|---|
-| الأجوبة الغلط اللي انوقفت (Benchmark B، 40 سؤال) | **2 من 2** (بدون الحارس طلعوا الثنتين) |
-| الحكم على الجمل (Benchmark A، 108 جملة) | **macro-F1 0.77**، accuracy 77% |
-| الأغلاط المخبّاية بجواب طويل (Benchmark C) | **17 من 22** جملة جملة، مقابل **10** للجواب كله |
-| المقطع الصح ضمن أول 5 (Recall@5) | **84%** |
-| الأجوبة الصح اللي طلعت كاملة | **18 من 26** (إذا مش متأكد بيعرض كلمات النشرة بدل ما يخمّن) |
-| المصادر (كل الـ 24 جملة اللي طلعت، انفحصت باليد) | النشرة صح **24/24**، القسم صح **22/24**، المقطع بيقول الجملة **18/24** |
-| ⚠️ stress test: الموديل جاوب **من ذاكرته بدون نشرة** | **40 من 88** جملة غلط عدّت (45%)، مقابل 18.5% بـ Benchmark A |
-| الوقت للجواب على اللابتوب | حوالي **52 ثانية** (48 كتابة + 4 فحص) |
+| Retrieval: a gold passage among the top 5 (Benchmark B, 32 answerable test questions) | Recall@5 0.844, MRR@8 0.709 |
+| Claim judgement (Benchmark A, 108 test pairs) | macro-F1 0.768, accuracy 76.9% |
+| Contradicted claims (Benchmark A) | precision 1.00, recall 0.62 (18 of 29) |
+| Failing claims released (Benchmark A) | 12 of 65 (18.5%) |
+| Failing answers released (Benchmark B, 40 test questions) | 0 of 2 (2 of 2 without the guardrail) |
+| Fully supported answers released (Benchmark B) | 18 of 26 (69%) |
+| Failing answers detected (Benchmark C, 47 answers) | 17 of 22 claim by claim, 10 of 22 for the whole answer |
+| Citations of the 24 released claims | right leaflet 24, right section 22, passage states the claim 18 |
+| Stress test: claims written without passages (107 claims) | 40 of 88 failing claims released (45.5%) |
+| Time per answer on the laptop (CPU) | about 52 s (about 48 s writing, 4 s checking) |
 
-> **الـ stress test مش أداء النظام الحقيقي:** TrustMed بيقرأ النشرة قبل ما يجاوب، وأجوبته الحقيقية كان فيها 5 جمل غلط بس من 186. بس بيبيّن إنه الغلطات الطبيعية أصعب بكتير على موديل الـ NLI، والخطوة الجاية موديل NLI طبي.
+The stress test is not the behaviour of the system. In TrustMed the generator reads the passages, and its 100 Benchmark B answers held only 5 failing claims in 186. The test shows that errors the generator makes by itself are much harder for the NLI model than the constructed errors of Benchmark A.
 
----
-
-## ⚙️ كيف بيشتغل
+## Project structure
 
 ```
-السؤال ──► 1. البحث ──► 2. كتابة مسودة ──► 3. تقسيم لجمل + فحص NLI ──► 4. يطلع الجواب أو يسكت
-           pgvector        Llama 3.2 3B        DeBERTa-v3 لكل جملة          كل الجمل S؟
-           k = 5           temp 0, seed 42     T = 3.58                     آه ← الجواب + المصادر
-                                               τe = 0.15, τc = 0.70         لأ ← "راجع الصيدلاني"
+Trustmed/
+├── data/
+│   ├── medical/
+│   │   ├── raw/                     # the 40 leaflet PDFs and manifest.csv (§3.3)
+│   │   └── processed/               # output of ingestion.py: chunks (JSON) and the check report
+│   └── benchmarks/
+│       ├── benchmark_a/             # 263 claim-evidence pairs, labels, dev/test split, results
+│       ├── benchmark_b/             # 100 questions, answers, claim labels, natural set, citations, results
+│       ├── benchmark_c/             # 47 answers with more than one claim, results
+│       ├── smoke_test_questions.csv # 10 fixed questions for the smoke test
+│       └── retrieval_pilot_*.csv    # 20 pilot questions and their results
+├── src/
+│   ├── helpers/config.py            # paths, models, chunk size, k, temperature, thresholds
+│   ├── build_corpus.py              # builds the 40-leaflet corpus (40 active substances, 32 classes)
+│   ├── ingestion.py                 # reads PDFs, splits them into six sections, handles tables, chunks the text
+│   ├── populate_postgres.py         # embeddings (all-MiniLM-L6-v2), PostgreSQL + pgvector, HNSW index
+│   ├── inspect_postgres.py          # inspects what was stored in the database
+│   ├── retrieval.py                 # fetches the top-k passages (k = 5)
+│   ├── retrieval_check.py           # retrieval metrics: Hit@k, MRR
+│   ├── generate.py                  # Llama 3.2 3B through Ollama (temperature 0, seed 42, constrained prompt)
+│   ├── guardrail.py                 # claim splitting (spaCy), DeBERTa-v3 NLI scoring, per-claim status, release
+│   ├── smoke_test.py                # quick check after every change (not an evaluation)
+│   ├── benchmark_a/                 # building, labelling and scoring Benchmark A (evaluate/ holds the scoring)
+│   ├── benchmark_b/                 # Benchmark B, claim labels, natural set, citation and error sheets
+│   ├── benchmark_c/                 # building and scoring Benchmark C
+│   └── ui/                          # web interface: app.py (server), medicine_check.py, leaflet_page.py, static/
+├── docs/                            # thesis (Word and PDF), labelling guides, extraction checks (§3.4)
+├── explanation/                     # posters, videos, figures and explainers for the team
+├── notebooks/                       # experiment notebooks
+├── requirements.txt
+└── README.md
 ```
 
-| الحالة | الشرط |
+## Setup
+
+1. Install the Python dependencies:
+   ```
+   conda activate trustmed_env
+   pip install -r requirements.txt
+   python -m spacy download en_core_web_sm
+   ```
+2. Start Ollama and pull the local model:
+   ```
+   ollama pull llama3.2:3b
+   ```
+3. Run PostgreSQL with the pgvector extension. In this project it runs inside WSL. The database name, user and port are set in `src/helpers/config.py`.
+4. The 40 leaflet PDFs are in `data/medical/raw/`, with their URLs and SHA-256 checksums in `manifest.csv`. The leaflets belong to their publishers on the electronic Medicines Compendium, so the repository must stay private.
+
+## Running the system
+
+Build the database once:
+
+```
+python src/build_corpus.py        # the 40 leaflets and the manifest
+python src/ingestion.py           # extract the text: six sections, 1,060 chunks
+python src/populate_postgres.py   # compute embeddings and store them in pgvector
+python src/retrieval_check.py     # check retrieval quality
+```
+
+Start the interface:
+
+```
+python src/ui/app.py              # http://127.0.0.1:8600
+```
+
+Loading the models takes about a minute. The page works like a chat: each question and its answer appear one under the other, and every released sentence has a citation that opens the leaflet page with the passage highlighted. The interface must not be tried on Benchmark B questions.
+
+After every code change, run the smoke test:
+
+```
+python src/smoke_test.py --fast            # retrieval only, a few seconds
+python src/smoke_test.py                   # full run, about 5 minutes
+python src/smoke_test.py --save-baseline   # when the change was intended
+```
+
+## How an answer is released
+
+Each claim gets one of three statuses, from the NLI scores after temperature scaling (T = 3.58) and the maximum over the 5 passages:
+
+| Status | Rule |
 |---|---|
-| 🔴 Contradicted | contradiction ≥ 0.70 |
-| 🟢 Supported | entailment ≥ 0.15 |
-| 🟡 Insufficient | غير هيك |
+| Contradicted | contradiction ≥ τc = 0.70 |
+| Supported | otherwise, entailment ≥ τe = 0.15 |
+| Insufficiently supported | otherwise |
 
-الجواب بيطلع **بس إذا كل جملة فيه Supported**. الأرقام بـ `src/helpers/config.py`.
+An answer is released only if every claim is Supported (Table 3.5). Otherwise it is withheld, and this is what every benchmark measures. The thresholds were chosen on the Benchmark A development split, to lower the false-accept rate while keeping the false-reject rate at or below 25% (§3.12).
 
----
+The interface shows a withheld answer in three ways:
 
-## 🚀 التشغيل
+| Case | What the user sees |
+|---|---|
+| A claim is contradicted | The abstention message and the closest passage of the leaflet. Nothing of the draft. |
+| No claim is supported | The abstention message, a note that the answer was not found in the leaflet, and the closest passage. |
+| Some claims supported, none contradicted | The supported sentences with their citations. In place of each other sentence, the leaflet's own passage in yellow, with the shared words highlighted. |
 
-```
-conda activate trustmed_env        # الـ python العادي ما فيه psycopg2
-python src/ui/app.py               # الواجهة: http://127.0.0.1:8600
-```
+Greetings are answered without a search. Questions in Arabic script get a fixed reply that the system reads English only, because the NLI model cannot judge Arabic text. Questions that mention a warning sign, such as chest pain, show an emergency notice first.
 
-بدها **Ollama** شغّال و**PostgreSQL** بالـ WSL. أول مرة بتاخد حوالي دقيقة لتحمّل الموديلات.
-الواجهة زي الـ chat: كل سؤال وجوابه تحت بعض، وكل جواب فيه المصدر وصفحة النشرة ملوّنة.
-⚠️ ما بنجرّب عليها أسئلة Benchmark B.
+## Benchmarks
 
-<details>
-<summary><b>بناء قاعدة البيانات من الأول</b></summary>
-
-```
-python src/build_corpus.py         # الـ 40 نشرة: 40 مادة فعالة، 32 فئة
-python src/ingestion.py            # قراءة الـ PDF، الأقسام الستة، 1,060 chunk
-python src/populate_postgres.py    # embeddings + pgvector + HNSW
-python src/retrieval_check.py      # فحص البحث
-```
-</details>
-
-<details>
-<summary><b>فحص سريع بعد كل تعديل (smoke test)</b></summary>
-
-10 أسئلة ثابتة (7 إلهم جواب و3 لأ)، وبيحكي شو تغيّر عن الـ baseline. مش تقييم، وما بيطلع منه أرقام للتقرير.
-
-```
-python src/smoke_test.py --fast            # البحث بس، ثواني
-python src/smoke_test.py                   # كامل، حوالي 5 دقايق
-python src/smoke_test.py --save-baseline   # إذا التغيير مقصود
-```
-</details>
-
----
-
-## 🧪 الـ Benchmarks
-
-| | شو فيه | الحجم | مين صنّفه |
+| | What it holds | Size | Labelled by |
 |---|---|---|---|
-| **A** | جملة + مقطع: S / C / I | 263 زوج (155 dev، 108 test) | طالبتين لكل زوج + جولة تانية، kappa ≥ 0.70 |
-| **B** | أسئلة للنظام كامل | 100 سؤال (60 dev، 40 test) | طالبتين لكل جملة، kappa 0.73 |
-| **Natural set** | جمل الموديل من ذاكرته (stress test) | 107 جملة من 40 سؤال test | طالبتين + التالتة بتقرر، kappa 0.72 |
-| **Citations** | هل المصدر اللي بيطلع صح؟ | 24 جملة (كل اللي طلع) | حلا ولين + ماريا بتقرر |
-| **C** | أجوبة فيها أكتر من جملة | 47 جواب | طالبتين + التالتة بتقرر |
+| A | claim and passage: S / C / I | 263 pairs (155 dev, 108 test) | two students per pair and a second round, kappa 0.865 |
+| B | questions for the whole system | 100 questions (60 dev, 40 test) | two students per claim, kappa 0.73 |
+| C | answers with more than one claim | 47 answers | two students, the third decides |
+| Natural set | claims written without passages (stress test) | 107 claims from the 40 test questions | two students, the third decides, kappa 0.72 |
+| Citations | is the shown source right? | the 24 released claims | two students, the third decides |
 
-<details>
-<summary><b>Benchmark A</b> (§3.5.1، RQ1 + RQ3)</summary>
+No AI tool was used for labelling. Test files are used once: the scripts refuse a second run unless `--rerun-reason "..."` is given, and the reason is logged.
+
+### Benchmark A (§3.5.1, RQ1 and RQ3)
+
+The labelling guideline is in [docs/annotation/benchmark_a_guideline.md](docs/annotation/benchmark_a_guideline.md).
 
 ```
-python src/benchmark_a/select_evidence.py      # 1. نكتب claim لكل مقطع
-python src/benchmark_a/build_candidates.py     # 2. نختار حسب Table 3.3
-python src/benchmark_a/make_sheets.py          # 3. أوراق تصنيف عمياء
-python src/benchmark_a/agreement.py            # 4. kappa، نقاش، حَكَم
-python src/benchmark_a/split.py                # 5. dev / test + 5 folds
-python src/benchmark_a/natural_errors.py sheets|back   # الأخطاء الطبيعية (A261 لـ A263)
+python src/benchmark_a/select_evidence.py              # 1. drafting_sheet.csv: a claim for each chunk
+python src/benchmark_a/build_candidates.py             # 2. candidates.csv: choose following Table 3.3
+python src/benchmark_a/make_sheets.py                  # 3. blind labelling sheets, two students per pair
+python src/benchmark_a/agreement.py                    # 4. kappa, discussion, adjudication, benchmark_a_final.csv
+python src/benchmark_a/split.py                        # 5. dev/test split by leaflet, plus 5 folds
+python src/benchmark_a/natural_errors.py sheets|back   # natural errors from the Benchmark B answers
 
-python src/benchmark_a/evaluate/score_pairs.py --model base
-python src/benchmark_a/evaluate/select_on_dev.py   # على الـ dev بس: T، τe، τc
-python src/benchmark_a/evaluate/final_test.py      # الـ test مرة وحدة
+python src/benchmark_a/evaluate/score_pairs.py --model base   # NLI scores for each pair
+python src/benchmark_a/evaluate/select_on_dev.py              # dev only: checkpoint, T, τe and τc, 5-fold CV
+python src/benchmark_a/evaluate/final_test.py                 # test split, run once
 ```
-</details>
 
-<details>
-<summary><b>Benchmark B</b> (§3.5.2، RQ2 + RQ5 + RQ6)</summary>
+### Benchmark B (§3.5.2, RQ2, RQ5 and RQ6)
 
 ```
 python src/benchmark_b/build_benchmark_b.py
 python src/benchmark_b/make_review_sheet.py [--back]
-python src/benchmark_b/run_benchmark_b.py decide      # على الـ dev: الفهرس، الـ embedding، k
-python src/benchmark_b/run_benchmark_b.py generate    # أجوبة الـ 100 سؤال بدون حارس
-python src/benchmark_b/claim_sheets.py                # تصنيف الجمل
+python src/benchmark_b/run_benchmark_b.py decide            # dev only: index, embedding, k
+python src/benchmark_b/run_benchmark_b.py generate          # answers to the 100 questions without the guardrail
+python src/benchmark_b/claim_sheets.py [--back]             # claim labels
 python src/benchmark_b/guard_benchmark_b.py score|test
-python src/benchmark_b/natural_set.py                 # مجموعة الأخطاء الطبيعية الإضافية
-python src/benchmark_b/citation_sheets.py [--back|--final]   # هل المصدر صح؟ (Table 5.17)
-python src/benchmark_b/error_sheet.py [--back]               # تحليل الأخطاء (Table 5.23)
+python src/benchmark_b/natural_set.py generate|sheets|back|decide|final|score   # stress test
+python src/benchmark_b/citation_sheets.py [--back|--final]  # citation correctness (Table 5.17)
+python src/benchmark_b/error_sheet.py [--back]              # error analysis
 ```
-</details>
 
-<details>
-<summary><b>Benchmark C</b> (§3.5.3، RQ4)</summary>
+### Benchmark C (§3.5.3, RQ4)
 
 ```
 python src/benchmark_c/build_benchmark_c.py facts|pool|decide|build
-python src/benchmark_c/score_benchmark_c.py           # مرة وحدة
-```
-</details>
-
-🔒 **ملفات الـ test بتنستخدم مرة وحدة:** السكريبتات بترفض تنشغّل مرة تانية إلا مع `--rerun-reason`، وبتسجّل السبب.
-
----
-
-## 📁 ترتيب المشروع
-
-```
-trustmed/
-├── data/
-│   ├── medical/raw/          # الـ 40 نشرة (PDF) + manifest.csv (روابط + SHA-256)
-│   ├── medical/processed/    # الـ chunks + تقرير الفحص
-│   └── benchmarks/           # A، B، C + النتائج
-├── src/
-│   ├── helpers/config.py     # كل الإعدادات (المسارات، الموديلات، k، العتبات)
-│   ├── ingestion.py · populate_postgres.py · retrieval.py     # Stage A + B
-│   ├── generate.py                                            # Llama 3.2 عبر Ollama
-│   ├── guardrail.py                                           # Stage C: الجمل + NLI + القاعدة
-│   ├── benchmark_a/ · benchmark_b/ · benchmark_c/             # بناء وتقييم
-│   ├── ui/                   # app.py + medicine_check.py + leaflet_page.py + static/
-│   └── smoke_test.py
-├── docs/                     # التقرير (Chapters 1 لـ 6) + الـ validation + الـ annotation
-├── explanation/              # شروحات للفريق + الإعلانات (مش جزء من النظام)
-└── demo_site/                # نسخة عرض بالأجوبة المحفوظة (python src/ui/build_demo.py)
+python src/benchmark_c/score_benchmark_c.py                 # run once
 ```
 
----
+## Notes
 
-## 📝 ملاحظات
-
-- 🔐 **الـ repo لازم يضل خاص:** حقوق النشرات لأصحابها (emc).
-- 🗄️ الداتابيس مش بالمشروع: PostgreSQL + pgvector جوّا WSL.
-- 🧹 قبل الـ NLI كل جملة بتنظّف (`ClaimDecomposer`): بتنشال "According to Passage 2"، وجملة الأمر بتصير خبرية ("Store below 30°C" ← "You should store it below 30°C")، لأنه الـ NLI بيعطي الأمر entailment ≈ 0. الجملة الأصلية هي اللي بتنعرض، والنشرة ما بتتغيّر.
-- 🧑‍⚕️ النظام prototype بحثي: ما بيشخّص ولا بيوصف علاج، ومش بديل عن الصيدلاني أو الدكتور.
+- Before NLI, each claim is cleaned (`ClaimDecomposer`): "According to Passage 2" is removed, and an instruction is turned into a statement ("Store below 30°C" becomes "You should store it below 30°C"), because NLI gives an instruction an entailment of almost 0. The original sentence is the one shown, and the leaflet text is never changed.
+- The guardrail checks whether an answer is supported by the leaflet (faithfulness). It does not check clinical correctness, and there has been no clinical review of the system.
+- The system is a research prototype. It does not diagnose disease, prescribe treatment, or replace a pharmacist or doctor.
