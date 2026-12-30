@@ -1,0 +1,64 @@
+{
+  "made": "2026-12-30T19:52:22",
+  "rerun_reason": null,
+  "settings": {
+    "model": "cross-encoder/nli-deberta-v3-base",
+    "temperature": 3.5817255158395422,
+    "tau_e": 0.15,
+    "tau_c": 0.7,
+    "aggregation": "max",
+    "unit": "passage"
+  },
+  "n_claims": 107,
+  "by_gold": {
+    "S": {
+      "n": 15,
+      "withheld": 4,
+      "called_contradicted": 1
+    },
+    "C": {
+      "n": 8,
+      "withheld": 6,
+      "called_contradicted": 1
+    },
+    "I": {
+      "n": 80,
+      "withheld": 42,
+      "called_contradicted": 2
+    },
+    "D": {
+      "n": 2,
+      "withheld": 2,
+      "called_contradicted": 2
+    },
+    "X": {
+      "n": 2,
+      "withheld": 0,
+      "called_contradicted": 0
+    }
+  },
+  "failing": {
+    "n": 88,
+    "released": 40,
+    "false_accept_rate": 0.45454545454545453,
+    "false_accept_ci": [
+      0.3546,
+      0.5583
+    ]
+  },
+  "supported": {
+    "n": 15,
+    "withheld": 4,
+    "false_reject_rate": 0.26666666666666666,
+    "false_reject_ci": [
+      0.109,
+      0.5195
+    ]
+  },
+  "contradiction_recall": 0.125,
+  "contradiction_recall_ci": [
+    0.0224,
+    0.4709
+  ],
+  "max_pair_tokens": 256
+}

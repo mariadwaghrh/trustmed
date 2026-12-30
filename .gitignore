@@ -31,10 +31,8 @@ data/vector_db/
 # ---- نسخة العرض لـ GitHub Pages: بتنعمل من build_demo.py ----
 demo_site/
 
-# Claim labels of the B answers: kept out until everyone has finished labelling
-# still being labelled blind (Hala's citations and the natural-set decisions): add them after the last decision
-data/benchmarks/benchmark_b/labels/citations/
-data/benchmarks/benchmark_b/natural_set/labels/
+# Working files of the results video (voice, captioned frames); build_video.py makes them again
+explanation/results_video/work/
 docs/validation/manual_check_page.html
 *.lnk
 *.tmp

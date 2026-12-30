@@ -1,0 +1,25 @@
+﻿claim_id,qid,medicine,claim,cited_medicine,cited_section,cited_page,cited_chunk_id
+B001-1,B001,Alendronic Acid,"You should wait at least 30 minutes after swallowing the tablet before eating, drinking, or taking any other medicines.",Alendronic Acid,Section 3,3,alendronic_acid-010
+B002-1,B002,Alendronic Acid,"You should not take Alendronic Acid if you are pregnant, or think you may be pregnant, or are planning to have a baby.",Alendronic Acid,Section 2,3,alendronic_acid-007
+B006-1,B006,Amitriptyline,Amitriptyline hydrochloride can make your skin more sensitive to the sun.,Amitriptyline,Section 4,9,amitriptyline-027
+B013-1,B013,Aspirin,You should not take Aspirin 300mg if you are breast-feeding because some of the aspirin may be in your breast milk and could harm your baby.,Aspirin,Section 2,3,aspirin-009
+B016-1,B016,Atorvastatin,"If you take more Atorvastatin than you should by mistake, contact your doctor or nearest hospital for advice.",Atorvastatin,Section 3,1,atorvastatin-012
+B019-1,B019,Cetirizine,There is some sodium in cetirizine tablets.,Cetirizine,Section 2,1,cetirizine-005
+B019-2,B019,Cetirizine,"Each tablet contains less than 1 mmol sodium (23 mg), which is described as ""essentially 'sodium-free'"".",Cetirizine,Section 2,1,cetirizine-005
+B029-1,B029,Fluconazole,Fluconazole capsules contain lactose.,Fluconazole,Section 2,4,fluconazole-012
+B030-1,B030,Fluconazole,The maximum daily dose of fluconazole for a child is 12 mg per kg of body weight every 48 hours.,Fluconazole,Section 3,5,fluconazole-017
+B031-1,B031,Fluoxetine,"When stopping Fluoxetine, your doctor will help you to reduce your dose slowly over one to two weeks.",Fluoxetine,Section 3,2,fluoxetine-027
+B031-2,B031,Fluoxetine,This should help reduce the chance of withdrawal effects.,Fluoxetine,Section 3,2,fluoxetine-027
+B032-1,B032,Fluoxetine,Fluoxetine is excreted in breast milk and can cause side effects in babies.,Fluoxetine,Section 2,2,fluoxetine-022
+B032-2,B032,Fluoxetine,You should only breast-feed if it is clearly necessary.,Fluoxetine,Section 2,2,fluoxetine-021
+B032-3,B032,Fluoxetine,"If breast-feeding is continued, your doctor may prescribe a lower dose of fluoxetine.",Fluoxetine,Section 2,2,fluoxetine-021
+B037-1,B037,Gliclazide,The most commonly observed side effect is low blood sugar (hypoglycaemia).,Gliclazide,Section 4,2,gliclazide-017
+B039-1,B039,Ibuprofen,200 mg or 400 mg.,Ibuprofen,Section 3,1,ibuprofen-021
+B040-1,B040,Ibuprofen,"The tablet should be swallowed with a glass of water, preferably after a meal.",Ibuprofen,Section 3,2,ibuprofen-027
+B040-2,B040,Ibuprofen,Patients with sensitive stomach are recommended to take Ibuprofen during a meal.,Ibuprofen,Section 3,2,ibuprofen-027
+B043-1,B043,Lamotrigine,"There may be an increased risk of birth defects in babies whose mothers took lamotrigine during pregnancy, specifically cleft lip or cleft palate.",Lamotrigine,Section 2,4,lamotrigine-015
+B044-1,B044,Lamotrigine,The contraceptive pill can affect lamotrigine.,Lamotrigine,Section 2,3,lamotrigine-011
+B044-2,B044,Lamotrigine,"Hormonal contraceptives like 'the Pill' can affect the way lamotrigine works, although it's unlikely to make them less effective.",Lamotrigine,Section 2,4,lamotrigine-012
+B057-1,B057,Nitrofurantoin,Nitrofurantoin can cause dizziness.,Nitrofurantoin,Section 2,2,nitrofurantoin-002
+B075-1,B075,Tamsulosin,Tamsulosin capsules must be taken after breakfast or the first meal of the day.,Tamsulosin,Section 3,3,tamsulosin-007
+B076-1,B076,Tamsulosin,Tamsulosin may cause dizziness.,Tamsulosin,Section 2,2,tamsulosin-002

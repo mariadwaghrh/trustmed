@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<!-- Slides of the TrustMed results video (1280 x 720). Open with ?s=<n>. Every number is a test result from Chapter 5. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TrustMed results video</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1280px; height: 720px; overflow: hidden; background: #fff; color: #1b1f2a;
+         font-family: "Segoe UI", Inter, Arial, sans-serif; position: relative; }
+  .blob { position: absolute; border-radius: 50%; }
+  .b1 { width: 760px; height: 760px; right: -260px; top: -300px; background: radial-gradient(circle, #ffe3e8, transparent 70%); }
+  .b2 { width: 600px; height: 600px; left: -240px; bottom: -260px; background: radial-gradient(circle, #fff1d6, transparent 70%); }
+  .snake { position: absolute; right: 50px; bottom: 40px; width: 210px; opacity: .07; }
+  .s { position: absolute; inset: 0; padding: 56px 72px; display: none; }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 800; }
+  .brand i { width: 34px; height: 34px; border-radius: 10px; background: #a8102a; color: #fff; display: grid; place-items: center; font-style: normal; font-size: 20px; }
+  .kick { margin-top: 34px; font-size: 20px; font-weight: 800; letter-spacing: 3px; color: #a8102a; }
+  h1 { margin-top: 10px; font-size: 62px; line-height: 1.05; font-weight: 900; letter-spacing: -2px; }
+  h1 em { font-style: normal; color: #a8102a; }
+  h2 { margin-top: 8px; font-size: 46px; line-height: 1.1; font-weight: 900; letter-spacing: -1px; }
+  p.lead { margin-top: 18px; font-size: 25px; color: #5b6070; max-width: 900px; line-height: 1.4; }
+  .row { margin-top: 36px; display: flex; gap: 22px; }
+  .card { flex: 1; background: #fff; border-radius: 22px; padding: 24px 22px; box-shadow: 0 10px 30px rgba(30,20,40,.09), 0 0 0 1px rgba(0,0,0,.04); }
+  .big { font-size: 66px; font-weight: 900; letter-spacing: -2px; line-height: 1; }
+  .big small { font-size: 28px; color: #8a8f9c; font-weight: 800; }
+  .card .l { margin-top: 10px; font-size: 22px; font-weight: 800; }
+  .card .d { margin-top: 6px; font-size: 18px; color: #6c7180; line-height: 1.35; }
+  .red { color: #a8102a; } .green { color: #12a150; } .blue { color: #2f6fde; } .amber { color: #c26a00; }
+  .flow { margin-top: 44px; display: flex; align-items: stretch; gap: 10px; }
+  .step { flex: 1; border-radius: 18px; padding: 18px 14px; text-align: center; background: #f6f7f9; box-shadow: 0 0 0 1px rgba(0,0,0,.05); }
+  .step b { display: block; font-size: 34px; }
+  .step span { display: block; margin-top: 8px; font-size: 19px; font-weight: 800; }
+  .step small { display: block; margin-top: 6px; font-size: 15px; color: #6c7180; line-height: 1.3; }
+  .step.guard { background: #fdecef; box-shadow: 0 0 0 2px #a8102a; }
+  .arrow { align-self: center; font-size: 30px; color: #c0c3cc; }
+  .bars { margin-top: 40px; }
+  .bar { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
+  .bar .name { width: 300px; font-size: 22px; font-weight: 800; }
+  .bar .track { flex: 1; height: 38px; border-radius: 20px; background: #f0f1f4; overflow: hidden; }
+  .bar .fill { height: 100%; border-radius: 20px; }
+  .bar .v { width: 150px; font-size: 26px; font-weight: 900; text-align: right; }
+  .warn { margin-top: 30px; border-radius: 22px; padding: 22px 28px; background: #fff7e6; border: 2px solid #f0c46a; font-size: 22px; line-height: 1.45; color: #4a3a1a; }
+  ul.next { margin-top: 30px; list-style: none; }
+  ul.next li { font-size: 26px; margin-bottom: 18px; padding-left: 44px; position: relative; line-height: 1.35; }
+  ul.next li::before { content: "→"; position: absolute; left: 0; color: #a8102a; font-weight: 900; }
+  .poster { position: absolute; right: 70px; top: 50px; height: 620px; border-radius: 16px; box-shadow: 0 24px 60px rgba(80,10,25,.2); }
+  .foot { position: absolute; left: 72px; bottom: 34px; font-size: 16px; color: #8a8f9c; }
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+<img class="snake" src="../../src/ui/static/snak.png" alt="">
+
+<div class="s" id="s1">
+  <div class="brand"><i>✓</i>TrustMed</div>
+  <div class="kick">GRADUATION PROJECT · BAU FACULTY OF AI</div>
+  <h1>Can you trust<br>a medical AI?<br><em>We measured it.</em></h1>
+  <p class="lead">An offline assistant for 40 UK medicine leaflets that checks every sentence before you see it.</p>
+</div>
+
+<div class="s" id="s2">
+  <div class="brand"><i>✓</i>TrustMed</div>
+  <div class="kick">HOW IT WORKS</div>
+  <h2>Five steps, all on one laptop</h2>
+  <div class="flow">
+    <div class="step"><b>❓</b><span>Question</span><small>in English, one medicine</small></div><div class="arrow">›</div>
+    <div class="step"><b>🔎</b><span>Search</span><small>1,060 leaflet passages, top 5</small></div><div class="arrow">›</div>
+    <div class="step"><b>✍️</b><span>Draft</span><small>Llama 3.2 3B writes from the passages</small></div><div class="arrow">›</div>
+    <div class="step"><b>✂️</b><span>Split</span><small>the draft becomes single claims</small></div><div class="arrow">›</div>
+    <div class="step guard"><b>🛡️</b><span>Check</span><small>an NLI model tests each claim against the leaflet</small></div>
+  </div>
+  <p class="lead">Only claims the leaflet supports are shown, each with its section and page. No question ever leaves the computer.</p>
+</div>
+
+<div class="s" id="s3">
+  <div class="brand"><i>✓</i>TrustMed</div>
+  <div class="kick">FINDING THE RIGHT PASSAGE</div>
+  <h2>The search finds the answer<br>for most questions</h2>
+  <div class="row">
+    <div class="card"><div class="big blue">84<small>%</small></div><div class="l">Right passage in the top 5</div><div class="d">27 of 32 answerable test questions</div></div>
+    <div class="card"><div class="big blue">0.71</div><div class="l">MRR@8</div><div class="d">the right passage is usually near the top</div></div>
+    <div class="card"><div class="big">~50<small> s</small></div><div class="l">Per answer</div><div class="d">on a CPU laptop, fully offline</div></div>
+  </div>
+</div>
+
+<div class="s" id="s4">
+  <div class="brand"><i>✓</i>TrustMed</div>
+  <div class="kick">BENCHMARK A · 108 TEST CLAIMS LABELLED BY THREE STUDENTS</div>
+  <h2>Judging single claims</h2>
+  <div class="row">
+    <div class="card"><div class="big amber">77<small>%</small></div><div class="l">Claims judged correctly</div><div class="d">83 of 108 · macro-F1 0.77</div></div>
+    <div class="card"><div class="big red">100<small>%</small></div><div class="l">“Contradicted” was right</div><div class="d">never called a true claim contradicted</div></div>
+    <div class="card"><div class="big amber">62<small>%</small></div><div class="l">Contradictions found</div><div class="d">18 of 29 · 18.5% of failing claims got through</div></div>
+  </div>
+  <p class="lead">Student agreement was high: Cohen's kappa 0.865.</p>
+</div>
+
+<div class="s" id="s5">
+  <div class="brand"><i>✓</i>TrustMed</div>
+  <div class="kick">BENCHMARKS B AND C · THE SYSTEM'S OWN ANSWERS</div>
+  <h2>Real answers, real errors</h2>
+  <div class="row">
+    <div class="card"><div class="big red">2<small> of 2</small></div><div class="l">Wrong answers stopped</div><div class="d">only 2 of 40 test answers were wrong</div></div>
+    <div class="card"><div class="big green">69<small>%</small></div><div class="l">Good answers shown in full</div><div class="d">18 of 26 · the price of safety</div></div>
+    <div class="card"><div class="big amber">77<small>%</small></div><div class="l">Hidden errors caught</div><div class="d">17 of 22 claim by claim, vs 45% for the whole answer</div></div>
+  </div>
+  <p class="lead">Checking claim by claim finds errors that one score for the whole answer hides.</p>
+</div>
+
+<div class="s" id="s6">
+  <div class="brand"><i>✓</i>TrustMed</div>
+  <div class="kick">CITATIONS · ALL 24 RELEASED CLAIMS CHECKED BY HAND</div>
+  <h2>Does the source really say it?</h2>
+  <div class="bars">
+    <div class="bar"><div class="name">Right leaflet</div><div class="track"><div class="fill" style="width:100%;background:#2f6fde"></div></div><div class="v blue">24 / 24</div></div>
+    <div class="bar"><div class="name">Right section</div><div class="track"><div class="fill" style="width:91.7%;background:#2f6fde"></div></div><div class="v blue">22 / 24</div></div>
+    <div class="bar"><div class="name">Passage says the claim</div><div class="track"><div class="fill" style="width:75%;background:#e08a00"></div></div><div class="v amber">18 / 24</div></div>
+  </div>
+  <p class="lead">Every source pointed to the right leaflet. In 6 cases the passage was on the topic but did not state the claim.</p>
+</div>
+
+<div class="s" id="s7">
+  <div class="brand"><i>✓</i>TrustMed</div>
+  <div class="kick">STRESS TEST · NATURAL ERRORS</div>
+  <h2>What if the AI answers from memory?</h2>
+  <div class="row">
+    <div class="card"><div class="big amber">45<small>%</small></div><div class="l">Wrong sentences that got through</div><div class="d">40 of 88, when the model answered without any leaflet</div></div>
+    <div class="card"><div class="big">18.5<small>%</small></div><div class="l">On the built test set</div><div class="d">12 of 65 failing claims in Benchmark A</div></div>
+  </div>
+  <div class="warn"><b>This is a worst case, not the real system.</b> TrustMed reads the leaflet before it answers. But it shows that the model's own mistakes are much harder to catch than errors we wrote ourselves.</div>
+</div>
+
+<div class="s" id="s8">
+  <div class="brand"><i>✓</i>TrustMed</div>
+  <div class="kick">WHAT WE LEARNED</div>
+  <h2>Honest limits, clear next steps</h2>
+  <ul class="next">
+    <li>The checker is the weakest part: a general English NLI model. A <b>medical NLI model</b> is the next step.</li>
+    <li>When it is not sure, TrustMed now shows <b>the leaflet's own words</b> instead of guessing.</li>
+    <li>English only for now: <b>Arabic leaflets</b> and an Arabic checker would open it to patients here.</li>
+    <li>A study with <b>pharmacists and patients</b> to test whether the citations build the right trust.</li>
+  </ul>
+</div>
+
+<div class="s" id="s9">
+  <div class="brand"><i>✓</i>TrustMed</div>
+  <div class="kick">THANK YOU</div>
+  <h1>Every sentence<br>checked.<br><em>Nothing hidden.</em></h1>
+  <p class="lead" style="max-width:560px">Maria, Hala and Leen · Supervisor Dr. Ashraf Al-Dabbas</p>
+  <img class="poster" src="../results_poster_final.png" alt="">
+</div>
+
+<div class="foot">TrustMed · Results on held-out test data · 40 UK leaflets · one CPU laptop</div>
+<script>
+  const n = new URLSearchParams(location.search).get("s") || "1";
+  document.getElementById("s" + n).style.display = "block";
+  if (n === "9") document.querySelector(".foot").style.display = "none";
+</script>
+</body>
+</html>

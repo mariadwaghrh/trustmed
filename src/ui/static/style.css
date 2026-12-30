@@ -283,3 +283,4 @@ body.app-page::before { background-position: calc(50% + 140px) 55%; }   /* centr
                max-height: 170px; overflow-y: auto; border: 1px solid var(--warn-line); }
 .mix-passage mark { background: #ffe08a; padding: 0 2px; border-radius: 3px; }
 .mix-where { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
+.near .src { display: flex; flex-wrap: wrap; gap: 6px 18px; }
