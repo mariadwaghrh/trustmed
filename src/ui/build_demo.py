@@ -102,7 +102,7 @@ def build():
             f.write(text)
 
     page("index.html", [
-        ('href="/static/style.css?v=20261230g"', 'href="style.css"', 1),
+        ('href="/static/style.css?v=20261230h"', 'href="style.css"', 1),
         ('src="/static/results_poster.png"', 'src="results_poster.png"', 1),
         ('href="/app"', 'href="app.html"', 2),
         ('class="brand" href="/"', 'class="brand" href="index.html"', 1),
@@ -115,7 +115,7 @@ def build():
         ("<script>\n", '<script src="demo.js"></script>\n<script>\n', 1),
     ])
     page("app.html", [
-        ('href="/static/style.css?v=20261230g"', 'href="style.css"', 1),
+        ('href="/static/style.css?v=20261230h"', 'href="style.css"', 1),
         ('class="brand" href="/"', 'class="brand" href="index.html"', 1),
         ('hidden>Offline</span>', 'hidden></span>', 1),
         ("Choose a medicine on the left, then ask in English. Or try one of these:",
@@ -123,7 +123,7 @@ def build():
         ('<div class="notice" id="notice"', f'<p class="notice demo-note">{NOTE}</p>\n        <div class="notice" id="notice"', 1),
         ("</svg>New Chat", "</svg>All Questions", 1),
         ('<form class="ask-box" id="form">', '<form class="ask-box" id="form" hidden>', 1),
-        ('<script src="/static/app.js?v=20261230g"></script>', '<script src="demo.js"></script>\n<script src="app.js"></script>', 1),
+        ('<script src="/static/app.js?v=20261230h"></script>', '<script src="demo.js"></script>\n<script src="app.js"></script>', 1),
     ])
     examples = "const EXAMPLES = " + json.dumps([[a["medicine"], a["question"]] for a in data["answers"]], indent=2) + ";"
     with open(os.path.join(STATIC, "app.js"), encoding="utf-8") as f:

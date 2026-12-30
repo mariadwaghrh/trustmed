@@ -187,6 +187,14 @@ const SMALL_TALK = [
    () => "Take care! If you feel unwell, speak to a doctor or pharmacist."],
 ];
 function smallTalk(question) {
+  // The leaflets and the checking model are English only. A test on 30/12/2026 showed why this matters: an Arabic
+  // question got an Arabic draft with a wrong word ("4 medicines" for "4 doses") and the guardrail let it through,
+  // because the NLI model cannot read Arabic. So a question in Arabic script is not searched at all.
+  if (/[\u0600-\u06FF]/.test(question)) {
+    return "TrustMed understands English only for now, because the leaflets and the model that checks every answer "
+      + `are in English. Please ask in English, for example “What is ${medicine || "Ibuprofen"} used for?”\n\n`
+      + "حالياً TrustMed بيفهم الإنجليزي بس، لأنه النشرات والموديل اللي بيفحص كل جواب بالإنجليزي. اسأل بالإنجليزي لو سمحت.";
+  }
   const q = question.toLowerCase().replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
   const hit = SMALL_TALK.find(([re]) => re.test(q));
   return hit ? hit[1](medicine || "Ibuprofen") : null;

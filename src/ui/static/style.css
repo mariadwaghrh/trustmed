@@ -265,7 +265,7 @@ body.app-page::before { background-position: calc(50% + 140px) 55%; }   /* centr
 .urgent p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; }
 
 /* A greeting answered without a search */
-.reply { padding: 14px 18px; font-size: 16px; line-height: 1.55; }
+.reply { padding: 14px 18px; font-size: 16px; line-height: 1.55; white-space: pre-wrap; unicode-bidi: plaintext; }
 .reply[hidden] { display: none; }
 
 /* Held-back answer: the closest passage of the leaflet, in its own words */
