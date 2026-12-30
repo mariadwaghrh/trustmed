@@ -1,7 +1,7 @@
 """Builds the narrated TrustMed results video (explanation/trustmed_results_video.mp4).
 
 Slides come from slides.html (rendered with Edge), demo stills from the recorded chat frames, the voice from the
-Windows English voice (System.Speech), and each sentence is also shown as a caption.
+Microsoft neural voice (edge-tts), and each sentence is also shown as a caption.
 Usage: python build_video.py <chat frames dir>"""
 import os
 import subprocess
@@ -83,18 +83,19 @@ def picture(name):
     return img
 
 
+VOICE = "en-US-AvaNeural"   # Microsoft neural voice through edge-tts (the narration text is sent to Microsoft)
+
+
 def speak(items):
-    """All sentences in one PowerShell call (one wav per sentence)."""
-    lines = ["Add-Type -AssemblyName System.Speech",
-             "$s = New-Object System.Speech.Synthesis.SpeechSynthesizer",
-             "$s.SelectVoice('Microsoft Zira Desktop')", "$s.Rate = 0"]
+    """One wav per sentence, all with the same format (24 kHz, mono, 16-bit) so they can be joined."""
+    import edge_tts
     for path, text in items:
-        t = text.replace("'", "''").replace("AI", "A.I.").replace("UK", "U.K.").replace("NLI", "N.L.I.")
-        lines += [f"$s.SetOutputToWaveFile('{path}')", f"$s.Speak('{t}')"]
-    lines.append("$s.Dispose()")
-    ps = WORK / "speak.ps1"
-    ps.write_text("\n".join(lines), encoding="utf-8-sig")
-    subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ps)], check=True)
+        mp3 = path.replace(".wav", ".mp3")
+        t = text.replace("NLI", "N.L.I.")
+        edge_tts.Communicate(t, VOICE, rate="-4%").save_sync(mp3)
+        subprocess.run([FFMPEG, "-y", "-loglevel", "error", "-i", mp3, "-ar", "24000", "-ac", "1",
+                        "-sample_fmt", "s16", path], check=True)
+        os.remove(mp3)
 
 
 font = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 27)

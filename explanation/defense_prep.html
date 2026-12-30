@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TrustMed: defense prep</title>
+<style>
+  @page { size: A4; margin: 14mm 13mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1d2430; font-size: 10.5pt; line-height: 1.45; margin: 0; }
+  h1 { font-size: 20pt; margin: 0 0 2px; color: #0d5c46; }
+  h2 { font-size: 13pt; margin: 18px 0 8px; padding: 5px 10px; background: #0d5c46; color: #fff; border-radius: 6px; page-break-after: avoid; }
+  .sub { color: #5a6472; margin-bottom: 10px; }
+  .ar { direction: rtl; text-align: right; font-family: "Segoe UI", Tahoma, Arial, sans-serif; color: #3d4757; }
+  .pitch { border: 2px solid #0d5c46; border-radius: 8px; padding: 10px 12px; background: #f1f8f5; }
+  .pitch p { margin: 4px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 4px 0; }
+  th, td { border: 1px solid #d3d9e0; padding: 4px 7px; vertical-align: top; text-align: left; }
+  th { background: #e9eef3; }
+  td.n { font-weight: 700; color: #0d5c46; white-space: nowrap; }
+  .q { border: 1px solid #d3d9e0; border-left: 5px solid #0d5c46; border-radius: 6px; padding: 7px 10px; margin: 8px 0; page-break-inside: avoid; }
+  .q.hard { border-left-color: #c0392b; }
+  .q .ask { font-weight: 700; }
+  .q .say { margin: 4px 0; }
+  .q .say::before { content: "Say: "; font-weight: 700; color: #0d5c46; }
+  .q .where { font-size: 9pt; color: #6b7480; }
+  .tag { display: inline-block; font-size: 8pt; font-weight: 700; color: #fff; background: #c0392b; border-radius: 4px; padding: 0 5px; margin-right: 6px; vertical-align: 1px; }
+  .tips li { margin: 3px 0; }
+</style>
+</head>
+<body>
+
+<h1>TrustMed: defense prep</h1>
+<div class="sub">The hardest questions the committee is likely to ask, with a short answer to say and where it is in the thesis.
+</div><div class="ar">أصعب أسئلة اللجنة، مع جواب قصير تحكوه، ووين موجود بالتقرير.</div>
+
+<h2>1. The 30-second pitch</h2>
+<div class="pitch">
+<p>Small language models make up facts, and in medicine a wrong answer can hurt. TrustMed answers questions from 40 UK medication leaflets on one laptop, offline. Before an answer is shown, it is split into claims, and each claim is checked against the leaflet with an NLI model. The answer is released only if every claim is supported; otherwise the user sees the leaflet's own words.</p>
+<p>On the test questions it stopped both wrong answers that the unguarded system released, and claim-by-claim checking found 17 of 22 failing answers against 10 for checking the whole answer. The price is that it also withholds some good answers, and we report that openly.</p>
+<p class="ar">الفكرة: الموديل الصغير بيألّف، فإحنا بنفحص كل جملة مقابل النشرة قبل ما تطلع. وإذا مش متأكد، المستخدم بيشوف كلمات النشرة نفسها.</p>
+</div>
+
+<h2>2. Numbers to know by heart</h2>
+<table>
+<tr><th>What</th><th>Result</th><th>Where</th></tr>
+<tr><td>Corpus</td><td class="n">40 leaflets, 1,060 chunks</td><td>§3.3, §4.4</td></tr>
+<tr><td>Label agreement, Benchmark A (between students / same student again)</td><td class="n">κ 0.865 / 0.924</td><td>§5.3</td></tr>
+<tr><td>Retrieval, 32 answerable test questions</td><td class="n">Recall@5 0.844, MRR@8 0.709</td><td>§5.4</td></tr>
+<tr><td>Claim judgement, Benchmark A test (108 pairs)</td><td class="n">macro-F1 0.768, accuracy 0.769</td><td>§5.6</td></tr>
+<tr><td>Failing claims released, Benchmark A</td><td class="n">12 of 65 (18.5%)</td><td>§5.6</td></tr>
+<tr><td>Failing answers released, Benchmark B (40 test questions)</td><td class="n">0 of 2 (2 of 2 without the guardrail)</td><td>§5.7</td></tr>
+<tr><td>Good answers released in full, Benchmark B</td><td class="n">18 of 26</td><td>§5.7</td></tr>
+<tr><td>Failing answers found, Benchmark C (47 answers)</td><td class="n">17 of 22 against 10 of 22</td><td>Table 5.18</td></tr>
+<tr><td>Good answers withheld, Benchmark C</td><td class="n">11 of 25 against 5 of 25</td><td>Table 5.18</td></tr>
+<tr><td>Stress test: failing claims written without passages</td><td class="n">40 of 88 released (45.5%)</td><td>§5.6</td></tr>
+<tr><td>Citations of the 24 released claims</td><td class="n">leaflet 24, section 22, supports 18</td><td>§5.7.1, Table 5.17</td></tr>
+<tr><td>Time per answer, laptop CPU</td><td class="n">about 52 s (48 s writing, 3.8 s checking)</td><td>§5.10</td></tr>
+<tr><td>Settings (chosen on dev only)</td><td class="n">k = 5, T = 3.58, τe = 0.15, τc = 0.70</td><td>§5.4, §5.5</td></tr>
+</table>
+
+<h2>3. The weak points (the committee will ask these)</h2>
+
+<div class="q hard"><div class="ask"><span class="tag">HARD</span>Only 2 failing answers in Benchmark B. How can you claim the guardrail works?</div>
+<div class="say">We agree it is small, and we say so: 0 of 2 has a 95% interval from 0% to 65.8%, so it shows the direction, not the size. That is why we built two more tests: Benchmark C with 22 failing answers, and the natural set with 88 failing claims. The generator simply made very few errors: 5 failing claims in 186.</div>
+<div class="ar">صح، صغير، وإحنا كاتبينه. وعشان هيك عملنا Benchmark C والـ natural set.</div>
+<div class="where">§5.7 (p. 124), §5.6, Table 5.18</div></div>
+
+<div class="q hard"><div class="ask"><span class="tag">HARD</span>You withhold 8 of 26 good answers (30.8%), and 11 of 25 in Benchmark C. Isn't that too many?</div>
+<div class="say">It is the price, and we chose it on purpose: in medicine, saying "check the leaflet" is safer than a wrong dose. The false-reject limit of 25% was set before testing, on the development data. And the interface does not just stay silent: it shows the supported sentences and, in place of the rest, the leaflet's own passage (Figure 4.9).</div>
+<div class="ar">بالطب السكوت أأمن من الغلط. وكمان الـ UI بيعرض كلمات النشرة بالأصفر.</div>
+<div class="where">§3.12, Table 5.18, §4.10, Figure 4.9</div></div>
+
+<div class="q hard"><div class="ask"><span class="tag">HARD</span>Your NLI model is general, not medical. It missed half of the changed numbers and all 3 natural errors.</div>
+<div class="say">Yes. It found 4 of 8 changed numbers and none of the 3 natural errors, and in the stress test it released 45.5% of the natural errors against 18.5% of the constructed ones. This is our main limitation, and the first next step is a medical NLI model trained on leaflet text. We used the model as it is, without fine-tuning.</div>
+<div class="ar">هاد أكبر ضعف عنا، وكاتبينه. الخطوة الجاية موديل NLI طبي.</div>
+<div class="where">Table 5.14, §5.6, §6.4, §6.5</div></div>
+
+<div class="q hard"><div class="ask"><span class="tag">HARD</span>The guardrail does not see the question. Answer B063 said "You can take phenoxymethylpenicillin" to a patient who reacted to a cephalosporin.</div>
+<div class="say">Correct: the claim is checked alone, so "You can take it" is judged true in general, not for this patient. Two stages failed together there: the generator gave the wrong answer and the checker could not see the condition. The fix is in §6.5, "Checking with the question": rewrite the claim with the question before it is checked, and test that on new questions.</div>
+<div class="ar">الحارس بيفحص الجملة لحالها بدون السؤال. الحل مكتوب بـ 6.5.</div>
+<div class="where">§5.11, §6.4, §6.5</div></div>
+
+<div class="q hard"><div class="ask"><span class="tag">HARD</span>No pharmacist reviewed your labels, and there was no user study.</div>
+<div class="say">No pharmacist was available to the project, so we do not claim clinical correctness: the guardrail checks faithfulness to the leaflet. To make the labels reliable, two students labelled every item blind, the third decided disagreements, and agreement was high (κ 0.865, and 0.924 when the same student labelled again). No AI tool was used for labelling. A user study with pharmacy students is the last item of §6.5.</div>
+<div class="ar">ما كان في صيدلاني، فما بنحكي إنه النظام صح طبياً. بس التصنيف كان أعمى وبطالبتين و kappa عالي.</div>
+<div class="where">§3.5, §5.3, §5.12, §6.5</div></div>
+
+<h2>4. Method questions</h2>
+
+<div class="q"><div class="ask">Why is τe so low (0.15)?</div>
+<div class="say">It was not picked by hand. The rule chose it on the development data: the lowest false-accept rate with a false-reject rate of at most 25%. After temperature scaling (T = 3.58) the scores are spread out, so 0.15 is not as weak as it looks. We admit it lets some weak claims pass, which also shows in the citations (18 of 24) and the stress test.</div>
+<div class="ar">انختار بقاعدة على الـ dev، مش باليد.</div>
+<div class="where">§5.5, Figure 5.1</div></div>
+
+<div class="q"><div class="ask">Did you tune anything on the test data?</div>
+<div class="say">No. All settings were chosen on development data, split by leaflet. Each test set was scored once, and the scripts refuse a second run unless a reason is given and logged. That is also why we did not add the natural errors to Benchmark A afterwards: we reported them as a separate set.</div>
+<div class="ar">لأ. الـ test انشاف مرة وحدة بس.</div>
+<div class="where">§3.12, §3.13</div></div>
+
+<div class="q"><div class="ask">Why check claim by claim and not the whole answer?</div>
+<div class="say">Benchmark C answers this: claim-level checking found 17 of 22 failing answers against 10, and 11 of 14 with only one failing claim against 6. A single wrong sentence hides inside a long correct answer. The cost is more good answers withheld (11 of 25 against 5).</div>
+<div class="where">§5.8, Table 5.18</div></div>
+
+<div class="q"><div class="ask">The stress test released 45.5%. Doesn't that mean the guardrail fails?</div>
+<div class="say">It is a stress test, not the system. There the generator answered without passages, from memory. In the real system it reads the passages, and its 100 answers had only 5 failing claims in 186. The test shows how a general NLI model behaves on natural errors, which is why a medical NLI model is our first next step.</div>
+<div class="ar">هاد stress test. النظام الحقيقي بيقرأ النشرة قبل ما يجاوب.</div>
+<div class="where">§5.6</div></div>
+
+<div class="q"><div class="ask">You used the maximum over passages and whole passages, but your rule in §3.12 should have chosen.</div>
+<div class="say">The development answers held only 2 failing claims, so the rule's choice would rest on one claim. We decided before the test answers were judged to keep the method argued for in §3.10, and we report this departure in the thesis.</div>
+<div class="where">§5.2 (p. 112)</div></div>
+
+<div class="q"><div class="ask">6 of the 24 cited passages do not fully state the claim. Why?</div>
+<div class="say">The leaflet was right in all 24 and the section in 22. The 6 cases are close but not exact, for example a dose without its age group. This links to the low τe: a passage that is close enough can pass. We checked all 24 released claims, not a sample.</div>
+<div class="where">§5.7.1, Table 5.17</div></div>
+
+<h2>5. Design questions</h2>
+
+<div class="q"><div class="ask">Why not use GPT-4 or a cloud model?</div>
+<div class="say">Health questions are private, so nothing should leave the device, and the system must run without the internet. It runs on an ordinary laptop with no graphics card.</div>
+<div class="where">§1.2, §1.9</div></div>
+
+<div class="q"><div class="ask">Why Llama 3.2 3B and not a bigger model?</div>
+<div class="say">On the laptop the 8B model wrote 2.28 tokens per second and the 3B model 6.95. With the 8B model one answer would take minutes and the evaluation hours.</div>
+<div class="where">§1.14, §3.7</div></div>
+
+<div class="q"><div class="ask">52 seconds per answer is slow.</div>
+<div class="say">About 48 s of it is writing the answer; the guardrail adds only 3.8 s. So checking is cheap, and a graphics card or a smaller model would cut the writing time. The supervisor agreed that about 50 s is acceptable for a prototype.</div>
+<div class="where">§5.10</div></div>
+
+<div class="q"><div class="ask">What about Arabic?</div>
+<div class="say">The leaflets and the NLI model are English. When we tried an Arabic question, the Arabic answer said "4 medicines" instead of "4 doses" and the checker released it, so the interface now asks the user to write in English. Arabic needs a multilingual embedding model and NLI model (§6.5).</div>
+<div class="where">§4.10, §6.5</div></div>
+
+<div class="q"><div class="ask">Is it private? Is it safe for patients?</div>
+<div class="say">It makes no network request at query time and the server stores no questions. Three controls are not built yet: encryption, an audit log, and deleting stored records; we say so in §4.7.7. It is not ready for patients: it checks that an answer matches the leaflet, not that it is medically right.</div>
+<div class="where">§4.7.7, §6.4</div></div>
+
+<div class="q"><div class="ask">What would you do next?</div>
+<div class="say">A medical NLI model, checking the claim together with the question, a larger corpus that stays current, Arabic, a shorter wait, the missing privacy controls, and a study with real users.</div>
+<div class="where">§6.5</div></div>
+
+<h2>6. Tips</h2>
+<ul class="tips">
+<li>Admit a weakness first, then say where it is in the thesis and what the next step is. Never argue.</li>
+<li>Say numbers as "x of y", for example "17 of 22", not only percentages.</li>
+<li>If you don't know, say: "We did not measure that, but it is a good next step."</li>
+<li>Have the demo ready (or the 2-minute video) to show the yellow leaflet box.</li>
+<li class="ar">اعترفي بالضعف أول إشي، وبعدين قولي وين مكتوب وشو الخطوة الجاية. ولا مرة تجادلي.</li>
+</ul>
+
+</body>
+</html>
