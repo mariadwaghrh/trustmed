@@ -49,6 +49,8 @@ TEAM = ["maria", "leen", "hala"]
 PAIRS = [("maria", "leen"), ("leen", "hala"), ("hala", "maria")]
 LABELS = ["S", "C", "I", "D", "X"]
 SEED = 42
+PASSAGE_HEAD = "Passages the system read"          # natural_set.py changes these two
+DECIDE_TITLE = "Benchmark B claims: deciding the disagreements"
 
 RULES = [
     ("Benchmark B answers: labelling guide", True),
@@ -149,7 +151,7 @@ def write_sheet(name, answers):
     border = Border(left=thin, right=thin, top=thin, bottom=thin)
     yellow = PatternFill("solid", fgColor="FFFF00")
     grey = PatternFill("solid", fgColor="F2F2F2")
-    head = ["claim_id", "Question", "Whole answer", "Claim", "Passages the system read",
+    head = ["claim_id", "Question", "Whole answer", "Claim", PASSAGE_HEAD,
             "label (S / C / I / D / X)", "split OK? (y / n)", "note"]
     for j, (h, wd) in enumerate(zip(head, [10, 30, 40, 40, 95, 12, 10, 30]), 1):
         c = ws.cell(row=1, column=j, value=h)
@@ -161,8 +163,9 @@ def write_sheet(name, answers):
     row = 2
     for k, a in enumerate(answers):
         ptext = passages_text(a["passages"])
-        for j, claim in enumerate(a["claims"], 1):
-            cells = [f"{a['qid']}-{j}", a["question"], a["answer"], painted(claim, ptext, 11, True),
+        ids = a.get("claim_ids") or [f"{a['qid']}-{j}" for j in range(1, len(a["claims"]) + 1)]
+        for cid, claim in zip(ids, a["claims"]):
+            cells = [cid, a["question"], a["answer"], painted(claim, ptext, 11, True),
                      painted(ptext, claim), "", "", ""]
             for col, v in enumerate(cells, 1):
                 c = ws.cell(row=row, column=col, value=v)
@@ -250,7 +253,7 @@ def write_decide(path, rows, answers):
     wb = Workbook()
     info = wb.active
     info.title = "How to label"
-    head_rules = [("Benchmark B claims: deciding the disagreements", True), ("", False),
+    head_rules = [(DECIDE_TITLE, True), ("", False),
                   ("The two students who labelled these claims did not agree. You did not label them, so you decide.", False),
                   ("You do not see their labels: judge each claim on its own, with the same rules as before (below).", False),
                   ("Fill only the yellow cells. A grey cell means the other two agreed on that column: leave it empty.", True),
@@ -263,7 +266,7 @@ def write_decide(path, rows, answers):
     border = Border(left=thin, right=thin, top=thin, bottom=thin)
     yellow = PatternFill("solid", fgColor="FFFF00")
     grey = PatternFill("solid", fgColor="D9D9D9")
-    head = ["claim_id", "Question", "Whole answer", "Claim", "Passages the system read",
+    head = ["claim_id", "Question", "Whole answer", "Claim", PASSAGE_HEAD,
             "label (S / C / I / D / X)", "split OK? (y / n)", "note"]
     for j, (h, wd) in enumerate(zip(head, [10, 30, 40, 40, 95, 12, 10, 30]), 1):
         c = ws.cell(row=1, column=j, value=h)

@@ -36,5 +36,6 @@ demo_site/
 
 # Claim labels of the B answers: kept out until everyone has finished labelling
 data/benchmarks/benchmark_b/labels/
+data/benchmarks/benchmark_b/natural_set/labels/
 docs/validation/manual_check_page.html
 data/benchmarks/benchmark_c/labels/
