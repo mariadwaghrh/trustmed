@@ -9,9 +9,15 @@ venv/
 .venv/
 
 # ---- النشرات (PDF) ----
-# الـ 40 نشرة بـ data/medical/raw بينرفعوا: الـ repo خاص، وهيك الفريق كله
-# بيشتغل على نفس الملفات بالزبط (بصماتهم SHA-256 بـ manifest.csv). حقوقها للشركات، فإذا
-# صار الـ repo عام لازم ترجع تنشال. النسخ القديمة المكررة ما بترفع:
+# The repository is public, and the leaflets belong to their publishers: the 40 PDFs and every file that holds
+# their full text stay on the team's computers only (removed from the repository on 31/12/2026). Their URLs and
+# SHA-256 checksums are in data/medical/raw/manifest.csv, so the same files can be downloaded and checked.
+data/medical/raw/*.pdf
+data/medical/processed/trustmed_leaflets_chunks.json
+data/medical/processed/unassigned_text.json
+data/medical/vector_db/
+archive/postgres_chunks_inspection.csv
+# Old duplicate copies are not uploaded either:
 data/medical/raw_archive_before_corpus_fix/
 data/raw_leaflets/
 
@@ -22,7 +28,7 @@ data/raw_leaflets/
 ~$*
 
 # ---- ملفات بتنعمل من جديد لما تشغلي الكود ----
-# data/medical/processed بينرفع كامل: الـ chunks، تقرير الـ ingestion، والنص اللي قبل القسم الأول.
+# Of data/medical/processed only the ingestion report is uploaded (the chunk text stays local, see above).
 # تجربة run_benchmark_b.py --trial: مش نتائج
 data/benchmarks/benchmark_b/results_trial/
 data/processed/

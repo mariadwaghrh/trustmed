@@ -82,8 +82,8 @@ Trustmed/
    ```
    ollama pull llama3.2:3b
    ```
-3. Run PostgreSQL with the pgvector extension. In this project it runs inside WSL. The database name, user and port are set in `src/helpers/config.py`.
-4. The 40 leaflet PDFs are in `data/medical/raw/`, with their URLs and SHA-256 checksums in `manifest.csv`. The leaflets belong to their publishers on the electronic Medicines Compendium, so the repository must stay private.
+3. Run PostgreSQL with the pgvector extension. In this project it runs inside WSL. The database name, user and port are set in `src/helpers/config.py`. The password is not in the code: put it in a file named `.env` at the root of the project, with one line `TRUSTMED_DB_PASSWORD=...`. The `.env` file is never uploaded.
+4. The leaflets are not in this repository. They belong to their publishers on the electronic Medicines Compendium (emc), so the 40 PDFs and the files that hold their full text (the extracted chunks) stay on the team's computers. `data/medical/raw/manifest.csv` gives, for each leaflet, its emc URL, revision date and SHA-256 checksum: `python src/build_corpus.py` downloads them again, and the checksums show whether a file is the exact version that was evaluated (emc may have published a newer one since). The benchmark files keep the short leaflet passages that were judged, because the labels refer to them. Commits before 31 December 2026 still contain the PDFs; the exact evaluated files can be given to the examiners on request.
 
 ## Running the system
 

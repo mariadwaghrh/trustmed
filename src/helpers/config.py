@@ -10,6 +10,21 @@ PROCESSED_DIR = os.path.join(DOMAIN_DATA_DIR, "processed")
 VECTOR_DB_DIR = os.path.join(DOMAIN_DATA_DIR, "vector_db")
 COLLECTION_NAME = "trustmed_leaflets"
 
+
+def local_setting(name: str, default: str = "") -> str:
+    """A setting of this computer only (for example the database password): read from the environment, or else from
+    the file .env at the root of the project, which is never uploaded (see .gitignore and the README)."""
+    if os.environ.get(name):
+        return os.environ[name]
+    path = os.path.join(BASE_DIR, ".env")
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                key, sep, value = line.strip().partition("=")
+                if sep and key.strip() == name:
+                    return value.strip()
+    return default
+
 # Fixed messages from the proposal (Section 1.8 & Section 1.9)
 FIXED_ABSTENTION_MESSAGE = (
     "The available evidence is insufficient to provide a reliable answer. "
@@ -51,7 +66,7 @@ class Settings:
     # PostgreSQL + pgvector database settings (in WSL)
     DB_NAME: str = "trustmed_db"
     DB_USER: str = "postgres"
-    DB_PASSWORD: str = "trustmed123"
+    DB_PASSWORD: str = local_setting("TRUSTMED_DB_PASSWORD")   # kept in .env, never in the code
     DB_HOST: str = "127.0.0.1"
     DB_PORT: int = 5432
     TABLE_NAME: str = "leaflet_chunks"

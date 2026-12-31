@@ -8,7 +8,7 @@ from pgvector.psycopg2 import register_vector
 from langchain_community.embeddings import HuggingFaceEmbeddings
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-from helpers.config import titled_text
+from helpers.config import settings, titled_text
 
 # 1. Start PostgreSQL in WSL and keep the session alive while the script runs
 print("🔧 Starting PostgreSQL in WSL and keeping session alive...")
@@ -33,7 +33,7 @@ print(f"🌐 WSL IP detected: {wsl_ip}")
 DB_PORT = "5432"
 DB_NAME = "trustmed_db"
 DB_USER = "postgres"
-DB_PASS = "trustmed123"
+DB_PASS = settings.DB_PASSWORD   # from .env (never in the code)
 
 # 2. Read the JSON file of extracted chunks
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))

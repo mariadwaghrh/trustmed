@@ -1,4 +1,5 @@
 # D:\Trustmed\src\retrieval.py
+import os
 import subprocess
 import time
 import psycopg2
@@ -8,7 +9,7 @@ try:
     from helpers.config import settings
     DB_NAME = getattr(settings, "DB_NAME", "trustmed_db")
     DB_USER = getattr(settings, "DB_USER", "postgres")
-    DB_PASSWORD = getattr(settings, "DB_PASSWORD", "trustmed123")
+    DB_PASSWORD = getattr(settings, "DB_PASSWORD", "")
     DB_HOST = getattr(settings, "DB_HOST", "127.0.0.1")
     DB_PORT = getattr(settings, "DB_PORT", 5432)
     TABLE_NAME = getattr(settings, "TABLE_NAME", "leaflet_chunks")
@@ -18,7 +19,7 @@ try:
 except Exception:
     DB_NAME = "trustmed_db"
     DB_USER = "postgres"
-    DB_PASSWORD = "trustmed123"
+    DB_PASSWORD = os.environ.get("TRUSTMED_DB_PASSWORD", "")
     DB_HOST = "127.0.0.1"
     DB_PORT = 5432
     TABLE_NAME = "leaflet_chunks"

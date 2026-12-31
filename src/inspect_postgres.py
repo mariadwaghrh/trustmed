@@ -6,13 +6,15 @@ import time
 import psycopg2
 from pgvector.psycopg2 import register_vector
 
+from helpers.config import settings
+
 # ==========================================
 # PostgreSQL connection settings
 # ==========================================
 DB_PORT = "5432"
 DB_NAME = "trustmed_db"
 DB_USER = "postgres"
-DB_PASS = "trustmed123"
+DB_PASS = settings.DB_PASSWORD   # from .env (never in the code)
 
 
 def ensure_postgres_and_connect():
