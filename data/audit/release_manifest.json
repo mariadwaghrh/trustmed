@@ -1,32 +1,14 @@
 {
   "code": {
-    "commit": "a081e6acdba6960f36fa86b30813ec0f9bac2c01",
+    "commit": "cd0e0ffe8c1f9e2bc9958242931f87acd1fc3ff1",
     "branch": "maria",
     "changed_files_since_commit": [
-      "claude/launch.json",
-      "data/benchmarks/benchmark_b/results/error_analysis.json",
+      ".claude/launch.json",
       "data/benchmarks/generate_speed_results.csv",
-      "src/benchmark_b/error_sheet.py",
-      "src/ui/app.py",
-      "src/ui/medicine_check.py",
-      "src/ui/static/app.html",
-      "src/ui/static/app.js",
-      "src/ui/static/style.css",
-      "data/audit/",
       "data/benchmarks/benchmark_a/results/exploratory_dev/",
-      "data/benchmarks/benchmark_b/labels/errors/errors_complete.xlsx",
-      "data/benchmarks/benchmark_b/results/replay/",
-      "data/benchmarks/end_to_end_timing.csv",
-      "data/benchmarks/end_to_end_timing.json",
-      "data/benchmarks/end_to_end_timing_run1.csv",
-      "data/benchmarks/end_to_end_timing_run1.json",
       "explanation/draft_6_5_other_checking_models.docx",
       "explanation/draft_6_5_other_checking_models.pdf",
-      "src/audit/",
-      "src/benchmark_a/evaluate/explore_dev_models.py",
-      "src/timing_end_to_end.py",
-      "src/ui/replay_display.py",
-      "src/ui/replay_record.mjs"
+      "src/benchmark_a/evaluate/explore_dev_models.py"
     ]
   },
   "environment": {
