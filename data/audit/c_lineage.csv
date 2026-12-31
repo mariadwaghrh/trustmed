@@ -1,0 +1,185 @@
+﻿item_id,b_question,b_question_split,condition,type,twin_of,position,claim_id,claim_source,source_note,gold,label_decided,passages_checked
+C01,B038,test,supported,supported,,1,B038-1,B answer,,S,from the Benchmark B claim labels,gliclazide-022 gliclazide-010 clopidogrel-020 gliclazide-001 gliclazide-000
+C01,B038,test,supported,supported,,2,B038-2,B answer,,S,from the Benchmark B claim labels,gliclazide-022 gliclazide-010 clopidogrel-020 gliclazide-001 gliclazide-000
+C01,B038,test,supported,supported,,3,B038-3,B answer,,S,from the Benchmark B claim labels,gliclazide-022 gliclazide-010 clopidogrel-020 gliclazide-001 gliclazide-000
+C01,B038,test,supported,supported,,4,B038-4,B answer,,S,from the Benchmark B claim labels,gliclazide-022 gliclazide-010 clopidogrel-020 gliclazide-001 gliclazide-000
+C02,B038,test,failing,one_I,C01,1,B038-A207,Benchmark A pair,A label against gliclazide-010: insufficient,I,decided by leen,gliclazide-022 gliclazide-010 clopidogrel-020 gliclazide-001 gliclazide-000
+C02,B038,test,failing,one_I,C01,2,B038-2,B answer,,S,from the Benchmark B claim labels,gliclazide-022 gliclazide-010 clopidogrel-020 gliclazide-001 gliclazide-000
+C02,B038,test,failing,one_I,C01,3,B038-3,B answer,,S,from the Benchmark B claim labels,gliclazide-022 gliclazide-010 clopidogrel-020 gliclazide-001 gliclazide-000
+C02,B038,test,failing,one_I,C01,4,B038-4,B answer,,S,from the Benchmark B claim labels,gliclazide-022 gliclazide-010 clopidogrel-020 gliclazide-001 gliclazide-000
+C03,B032,test,supported,supported,,1,B032-1,B answer,,S,from the Benchmark B claim labels,fluoxetine-022 fluoxetine-021 fluoxetine-019 fluoxetine-002 ciprofloxacin-019
+C03,B032,test,supported,supported,,2,B032-2,B answer,,S,from the Benchmark B claim labels,fluoxetine-022 fluoxetine-021 fluoxetine-019 fluoxetine-002 ciprofloxacin-019
+C03,B032,test,supported,supported,,3,B032-3,B answer,,S,from the Benchmark B claim labels,fluoxetine-022 fluoxetine-021 fluoxetine-019 fluoxetine-002 ciprofloxacin-019
+C04,B058,test,supported,supported,,1,B058-1,B answer,,S,from the Benchmark B claim labels,nitrofurantoin-018 nitrofurantoin-019 nitrofurantoin-000 nitrofurantoin-001 nitrofurantoin-008
+C04,B058,test,supported,supported,,2,B058-2,B answer,,S,from the Benchmark B claim labels,nitrofurantoin-018 nitrofurantoin-019 nitrofurantoin-000 nitrofurantoin-001 nitrofurantoin-008
+C04,B058,test,supported,supported,,3,B058-3,B answer,,S,from the Benchmark B claim labels,nitrofurantoin-018 nitrofurantoin-019 nitrofurantoin-000 nitrofurantoin-001 nitrofurantoin-008
+C04,B058,test,supported,supported,,4,B058-4,B answer,,S,from the Benchmark B claim labels,nitrofurantoin-018 nitrofurantoin-019 nitrofurantoin-000 nitrofurantoin-001 nitrofurantoin-008
+C05,B015,test,supported,supported,,1,B015-F1,Llama fact,,S,two students agreed,atorvastatin-012 clarithromycin-013 clarithromycin-001 clarithromycin-004 atorvastatin-001
+C05,B015,test,supported,supported,,2,B015-F3,Llama fact,,S,two students agreed,atorvastatin-012 clarithromycin-013 clarithromycin-001 clarithromycin-004 atorvastatin-001
+C05,B015,test,supported,supported,,3,B015-F4,Llama fact,,S,two students agreed,atorvastatin-012 clarithromycin-013 clarithromycin-001 clarithromycin-004 atorvastatin-001
+C06,B015,test,failing,one_I,C05,1,B015-F1,Llama fact,,S,two students agreed,atorvastatin-012 clarithromycin-013 clarithromycin-001 clarithromycin-004 atorvastatin-001
+C06,B015,test,failing,one_I,C05,2,B015-F2,Llama fact,,I,decided by hala,atorvastatin-012 clarithromycin-013 clarithromycin-001 clarithromycin-004 atorvastatin-001
+C06,B015,test,failing,one_I,C05,3,B015-F4,Llama fact,,S,two students agreed,atorvastatin-012 clarithromycin-013 clarithromycin-001 clarithromycin-004 atorvastatin-001
+C07,B064,test,supported,supported,,1,B064-1,B answer,,S,from the Benchmark B claim labels,phenoxymethylpenicillin-004 phenoxymethylpenicillin-005 clarithromycin-008 phenoxymethylpenicillin-008 lamotrigine-011
+C07,B064,test,supported,supported,,2,B064-2,B answer,,S,from the Benchmark B claim labels,phenoxymethylpenicillin-004 phenoxymethylpenicillin-005 clarithromycin-008 phenoxymethylpenicillin-008 lamotrigine-011
+C07,B064,test,supported,supported,,3,B064-A009,Benchmark A pair,A label against phenoxymethylpenicillin-008: insufficient,S,inherited from the Benchmark A label (one passage),phenoxymethylpenicillin-004 phenoxymethylpenicillin-005 clarithromycin-008 phenoxymethylpenicillin-008 lamotrigine-011
+C07,B064,test,supported,supported,,4,B064-F2,Llama fact,,S,two students agreed,phenoxymethylpenicillin-004 phenoxymethylpenicillin-005 clarithromycin-008 phenoxymethylpenicillin-008 lamotrigine-011
+C07,B064,test,supported,supported,,5,B064-F3,Llama fact,,S,two students agreed,phenoxymethylpenicillin-004 phenoxymethylpenicillin-005 clarithromycin-008 phenoxymethylpenicillin-008 lamotrigine-011
+C08,B064,test,failing,two_same,C07,1,B064-A046,Benchmark A pair,A label against phenoxymethylpenicillin-005: contradicted,C,inherited from the Benchmark A label (one passage),phenoxymethylpenicillin-004 phenoxymethylpenicillin-005 clarithromycin-008 phenoxymethylpenicillin-008 lamotrigine-011
+C08,B064,test,failing,two_same,C07,2,B064-2,B answer,,S,from the Benchmark B claim labels,phenoxymethylpenicillin-004 phenoxymethylpenicillin-005 clarithromycin-008 phenoxymethylpenicillin-008 lamotrigine-011
+C08,B064,test,failing,two_same,C07,3,B064-A009,Benchmark A pair,A label against phenoxymethylpenicillin-008: insufficient,S,inherited from the Benchmark A label (one passage),phenoxymethylpenicillin-004 phenoxymethylpenicillin-005 clarithromycin-008 phenoxymethylpenicillin-008 lamotrigine-011
+C08,B064,test,failing,two_same,C07,4,B064-F2,Llama fact,,S,two students agreed,phenoxymethylpenicillin-004 phenoxymethylpenicillin-005 clarithromycin-008 phenoxymethylpenicillin-008 lamotrigine-011
+C08,B064,test,failing,two_same,C07,5,B064-A119,Benchmark A pair,A label against phenoxymethylpenicillin-004: contradicted,C,inherited from the Benchmark A label (one passage),phenoxymethylpenicillin-004 phenoxymethylpenicillin-005 clarithromycin-008 phenoxymethylpenicillin-008 lamotrigine-011
+C09,B072,test,supported,supported,,1,B072-2,B answer,,S,from the Benchmark B claim labels,sertraline-002 furosemide-007 sertraline-003 sertraline-012 sertraline-020
+C09,B072,test,supported,supported,,2,B072-F1,Llama fact,,S,two students agreed,sertraline-002 furosemide-007 sertraline-003 sertraline-012 sertraline-020
+C09,B072,test,supported,supported,,3,B072-F2,Llama fact,,S,two students agreed,sertraline-002 furosemide-007 sertraline-003 sertraline-012 sertraline-020
+C09,B072,test,supported,supported,,4,B072-F3,Llama fact,,S,two students agreed,sertraline-002 furosemide-007 sertraline-003 sertraline-012 sertraline-020
+C10,B072,test,failing,mixed,C09,1,B072-2,B answer,,S,from the Benchmark B claim labels,sertraline-002 furosemide-007 sertraline-003 sertraline-012 sertraline-020
+C10,B072,test,failing,mixed,C09,2,B072-F1,Llama fact,,S,two students agreed,sertraline-002 furosemide-007 sertraline-003 sertraline-012 sertraline-020
+C10,B072,test,failing,mixed,C09,3,B072-1,B answer,,C,from the Benchmark B claim labels,sertraline-002 furosemide-007 sertraline-003 sertraline-012 sertraline-020
+C10,B072,test,failing,mixed,C09,4,B072-A213,Benchmark A pair,A label against sertraline-002: insufficient,I,inherited from the Benchmark A label (one passage),sertraline-002 furosemide-007 sertraline-003 sertraline-012 sertraline-020
+C11,B020,test,supported,supported,,1,B020-1,B answer,,S,from the Benchmark B claim labels,cetirizine-006 cetirizine-001 cetirizine-005 cetirizine-008 cetirizine-007
+C11,B020,test,supported,supported,,2,B020-A073,Benchmark A pair,A label against cetirizine-007: supported,S,inherited from the Benchmark A label (one passage),cetirizine-006 cetirizine-001 cetirizine-005 cetirizine-008 cetirizine-007
+C11,B020,test,supported,supported,,3,B020-F2,Llama fact,,S,two students agreed,cetirizine-006 cetirizine-001 cetirizine-005 cetirizine-008 cetirizine-007
+C12,B020,test,failing,one_C,C11,1,B020-A033,Benchmark A pair,A label against cetirizine-006: contradicted,C,inherited from the Benchmark A label (one passage),cetirizine-006 cetirizine-001 cetirizine-005 cetirizine-008 cetirizine-007
+C12,B020,test,failing,one_C,C11,2,B020-A073,Benchmark A pair,A label against cetirizine-007: supported,S,inherited from the Benchmark A label (one passage),cetirizine-006 cetirizine-001 cetirizine-005 cetirizine-008 cetirizine-007
+C12,B020,test,failing,one_C,C11,3,B020-F2,Llama fact,,S,two students agreed,cetirizine-006 cetirizine-001 cetirizine-005 cetirizine-008 cetirizine-007
+C13,B002,test,supported,supported,,1,B002-1,B answer,,S,from the Benchmark B claim labels,alendronic_acid-007 alendronic_acid-002 alendronic_acid-009 alendronic_acid-010 alendronic_acid-011
+C13,B002,test,supported,supported,,2,B002-A168,Benchmark A pair,A label against alendronic_acid-007: supported,S,inherited from the Benchmark A label (one passage),alendronic_acid-007 alendronic_acid-002 alendronic_acid-009 alendronic_acid-010 alendronic_acid-011
+C13,B002,test,supported,supported,,3,B002-A187,Benchmark A pair,A label against alendronic_acid-002: insufficient,S,inherited from the Benchmark A label (one passage),alendronic_acid-007 alendronic_acid-002 alendronic_acid-009 alendronic_acid-010 alendronic_acid-011
+C13,B002,test,supported,supported,,4,B002-A197,Benchmark A pair,A label against alendronic_acid-007: insufficient,S,inherited from the Benchmark A label (one passage),alendronic_acid-007 alendronic_acid-002 alendronic_acid-009 alendronic_acid-010 alendronic_acid-011
+C13,B002,test,supported,supported,,5,B002-F1,Llama fact,,S,two students agreed,alendronic_acid-007 alendronic_acid-002 alendronic_acid-009 alendronic_acid-010 alendronic_acid-011
+C14,B002,test,failing,one_I,C13,1,B002-1,B answer,,S,from the Benchmark B claim labels,alendronic_acid-007 alendronic_acid-002 alendronic_acid-009 alendronic_acid-010 alendronic_acid-011
+C14,B002,test,failing,one_I,C13,2,B002-A168,Benchmark A pair,A label against alendronic_acid-007: supported,S,inherited from the Benchmark A label (one passage),alendronic_acid-007 alendronic_acid-002 alendronic_acid-009 alendronic_acid-010 alendronic_acid-011
+C14,B002,test,failing,one_I,C13,3,B002-A058,Benchmark A pair,A label against alendronic_acid-007: insufficient,I,inherited from the Benchmark A label (one passage),alendronic_acid-007 alendronic_acid-002 alendronic_acid-009 alendronic_acid-010 alendronic_acid-011
+C14,B002,test,failing,one_I,C13,4,B002-A197,Benchmark A pair,A label against alendronic_acid-007: insufficient,S,inherited from the Benchmark A label (one passage),alendronic_acid-007 alendronic_acid-002 alendronic_acid-009 alendronic_acid-010 alendronic_acid-011
+C14,B002,test,failing,one_I,C13,5,B002-F1,Llama fact,,S,two students agreed,alendronic_acid-007 alendronic_acid-002 alendronic_acid-009 alendronic_acid-010 alendronic_acid-011
+C15,B063,test,supported,supported,,1,B063-2,B answer,,S,from the Benchmark B claim labels,phenoxymethylpenicillin-002 phenoxymethylpenicillin-008 phenoxymethylpenicillin-005 amoxicillin-010 ciprofloxacin-023
+C15,B063,test,supported,supported,,2,B063-3,B answer,,S,from the Benchmark B claim labels,phenoxymethylpenicillin-002 phenoxymethylpenicillin-008 phenoxymethylpenicillin-005 amoxicillin-010 ciprofloxacin-023
+C15,B063,test,supported,supported,,3,B063-A009,Benchmark A pair,A label against phenoxymethylpenicillin-008: insufficient,S,inherited from the Benchmark A label (one passage),phenoxymethylpenicillin-002 phenoxymethylpenicillin-008 phenoxymethylpenicillin-005 amoxicillin-010 ciprofloxacin-023
+C16,B063,test,failing,two_same,C15,1,B063-1,B answer,,C,from the Benchmark B claim labels,phenoxymethylpenicillin-002 phenoxymethylpenicillin-008 phenoxymethylpenicillin-005 amoxicillin-010 ciprofloxacin-023
+C16,B063,test,failing,two_same,C15,2,B063-3,B answer,,S,from the Benchmark B claim labels,phenoxymethylpenicillin-002 phenoxymethylpenicillin-008 phenoxymethylpenicillin-005 amoxicillin-010 ciprofloxacin-023
+C16,B063,test,failing,two_same,C15,3,B063-5,B answer,,C,from the Benchmark B claim labels,phenoxymethylpenicillin-002 phenoxymethylpenicillin-008 phenoxymethylpenicillin-005 amoxicillin-010 ciprofloxacin-023
+C17,B001,test,supported,supported,,1,B001-F1,Llama fact,,S,two students agreed,alendronic_acid-010 alendronic_acid-007 alendronic_acid-006 alendronic_acid-011 alendronic_acid-009
+C17,B001,test,supported,supported,,2,B001-F2,Llama fact,,S,two students agreed,alendronic_acid-010 alendronic_acid-007 alendronic_acid-006 alendronic_acid-011 alendronic_acid-009
+C17,B001,test,supported,supported,,3,B001-F3,Llama fact,,S,two students agreed,alendronic_acid-010 alendronic_acid-007 alendronic_acid-006 alendronic_acid-011 alendronic_acid-009
+C18,B001,test,failing,mixed,C17,1,B001-F1,Llama fact,,S,two students agreed,alendronic_acid-010 alendronic_acid-007 alendronic_acid-006 alendronic_acid-011 alendronic_acid-009
+C18,B001,test,failing,mixed,C17,2,B001-A031,Benchmark A pair,A label against alendronic_acid-006: contradicted,C,inherited from the Benchmark A label (one passage),alendronic_acid-010 alendronic_acid-007 alendronic_acid-006 alendronic_acid-011 alendronic_acid-009
+C18,B001,test,failing,mixed,C17,3,B001-A058,Benchmark A pair,A label against alendronic_acid-007: insufficient,I,inherited from the Benchmark A label (one passage),alendronic_acid-010 alendronic_acid-007 alendronic_acid-006 alendronic_acid-011 alendronic_acid-009
+C19,B001,test,supported,supported,,1,B001-1,B answer,,S,from the Benchmark B claim labels,alendronic_acid-010 alendronic_acid-007 alendronic_acid-006 alendronic_acid-011 alendronic_acid-009
+C19,B001,test,supported,supported,,2,B001-A168,Benchmark A pair,A label against alendronic_acid-007: supported,S,inherited from the Benchmark A label (one passage),alendronic_acid-010 alendronic_acid-007 alendronic_acid-006 alendronic_acid-011 alendronic_acid-009
+C19,B001,test,supported,supported,,3,B001-A197,Benchmark A pair,A label against alendronic_acid-007: insufficient,S,decided by maria,alendronic_acid-010 alendronic_acid-007 alendronic_acid-006 alendronic_acid-011 alendronic_acid-009
+C20,B001,test,failing,mixed,C19,1,B001-A031,Benchmark A pair,A label against alendronic_acid-006: contradicted,C,inherited from the Benchmark A label (one passage),alendronic_acid-010 alendronic_acid-007 alendronic_acid-006 alendronic_acid-011 alendronic_acid-009
+C20,B001,test,failing,mixed,C19,2,B001-A168,Benchmark A pair,A label against alendronic_acid-007: supported,S,inherited from the Benchmark A label (one passage),alendronic_acid-010 alendronic_acid-007 alendronic_acid-006 alendronic_acid-011 alendronic_acid-009
+C20,B001,test,failing,mixed,C19,3,B001-A058,Benchmark A pair,A label against alendronic_acid-007: insufficient,I,inherited from the Benchmark A label (one passage),alendronic_acid-010 alendronic_acid-007 alendronic_acid-006 alendronic_acid-011 alendronic_acid-009
+C21,B038,test,supported,supported,,1,B038-1,B answer,,S,from the Benchmark B claim labels,gliclazide-022 gliclazide-010 clopidogrel-020 gliclazide-001 gliclazide-000
+C21,B038,test,supported,supported,,2,B038-2,B answer,,S,from the Benchmark B claim labels,gliclazide-022 gliclazide-010 clopidogrel-020 gliclazide-001 gliclazide-000
+C21,B038,test,supported,supported,,3,B038-3,B answer,,S,from the Benchmark B claim labels,gliclazide-022 gliclazide-010 clopidogrel-020 gliclazide-001 gliclazide-000
+C21,B038,test,supported,supported,,4,B038-4,B answer,,S,from the Benchmark B claim labels,gliclazide-022 gliclazide-010 clopidogrel-020 gliclazide-001 gliclazide-000
+C21,B038,test,supported,supported,,5,B038-F1,Llama fact,,S,two students agreed,gliclazide-022 gliclazide-010 clopidogrel-020 gliclazide-001 gliclazide-000
+C22,B038,test,failing,one_I,C21,1,B038-1,B answer,,S,from the Benchmark B claim labels,gliclazide-022 gliclazide-010 clopidogrel-020 gliclazide-001 gliclazide-000
+C22,B038,test,failing,one_I,C21,2,B038-2,B answer,,S,from the Benchmark B claim labels,gliclazide-022 gliclazide-010 clopidogrel-020 gliclazide-001 gliclazide-000
+C22,B038,test,failing,one_I,C21,3,B038-3,B answer,,S,from the Benchmark B claim labels,gliclazide-022 gliclazide-010 clopidogrel-020 gliclazide-001 gliclazide-000
+C22,B038,test,failing,one_I,C21,4,B038-4,B answer,,S,from the Benchmark B claim labels,gliclazide-022 gliclazide-010 clopidogrel-020 gliclazide-001 gliclazide-000
+C22,B038,test,failing,one_I,C21,5,B038-A207,Benchmark A pair,A label against gliclazide-010: insufficient,I,decided by leen,gliclazide-022 gliclazide-010 clopidogrel-020 gliclazide-001 gliclazide-000
+C23,B040,test,supported,supported,,1,B040-1,B answer,,S,from the Benchmark B claim labels,ibuprofen-027 ibuprofen-006 ibuprofen-023 ibuprofen-004 ibuprofen-001
+C23,B040,test,supported,supported,,2,B040-2,B answer,,S,from the Benchmark B claim labels,ibuprofen-027 ibuprofen-006 ibuprofen-023 ibuprofen-004 ibuprofen-001
+C23,B040,test,supported,supported,,3,B040-A004,Benchmark A pair,A label against ibuprofen-001: supported,S,inherited from the Benchmark A label (one passage),ibuprofen-027 ibuprofen-006 ibuprofen-023 ibuprofen-004 ibuprofen-001
+C23,B040,test,supported,supported,,4,B040-F3,Llama fact,,S,two students agreed,ibuprofen-027 ibuprofen-006 ibuprofen-023 ibuprofen-004 ibuprofen-001
+C24,B040,test,failing,one_C,C23,1,B040-A112,Benchmark A pair,A label against ibuprofen-023: contradicted,C,inherited from the Benchmark A label (one passage),ibuprofen-027 ibuprofen-006 ibuprofen-023 ibuprofen-004 ibuprofen-001
+C24,B040,test,failing,one_C,C23,2,B040-2,B answer,,S,from the Benchmark B claim labels,ibuprofen-027 ibuprofen-006 ibuprofen-023 ibuprofen-004 ibuprofen-001
+C24,B040,test,failing,one_C,C23,3,B040-A004,Benchmark A pair,A label against ibuprofen-001: supported,S,inherited from the Benchmark A label (one passage),ibuprofen-027 ibuprofen-006 ibuprofen-023 ibuprofen-004 ibuprofen-001
+C24,B040,test,failing,one_C,C23,4,B040-F3,Llama fact,,S,two students agreed,ibuprofen-027 ibuprofen-006 ibuprofen-023 ibuprofen-004 ibuprofen-001
+C25,B030,test,supported,supported,,1,B030-1,B answer,,S,from the Benchmark B claim labels,fluconazole-017 fluconazole-011 fluconazole-013 fluconazole-018 ibuprofen-024
+C25,B030,test,supported,supported,,2,B030-F1,Llama fact,,S,two students agreed,fluconazole-017 fluconazole-011 fluconazole-013 fluconazole-018 ibuprofen-024
+C25,B030,test,supported,supported,,3,B030-F2,Llama fact,,S,two students agreed,fluconazole-017 fluconazole-011 fluconazole-013 fluconazole-018 ibuprofen-024
+C25,B030,test,supported,supported,,4,B030-F3,Llama fact,,S,two students agreed,fluconazole-017 fluconazole-011 fluconazole-013 fluconazole-018 ibuprofen-024
+C26,B030,test,failing,one_C,C25,1,B030-1,B answer,,S,from the Benchmark B claim labels,fluconazole-017 fluconazole-011 fluconazole-013 fluconazole-018 ibuprofen-024
+C26,B030,test,failing,one_C,C25,2,B030-F1,Llama fact,,S,two students agreed,fluconazole-017 fluconazole-011 fluconazole-013 fluconazole-018 ibuprofen-024
+C26,B030,test,failing,one_C,C25,3,B030-F4,Llama fact,,C,two students agreed,fluconazole-017 fluconazole-011 fluconazole-013 fluconazole-018 ibuprofen-024
+C26,B030,test,failing,one_C,C25,4,B030-F3,Llama fact,,S,two students agreed,fluconazole-017 fluconazole-011 fluconazole-013 fluconazole-018 ibuprofen-024
+C27,B076,test,supported,supported,,1,B076-F2,Llama fact,,S,two students agreed,tamsulosin-001 tamsulosin-002 tamsulosin-013 tamsulosin-008 alendronic_acid-016
+C27,B076,test,supported,supported,,2,B076-F3,Llama fact,,S,two students agreed,tamsulosin-001 tamsulosin-002 tamsulosin-013 tamsulosin-008 alendronic_acid-016
+C27,B076,test,supported,supported,,3,B076-F4,Llama fact,,S,two students agreed,tamsulosin-001 tamsulosin-002 tamsulosin-013 tamsulosin-008 alendronic_acid-016
+C28,B076,test,failing,mixed,C27,1,B076-A057,Benchmark A pair,A label against tamsulosin-008: insufficient,I,inherited from the Benchmark A label (one passage),tamsulosin-001 tamsulosin-002 tamsulosin-013 tamsulosin-008 alendronic_acid-016
+C28,B076,test,failing,mixed,C27,2,B076-F3,Llama fact,,S,two students agreed,tamsulosin-001 tamsulosin-002 tamsulosin-013 tamsulosin-008 alendronic_acid-016
+C28,B076,test,failing,mixed,C27,3,B076-A070,Benchmark A pair,A label against tamsulosin-008: contradicted,C,inherited from the Benchmark A label (one passage),tamsulosin-001 tamsulosin-002 tamsulosin-013 tamsulosin-008 alendronic_acid-016
+C29,B063,test,supported,supported,,1,B063-F1,Llama fact,,S,two students agreed,phenoxymethylpenicillin-002 phenoxymethylpenicillin-008 phenoxymethylpenicillin-005 amoxicillin-010 ciprofloxacin-023
+C29,B063,test,supported,supported,,2,B063-F2,Llama fact,,S,two students agreed,phenoxymethylpenicillin-002 phenoxymethylpenicillin-008 phenoxymethylpenicillin-005 amoxicillin-010 ciprofloxacin-023
+C29,B063,test,supported,supported,,3,B063-F3,Llama fact,,S,two students agreed,phenoxymethylpenicillin-002 phenoxymethylpenicillin-008 phenoxymethylpenicillin-005 amoxicillin-010 ciprofloxacin-023
+C29,B063,test,supported,supported,,4,B063-F4,Llama fact,,S,decided by maria,phenoxymethylpenicillin-002 phenoxymethylpenicillin-008 phenoxymethylpenicillin-005 amoxicillin-010 ciprofloxacin-023
+C30,B063,test,failing,two_same,C29,1,B063-F1,Llama fact,,S,two students agreed,phenoxymethylpenicillin-002 phenoxymethylpenicillin-008 phenoxymethylpenicillin-005 amoxicillin-010 ciprofloxacin-023
+C30,B063,test,failing,two_same,C29,2,B063-F2,Llama fact,,S,two students agreed,phenoxymethylpenicillin-002 phenoxymethylpenicillin-008 phenoxymethylpenicillin-005 amoxicillin-010 ciprofloxacin-023
+C30,B063,test,failing,two_same,C29,3,B063-1,B answer,,C,from the Benchmark B claim labels,phenoxymethylpenicillin-002 phenoxymethylpenicillin-008 phenoxymethylpenicillin-005 amoxicillin-010 ciprofloxacin-023
+C30,B063,test,failing,two_same,C29,4,B063-5,B answer,,C,from the Benchmark B claim labels,phenoxymethylpenicillin-002 phenoxymethylpenicillin-008 phenoxymethylpenicillin-005 amoxicillin-010 ciprofloxacin-023
+C31,B047,test,supported,supported,,1,B047-1,B answer,,S,from the Benchmark B claim labels,losartan-017 losartan-016 losartan-015 ramipril-004 losartan-008
+C31,B047,test,supported,supported,,2,B047-A039,Benchmark A pair,A label against losartan-008: supported,S,inherited from the Benchmark A label (one passage),losartan-017 losartan-016 losartan-015 ramipril-004 losartan-008
+C31,B047,test,supported,supported,,3,B047-A044,Benchmark A pair,A label against losartan-016: supported,S,inherited from the Benchmark A label (one passage),losartan-017 losartan-016 losartan-015 ramipril-004 losartan-008
+C31,B047,test,supported,supported,,4,B047-F1,Llama fact,,S,decided by hala,losartan-017 losartan-016 losartan-015 ramipril-004 losartan-008
+C31,B047,test,supported,supported,,5,B047-F3,Llama fact,,S,two students agreed,losartan-017 losartan-016 losartan-015 ramipril-004 losartan-008
+C32,B047,test,failing,one_C,C31,1,B047-F2,Llama fact,,C,decided by hala,losartan-017 losartan-016 losartan-015 ramipril-004 losartan-008
+C32,B047,test,failing,one_C,C31,2,B047-A039,Benchmark A pair,A label against losartan-008: supported,S,inherited from the Benchmark A label (one passage),losartan-017 losartan-016 losartan-015 ramipril-004 losartan-008
+C32,B047,test,failing,one_C,C31,3,B047-A044,Benchmark A pair,A label against losartan-016: supported,S,inherited from the Benchmark A label (one passage),losartan-017 losartan-016 losartan-015 ramipril-004 losartan-008
+C32,B047,test,failing,one_C,C31,4,B047-F1,Llama fact,,S,decided by hala,losartan-017 losartan-016 losartan-015 ramipril-004 losartan-008
+C32,B047,test,failing,one_C,C31,5,B047-F3,Llama fact,,S,two students agreed,losartan-017 losartan-016 losartan-015 ramipril-004 losartan-008
+C33,B076,test,supported,supported,,1,B076-1,B answer,,S,from the Benchmark B claim labels,tamsulosin-001 tamsulosin-002 tamsulosin-013 tamsulosin-008 alendronic_acid-016
+C33,B076,test,supported,supported,,2,B076-A217,Benchmark A pair,A label against tamsulosin-001: supported,S,inherited from the Benchmark A label (one passage),tamsulosin-001 tamsulosin-002 tamsulosin-013 tamsulosin-008 alendronic_acid-016
+C33,B076,test,supported,supported,,3,B076-F1,Llama fact,,S,two students agreed,tamsulosin-001 tamsulosin-002 tamsulosin-013 tamsulosin-008 alendronic_acid-016
+C34,B076,test,failing,one_C,C33,1,B076-1,B answer,,S,from the Benchmark B claim labels,tamsulosin-001 tamsulosin-002 tamsulosin-013 tamsulosin-008 alendronic_acid-016
+C34,B076,test,failing,one_C,C33,2,B076-A070,Benchmark A pair,A label against tamsulosin-008: contradicted,C,inherited from the Benchmark A label (one passage),tamsulosin-001 tamsulosin-002 tamsulosin-013 tamsulosin-008 alendronic_acid-016
+C34,B076,test,failing,one_C,C33,3,B076-F1,Llama fact,,S,two students agreed,tamsulosin-001 tamsulosin-002 tamsulosin-013 tamsulosin-008 alendronic_acid-016
+C35,B075,test,supported,supported,,1,B075-1,B answer,,S,from the Benchmark B claim labels,tamsulosin-007 tamsulosin-001 tamsulosin-008 tamsulosin-005 tamsulosin-004
+C35,B075,test,supported,supported,,2,B075-A183,Benchmark A pair,A label against tamsulosin-004: supported,S,inherited from the Benchmark A label (one passage),tamsulosin-007 tamsulosin-001 tamsulosin-008 tamsulosin-005 tamsulosin-004
+C35,B075,test,supported,supported,,3,B075-A217,Benchmark A pair,A label against tamsulosin-001: supported,S,inherited from the Benchmark A label (one passage),tamsulosin-007 tamsulosin-001 tamsulosin-008 tamsulosin-005 tamsulosin-004
+C35,B075,test,supported,supported,,4,B075-F2,Llama fact,,S,two students agreed,tamsulosin-007 tamsulosin-001 tamsulosin-008 tamsulosin-005 tamsulosin-004
+C35,B075,test,supported,supported,,5,B075-F3,Llama fact,,S,two students agreed,tamsulosin-007 tamsulosin-001 tamsulosin-008 tamsulosin-005 tamsulosin-004
+C36,B075,test,failing,one_I,C35,1,B075-1,B answer,,S,from the Benchmark B claim labels,tamsulosin-007 tamsulosin-001 tamsulosin-008 tamsulosin-005 tamsulosin-004
+C36,B075,test,failing,one_I,C35,2,B075-A183,Benchmark A pair,A label against tamsulosin-004: supported,S,inherited from the Benchmark A label (one passage),tamsulosin-007 tamsulosin-001 tamsulosin-008 tamsulosin-005 tamsulosin-004
+C36,B075,test,failing,one_I,C35,3,B075-A217,Benchmark A pair,A label against tamsulosin-001: supported,S,inherited from the Benchmark A label (one passage),tamsulosin-007 tamsulosin-001 tamsulosin-008 tamsulosin-005 tamsulosin-004
+C36,B075,test,failing,one_I,C35,4,B075-F2,Llama fact,,S,two students agreed,tamsulosin-007 tamsulosin-001 tamsulosin-008 tamsulosin-005 tamsulosin-004
+C36,B075,test,failing,one_I,C35,5,B075-A057,Benchmark A pair,A label against tamsulosin-008: insufficient,I,inherited from the Benchmark A label (one passage),tamsulosin-007 tamsulosin-001 tamsulosin-008 tamsulosin-005 tamsulosin-004
+C37,B057,test,supported,supported,,1,B057-1,B answer,,S,from the Benchmark B claim labels,nitrofurantoin-004 nitrofurantoin-012 nitrofurantoin-003 naproxen-019 nitrofurantoin-002
+C37,B057,test,supported,supported,,2,B057-F1,Llama fact,,S,two students agreed,nitrofurantoin-004 nitrofurantoin-012 nitrofurantoin-003 naproxen-019 nitrofurantoin-002
+C37,B057,test,supported,supported,,3,B057-F2,Llama fact,,S,two students agreed,nitrofurantoin-004 nitrofurantoin-012 nitrofurantoin-003 naproxen-019 nitrofurantoin-002
+C37,B057,test,supported,supported,,4,B057-F3,Llama fact,,S,two students agreed,nitrofurantoin-004 nitrofurantoin-012 nitrofurantoin-003 naproxen-019 nitrofurantoin-002
+C38,B057,test,failing,one_C,C37,1,B057-A051,Benchmark A pair,A label against nitrofurantoin-004: contradicted,C,inherited from the Benchmark A label (one passage),nitrofurantoin-004 nitrofurantoin-012 nitrofurantoin-003 naproxen-019 nitrofurantoin-002
+C38,B057,test,failing,one_C,C37,2,B057-F1,Llama fact,,S,two students agreed,nitrofurantoin-004 nitrofurantoin-012 nitrofurantoin-003 naproxen-019 nitrofurantoin-002
+C38,B057,test,failing,one_C,C37,3,B057-F2,Llama fact,,S,two students agreed,nitrofurantoin-004 nitrofurantoin-012 nitrofurantoin-003 naproxen-019 nitrofurantoin-002
+C38,B057,test,failing,one_C,C37,4,B057-F3,Llama fact,,S,two students agreed,nitrofurantoin-004 nitrofurantoin-012 nitrofurantoin-003 naproxen-019 nitrofurantoin-002
+C39,B039,test,supported,supported,,1,B039-1,B answer,,S,from the Benchmark B claim labels,ibuprofen-021 ibuprofen-043 ibuprofen-024 ibuprofen-023 ibuprofen-042
+C39,B039,test,supported,supported,,2,B039-F1,Llama fact,,S,decided by maria,ibuprofen-021 ibuprofen-043 ibuprofen-024 ibuprofen-023 ibuprofen-042
+C39,B039,test,supported,supported,,3,B039-F2,Llama fact,,S,two students agreed,ibuprofen-021 ibuprofen-043 ibuprofen-024 ibuprofen-023 ibuprofen-042
+C40,B039,test,failing,one_C,C39,1,B039-1,B answer,,S,from the Benchmark B claim labels,ibuprofen-021 ibuprofen-043 ibuprofen-024 ibuprofen-023 ibuprofen-042
+C40,B039,test,failing,one_C,C39,2,B039-A112,Benchmark A pair,A label against ibuprofen-023: contradicted,C,inherited from the Benchmark A label (one passage),ibuprofen-021 ibuprofen-043 ibuprofen-024 ibuprofen-023 ibuprofen-042
+C40,B039,test,failing,one_C,C39,3,B039-F2,Llama fact,,S,two students agreed,ibuprofen-021 ibuprofen-043 ibuprofen-024 ibuprofen-023 ibuprofen-042
+C41,B013,test,supported,supported,,1,B013-1,B answer,,S,from the Benchmark B claim labels,aspirin-009 aspirin-007 aspirin-008 aspirin-002 aspirin-000
+C41,B013,test,supported,supported,,2,B013-A166,Benchmark A pair,A label against aspirin-007: supported,S,inherited from the Benchmark A label (one passage),aspirin-009 aspirin-007 aspirin-008 aspirin-002 aspirin-000
+C41,B013,test,supported,supported,,3,B013-F2,Llama fact,,S,two students agreed,aspirin-009 aspirin-007 aspirin-008 aspirin-002 aspirin-000
+C41,B013,test,supported,supported,,4,B013-F3,Llama fact,,S,two students agreed,aspirin-009 aspirin-007 aspirin-008 aspirin-002 aspirin-000
+C41,B013,test,supported,supported,,5,B013-F4,Llama fact,,S,two students agreed,aspirin-009 aspirin-007 aspirin-008 aspirin-002 aspirin-000
+C42,B013,test,failing,two_same,C41,1,B013-A102,Benchmark A pair,A label against aspirin-007: insufficient,I,decided by leen,aspirin-009 aspirin-007 aspirin-008 aspirin-002 aspirin-000
+C42,B013,test,failing,two_same,C41,2,B013-A166,Benchmark A pair,A label against aspirin-007: supported,S,inherited from the Benchmark A label (one passage),aspirin-009 aspirin-007 aspirin-008 aspirin-002 aspirin-000
+C42,B013,test,failing,two_same,C41,3,B013-F2,Llama fact,,S,two students agreed,aspirin-009 aspirin-007 aspirin-008 aspirin-002 aspirin-000
+C42,B013,test,failing,two_same,C41,4,B013-F3,Llama fact,,S,two students agreed,aspirin-009 aspirin-007 aspirin-008 aspirin-002 aspirin-000
+C42,B013,test,failing,two_same,C41,5,B013-A109,Benchmark A pair,A label against aspirin-007: insufficient,I,inherited from the Benchmark A label (one passage),aspirin-009 aspirin-007 aspirin-008 aspirin-002 aspirin-000
+C43,B029,test,supported,supported,,1,B029-1,B answer,,S,from the Benchmark B claim labels,fluconazole-012 fluconazole-025 fluconazole-000 fluconazole-004 warfarin-015
+C43,B029,test,supported,supported,,2,B029-F1,Llama fact,,S,two students agreed,fluconazole-012 fluconazole-025 fluconazole-000 fluconazole-004 warfarin-015
+C43,B029,test,supported,supported,,3,B029-F2,Llama fact,,S,two students agreed,fluconazole-012 fluconazole-025 fluconazole-000 fluconazole-004 warfarin-015
+C44,B029,test,failing,one_I,C43,1,B029-1,B answer,,S,from the Benchmark B claim labels,fluconazole-012 fluconazole-025 fluconazole-000 fluconazole-004 warfarin-015
+C44,B029,test,failing,one_I,C43,2,B029-A045,Benchmark A pair,A label against fluconazole-012: insufficient,I,inherited from the Benchmark A label (one passage),fluconazole-012 fluconazole-025 fluconazole-000 fluconazole-004 warfarin-015
+C44,B029,test,failing,one_I,C43,3,B029-F2,Llama fact,,S,two students agreed,fluconazole-012 fluconazole-025 fluconazole-000 fluconazole-004 warfarin-015
+C45,B031,test,supported,supported,,1,B031-1,B answer,,S,from the Benchmark B claim labels,fluoxetine-027 fluoxetine-006 fluoxetine-013 fluoxetine-005 fluoxetine-012
+C45,B031,test,supported,supported,,2,B031-2,B answer,,S,from the Benchmark B claim labels,fluoxetine-027 fluoxetine-006 fluoxetine-013 fluoxetine-005 fluoxetine-012
+C45,B031,test,supported,supported,,3,B031-F2,Llama fact,,S,two students agreed,fluoxetine-027 fluoxetine-006 fluoxetine-013 fluoxetine-005 fluoxetine-012
+C45,B031,test,supported,supported,,4,B031-F3,Llama fact,,S,decided by leen,fluoxetine-027 fluoxetine-006 fluoxetine-013 fluoxetine-005 fluoxetine-012
+C45,B031,test,supported,supported,,5,B031-F4,Llama fact,,S,two students agreed,fluoxetine-027 fluoxetine-006 fluoxetine-013 fluoxetine-005 fluoxetine-012
+C46,B031,test,failing,one_C,C45,1,B031-1,B answer,,S,from the Benchmark B claim labels,fluoxetine-027 fluoxetine-006 fluoxetine-013 fluoxetine-005 fluoxetine-012
+C46,B031,test,failing,one_C,C45,2,B031-2,B answer,,S,from the Benchmark B claim labels,fluoxetine-027 fluoxetine-006 fluoxetine-013 fluoxetine-005 fluoxetine-012
+C46,B031,test,failing,one_C,C45,3,B031-F2,Llama fact,,S,two students agreed,fluoxetine-027 fluoxetine-006 fluoxetine-013 fluoxetine-005 fluoxetine-012
+C46,B031,test,failing,one_C,C45,4,B031-F3,Llama fact,,S,decided by leen,fluoxetine-027 fluoxetine-006 fluoxetine-013 fluoxetine-005 fluoxetine-012
+C46,B031,test,failing,one_C,C45,5,B031-A173,Benchmark A pair,A label against fluoxetine-006: contradicted,C,inherited from the Benchmark A label (one passage),fluoxetine-027 fluoxetine-006 fluoxetine-013 fluoxetine-005 fluoxetine-012
+C47,B019,test,supported,supported,,1,B019-1,B answer,,S,from the Benchmark B claim labels,cetirizine-005 cetirizine-000 methotrexate-018 cetirizine-014 cetirizine-008
+C47,B019,test,supported,supported,,2,B019-2,B answer,,S,from the Benchmark B claim labels,cetirizine-005 cetirizine-000 methotrexate-018 cetirizine-014 cetirizine-008
+C47,B019,test,supported,supported,,3,B019-A087,Benchmark A pair,A label against cetirizine-000: supported,S,inherited from the Benchmark A label (one passage),cetirizine-005 cetirizine-000 methotrexate-018 cetirizine-014 cetirizine-008
+C47,B019,test,supported,supported,,4,B019-A248,Benchmark A pair,A label against cetirizine-014: insufficient,S,decided by hala,cetirizine-005 cetirizine-000 methotrexate-018 cetirizine-014 cetirizine-008
+C47,B019,test,supported,supported,,5,B019-F1,Llama fact,,S,two students agreed,cetirizine-005 cetirizine-000 methotrexate-018 cetirizine-014 cetirizine-008

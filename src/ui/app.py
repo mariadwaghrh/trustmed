@@ -8,10 +8,15 @@ TrustMed interface: a local web page on top of the same pipeline the benchmarks 
 
 Needs Ollama running and PostgreSQL in WSL, like the rest of the project.
 
-What the page may show:
-  - The draft answer is never sent to the page as an answer before the guardrail has finished.
-  - If any claim is not supported, the page shows the fixed abstention message. The claims that were held back
-    are in the details view only, marked as not released (Section 4.7.5 record).
+What the page may show (the action contract of Section 4.10, the same binary rule that Chapter Five evaluates):
+  - RELEASE (every claim Supported): the answer, each claim with its citation, and the evidence details.
+  - ABSTAIN (any claim not Supported): the fixed abstention message, a short reason, and up to three passages of the
+    leaflet in its own words (retrieved text, not generated text). No sentence of the draft is sent to the page,
+    not even the claims that were supported: a partly checked answer is withheld as a whole.
+  - Developer mode (python src/ui/app.py --dev) also sends the withheld draft claims with their scores, for the team
+    and the examiners only; the page then shows a "Developer view" banner. Audit item AUD-01, 31/12/2026.
+  - Replay mode (--replay FILE) shows saved results through the same display code without running any model,
+    to record what a user would see for frozen test answers (src/ui/replay_display.py).
 
 Privacy (Section 1.9): the server listens on this computer only, and questions are not written to disk or to the log.
 The Hugging Face libraries are put in offline mode, so they only read models that are already on this computer.
@@ -55,6 +60,12 @@ MANIFEST = os.path.join(settings.RAW_DATA_DIR, "manifest.csv")
 MAX_QUESTION_CHARS = 500
 # tau_e, tau_c and the temperature in config.py are the values chosen on the Benchmark A dev split (30/12/2026).
 THRESHOLDS_PROVISIONAL = False
+DEV_MODE = os.environ.get("TRUSTMED_DEV") == "1"     # set by --dev; never the default
+REPLAY = {}                                           # question -> saved result, set by --replay
+EVIDENCE_SHOWN = 3                                    # leaflet passages shown with an abstention
+STOP_WORDS = set(("the and for with that this from your you are can may not but have has into than then them they "
+                  "their there what when which while will would should could about after before other these those "
+                  "such also only more most some take taken taking tablet tablets medicine").split())
 
 
 def load_leaflets() -> list[dict]:
@@ -190,9 +201,42 @@ def cite_answer(answer: str, claims: list[str]) -> list[dict]:
     return segments
 
 
+def marks(passage: str, claim: str) -> list[str]:
+    """Words of the passage that also occur in a claim, so the page can highlight them in the leaflet text."""
+    in_claim = {w for w in re.findall(r"[a-z0-9]+", claim.lower()) if len(w) > 3 and w not in STOP_WORDS}
+    return sorted({w for w in re.findall(r"[a-z0-9]+", passage.lower()) if w in in_claim})
+
+
+def leaflet_evidence(claims_analysis: list[dict]) -> list[dict]:
+    """
+    The leaflet passages shown with an abstention: the passages the guardrail compared with the claims, first those of
+    the claims that failed, without repeats, at most EVIDENCE_SHOWN. Only leaflet text and its place are returned.
+    """
+    order = sorted(range(len(claims_analysis)), key=lambda i: (claims_analysis[i]["status"] == "Supported", i))
+    out, seen = [], set()
+    for i in order:
+        c = claims_analysis[i]
+        cit = c.get("citation") or {}
+        passage = cit.get("supporting_passage")
+        if not passage or passage in seen:
+            continue
+        seen.add(passage)
+        leaflet = MEDICINES.get(cit.get("medicine"))
+        out.append({"medicine": cit.get("medicine"), "section": cit.get("section"), "page": cit.get("page"),
+                    "revision_date": cit.get("revision_date"), "passage": passage,
+                    "marks": marks(passage, c["claim"]),
+                    "pdf": f"{leaflet['pdf']}#page={cit['page']}" if leaflet and cit.get("page") else None,
+                    "file": leaflet["filename"] if leaflet else None})
+        if len(out) == EVIDENCE_SHOWN:
+            break
+    return out
+
+
 def build_result(question, medicine, draft, report, retrieval_sec, total_sec) -> dict:
+    from guardrail import NLIGuardrail
     released = report["final_action"] == "RELEASE"
-    released_text = pipeline.guardrail.released_text(draft["answer"]) if released else ""
+    released_text = NLIGuardrail.released_text(draft["answer"]) if released else ""
+    statuses = [c["status"] for c in report["claims_analysis"]]
     claims = []
     for c in report["claims_analysis"]:
         cit = c.get("citation") or {}
@@ -216,9 +260,16 @@ def build_result(question, medicine, draft, report, retrieval_sec, total_sec) ->
         "medicine": medicine,
         "released": released,
         "status": report["overall_status"],
+        # why an answer was withheld, without its content
+        "kind": None if released else ("contradicted" if "Contradicted" in statuses
+                                       else "not_found" if "Supported" not in statuses else "partly"),
         "message": None if released else settings.ABSTENTION_MESSAGE,
         "answer": cite_answer(released_text, [c["claim"] for c in claims]) if released else None,
-        "claims": claims,
+        # a withheld draft never reaches the page, except in developer mode
+        "claims": claims if released or DEV_MODE else [],
+        "claim_count": len(claims),
+        "evidence": [] if released else leaflet_evidence(report["claims_analysis"]),
+        "dev": DEV_MODE,
         "cut": draft["hit_length_cap"],
         "thresholds": {"tau_e": settings.TAU_E, "tau_c": settings.TAU_C, "temperature": settings.NLI_TEMPERATURE,
                        "provisional": THRESHOLDS_PROVISIONAL},
@@ -238,7 +289,7 @@ def is_local_model() -> bool:
 
 async def status(request):
     return JSONResponse({"ready": pipeline.ready, "loading": pipeline.loading, "error": pipeline.error,
-                         "offline": is_local_model()})
+                         "offline": is_local_model(), "dev": DEV_MODE, "replay": bool(REPLAY)})
 
 
 async def info(request):
@@ -246,6 +297,7 @@ async def info(request):
         "leaflets": [{k: v for k, v in x.items() if k != "filename"} for x in LEAFLETS],
         "disclaimer": settings.DISCLAIMER,
         "max_chars": MAX_QUESTION_CHARS,
+        "dev": DEV_MODE,
         "models": {"llm": settings.LLM_MODEL_NAME, "embedding": settings.EMBEDDING_MODEL_NAME.split("/")[-1],
                    "nli": settings.NLI_MODEL_NAME.split("/")[-1]},
     })
@@ -263,6 +315,11 @@ async def ask(request):
         return JSONResponse({"error": f"Write a question of up to {MAX_QUESTION_CHARS} characters."}, status_code=400)
     if medicine is not None and (not isinstance(medicine, str) or medicine not in MEDICINES):
         return JSONResponse({"error": "That medicine is not in the leaflet collection."}, status_code=400)
+    if REPLAY:
+        return replay_answer(question)
+    if pipeline.error:
+        # fail closed: no answer of any kind when a part of the pipeline is missing
+        return JSONResponse({"error": f"TrustMed cannot answer now: {pipeline.error}"}, status_code=503)
     if not pipeline.ready:
         return JSONResponse({"error": "TrustMed is still loading. Try again in a moment."}, status_code=503)
 
@@ -291,6 +348,19 @@ async def ask(request):
             yield json.dumps(event, ensure_ascii=False) + "\n"
 
     return StreamingResponse(stream(), media_type="application/x-ndjson")
+
+
+def replay_answer(question):
+    """Replay mode: a saved result goes through build_result and the page, so no model runs (AUD-01 record)."""
+    saved = REPLAY.get(question.lower())
+    if saved is None:
+        return JSONResponse({"error": "This question is not in the replay file."}, status_code=404)
+    result = build_result(saved["question"], saved.get("medicine"), saved["draft"], saved["report"],
+                          saved.get("retrieval_sec", 0.0), saved.get("total_sec", 0.0))
+    events = [{"type": "stage", "stage": s} for s in ("retrieval", "generation", "guardrail")]
+    events.append({"type": "result", "result": result})
+    return Response("".join(json.dumps(e, ensure_ascii=False) + "\n" for e in events),
+                    media_type="application/x-ndjson")
 
 
 async def leaflet_pdf(request):
@@ -353,8 +423,22 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", type=int, default=8600)
     ap.add_argument("--no-browser", action="store_true")
+    ap.add_argument("--dev", action="store_true",
+                    help="developer view: also shows the withheld draft claims and their scores (team and examiners only)")
+    ap.add_argument("--replay", metavar="FILE",
+                    help="show saved results from FILE (made by replay_display.py) instead of running the models")
     args = ap.parse_args()
-    threading.Thread(target=pipeline.load, daemon=True).start()
+    global DEV_MODE
+    DEV_MODE = DEV_MODE or args.dev
+    if DEV_MODE:
+        print("🛠  Developer view: withheld draft claims are shown. Do not use this mode for users.")
+    if args.replay:
+        for entry in json.load(open(args.replay, encoding="utf-8")):
+            REPLAY[entry["question"].lower()] = entry
+        pipeline.ready, pipeline.loading = True, "Replay"
+        print(f"⏯  Replay of {len(REPLAY)} saved results: no model is loaded.")
+    else:
+        threading.Thread(target=pipeline.load, daemon=True).start()
     url = f"http://127.0.0.1:{args.port}"
     print(f"🌐 TrustMed is at {url}  (the models take about a minute to load; Ctrl+C to stop)")
     if not args.no_browser:

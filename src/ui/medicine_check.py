@@ -55,6 +55,20 @@ levonorgestrel desogestrel ethinylestradiol estradiol progesterone norethisteron
 anastrozole clomifene isotretinoin adapalene nicotine varenicline disulfiram acamprosate orlistat tranexamic
 """.split())
 
+# Endings of generic medicine names (audit item AUD-15). A word of 7 letters or more with one of these endings that is
+# not a medicine of the corpus is treated as a medicine without a leaflet, so the question is not searched in the
+# wrong leaflet (fail closed). It is a list of endings, not a drug dictionary: brand names are still not noticed.
+DRUG_ENDINGS = ("pril", "sartan", "olol", "statin", "azole", "umab", "ximab", "glutide", "gliptin", "gliflozin",
+                "floxacin", "mycin", "cillin", "cycline", "prazole", "dipine", "oxetine", "azepam", "azolam", "triptan",
+                "parin", "xaban", "gatran", "lukast", "tidine", "setron", "ciclovir", "clovir", "navir", "denafil",
+                "dalafil", "terol", "olone", "profen", "fenac", "coxib", "barbital", "triptyline", "pramine",
+                "peridone", "zapine", "tiapine", "zodone", "bital", "trexate", "platin", "rubicin")
+
+# Words with such an ending that are not one medicine: a substance of the body, or a group of medicines that a
+# question can name as an allergy ("allergic to penicillin, can I take amoxicillin?")
+NOT_A_NAME = {"cholesterol", "low-cholesterol", "penicillin", "penicillins", "quinolone", "quinolones",
+              "fluoroquinolone", "fluoroquinolones", "isibuprofen"}
+
 MIN_FUZZY = 7                              # shorter words must match exactly
 NOT_A_MISTAKE = {"lactose", "coumarin", "clarity", "lyrical", "concord", "aspiring", "insulting", "singular", "methane"}  # real words that are close to a name on a list
 
@@ -87,6 +101,8 @@ class MedicineCheck:
                 guessed |= word not in self.names
             elif hit := _find(word, self.others):
                 out = missing
+            elif len(word) >= MIN_FUZZY and word.endswith(DRUG_ENDINGS) and word not in NOT_A_NAME:
+                hit, out = word.capitalize(), missing
             else:
                 continue
             if hit not in out:

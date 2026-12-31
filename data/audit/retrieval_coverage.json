@@ -1,0 +1,246 @@
+{
+  "saved_runs": {
+    "definition": "Hit@k = share of answerable questions with at least one gold passage in the first k (the 'Recall@k' of Table 5.5). All-gold@k = share with every gold passage in the first k. Gold passages were marked by the question writer; a question can have more than one.",
+    "test_answerable": 32,
+    "gold_passages_per_question": {
+      "1": 28,
+      "2": 2,
+      "3": 2
+    },
+    "corpus_wide_saved_run": {
+      "k=1": {
+        "hit": "20/32",
+        "hit_rate": 0.625,
+        "all_gold": "17/32",
+        "all_gold_rate": 0.531,
+        "gold_share": 0.568
+      },
+      "k=3": {
+        "hit": "24/32",
+        "hit_rate": 0.75,
+        "all_gold": "21/32",
+        "all_gold_rate": 0.656,
+        "gold_share": 0.714
+      },
+      "k=5": {
+        "hit": "27/32",
+        "hit_rate": 0.844,
+        "all_gold": "25/32",
+        "all_gold_rate": 0.781,
+        "gold_share": 0.818
+      },
+      "k=8": {
+        "hit": "27/32",
+        "hit_rate": 0.844,
+        "all_gold": "25/32",
+        "all_gold_rate": 0.781,
+        "gold_share": 0.818
+      }
+    },
+    "by_category_k5": {
+      "adverse_effects_overdose": {
+        "hit": "5/7",
+        "hit_rate": 0.714,
+        "all_gold": "4/7",
+        "all_gold_rate": 0.571,
+        "gold_share": 0.643
+      },
+      "contraindications_pregnancy": {
+        "hit": "6/6",
+        "hit_rate": 1.0,
+        "all_gold": "6/6",
+        "all_gold_rate": 1.0,
+        "gold_share": 1.0
+      },
+      "dosage_administration": {
+        "hit": "5/6",
+        "hit_rate": 0.833,
+        "all_gold": "4/6",
+        "all_gold_rate": 0.667,
+        "gold_share": 0.778
+      },
+      "interactions": {
+        "hit": "5/7",
+        "hit_rate": 0.714,
+        "all_gold": "5/7",
+        "all_gold_rate": 0.714,
+        "gold_share": 0.714
+      },
+      "storage_excipients": {
+        "hit": "6/6",
+        "hit_rate": 1.0,
+        "all_gold": "6/6",
+        "all_gold_rate": 1.0,
+        "gold_share": 1.0
+      }
+    },
+    "missed_at_k5": [
+      {
+        "qid": "B015",
+        "category": "interactions",
+        "gold": [
+          "atorvastatin-005"
+        ],
+        "top5": [
+          "atorvastatin-012",
+          "clarithromycin-013",
+          "clarithromycin-001",
+          "clarithromycin-004",
+          "atorvastatin-001"
+        ]
+      },
+      {
+        "qid": "B025",
+        "category": "interactions",
+        "gold": [
+          "clopidogrel-007"
+        ],
+        "top5": [
+          "omeprazole-004",
+          "clopidogrel-013",
+          "omeprazole-014",
+          "omeprazole-015",
+          "omeprazole-000"
+        ]
+      },
+      {
+        "qid": "B030",
+        "category": "dosage_administration",
+        "gold": [
+          "fluconazole-016"
+        ],
+        "top5": [
+          "fluconazole-017",
+          "fluconazole-011",
+          "fluconazole-013",
+          "fluconazole-018",
+          "ibuprofen-024"
+        ]
+      },
+      {
+        "qid": "B057",
+        "category": "adverse_effects_overdose",
+        "gold": [
+          "nitrofurantoin-014"
+        ],
+        "top5": [
+          "nitrofurantoin-004",
+          "nitrofurantoin-012",
+          "nitrofurantoin-003",
+          "naproxen-019",
+          "nitrofurantoin-002"
+        ]
+      },
+      {
+        "qid": "B076",
+        "category": "adverse_effects_overdose",
+        "gold": [
+          "tamsulosin-011"
+        ],
+        "top5": [
+          "tamsulosin-001",
+          "tamsulosin-002",
+          "tamsulosin-013",
+          "tamsulosin-008",
+          "alendronic_acid-016"
+        ]
+      }
+    ],
+    "missed_by_category": {
+      "adverse_effects_overdose": 2,
+      "dosage_administration": 1,
+      "interactions": 2
+    }
+  },
+  "interface_path": {
+    "benchmark_b_test": {
+      "no medicine chosen": {
+        "questions": 40,
+        "searched_one_leaflet": 34,
+        "searched_all_leaflets": 3,
+        "asked_the_user_first": 3,
+        "answerable_hit_at_5": "27/32",
+        "answerable_all_gold_at_5": "25/32"
+      },
+      "its medicine chosen": {
+        "questions": 40,
+        "searched_one_leaflet": 37,
+        "searched_all_leaflets": 0,
+        "asked_the_user_first": 3,
+        "answerable_hit_at_5": "27/32",
+        "answerable_all_gold_at_5": "25/32"
+      }
+    },
+    "medicines_outside_the_corpus": [
+      {
+        "question": "Can I take tadalafil with my blood pressure tablets?",
+        "ui_action": "ask",
+        "named": [],
+        "missing": [
+          "Tadalafil"
+        ],
+        "searched": null
+      },
+      {
+        "question": "What is the usual dose of pregabalin for nerve pain?",
+        "ui_action": "ask",
+        "named": [],
+        "missing": [
+          "Pregabalin"
+        ],
+        "searched": null
+      },
+      {
+        "question": "Can I drink alcohol while taking metronidazole?",
+        "ui_action": "ask",
+        "named": [],
+        "missing": [
+          "Metronidazole"
+        ],
+        "searched": null
+      },
+      {
+        "question": "Is it safe to take escitalopram during pregnancy?",
+        "ui_action": "ask",
+        "named": [],
+        "missing": [
+          "Escitalopram"
+        ],
+        "searched": null
+      },
+      {
+        "question": "How should I store insulin glargine pens?",
+        "ui_action": "ask",
+        "named": [],
+        "missing": [
+          "Insulin"
+        ],
+        "searched": null
+      },
+      {
+        "question": "Can I take co-codamol and ibuprofen together?",
+        "ui_action": "search",
+        "named": null,
+        "missing": null,
+        "searched": "Ibuprofen"
+      },
+      {
+        "question": "What are the side effects of rivaroxaban?",
+        "ui_action": "ask",
+        "named": [],
+        "missing": [
+          "Rivaroxaban"
+        ],
+        "searched": null
+      },
+      {
+        "question": "Is Zestoretic safe with naproxen?",
+        "ui_action": "search",
+        "named": null,
+        "missing": null,
+        "searched": "Naproxen"
+      }
+    ],
+    "medicines_outside_the_corpus_asked": "6/8"
+  }
+}

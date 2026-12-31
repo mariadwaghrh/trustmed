@@ -1,0 +1,73 @@
+﻿table,quantity,thesis,recomputed,match
+5.11,Supported: pairs,43,43,yes
+5.11,Supported: precision,0.745,0.7447,yes
+5.11,Supported: recall,0.814,0.814,yes
+5.11,Contradicted: pairs,29,29,yes
+5.11,Contradicted: precision,1.0,1.0,yes
+5.11,Contradicted: recall,0.621,0.6207,yes
+5.11,Insufficiently supported: pairs,36,36,yes
+5.11,Insufficiently supported: precision,0.698,0.6977,yes
+5.11,Insufficiently supported: recall,0.833,0.8333,yes
+5.11,macro-F1,0.768,0.7677,yes
+5.12,false accepts (of 65),12,12,yes
+5.12,false-accept 95% interval,"(0.109, 0.296)","[0.109, 0.296]",yes
+5.12,contradiction recall (of 29),18,18,yes
+5.12,false rejects (of 43),8,8,yes
+5.12,accuracy (of 108),83,83,yes
+5.13,"confusion matrix rows S, C, I","[[35, 0, 8], [6, 18, 5], [6, 0, 30]]","[[35, 0, 8], [6, 18, 5], [6, 0, 30]]",yes
+5.14,negation_flip,"(9, 8, 0)","[9, 8, 0]",yes
+5.14,numerical_alteration,"(8, 4, 1)","[8, 4, 1]",yes
+5.14,contraindication_inversion,"(4, 4, 0)","[4, 4, 0]",yes
+5.14,interaction_swap,"(3, 2, 0)","[3, 2, 0]",yes
+5.14,natural errors,"(3, 0, 3)","[3, 0, 3]",yes
+5.14,"built as supported, judged contradicted","(2, 0, 2)","[2, 0, 2]",yes
+5.15,dosage_administration,"((3, 13), (2, 5), (1, 12))","[[3, 13], [2, 5], [1, 12]]",yes
+5.15,contraindications_pregnancy,"((3, 14), (6, 9), (2, 11))","[[3, 14], [6, 9], [2, 11]]",yes
+5.15,interactions,"((2, 15), (5, 7), (2, 9))","[[2, 15], [5, 7], [2, 9]]",yes
+5.15,adverse_effects_overdose,"((2, 8), (1, 3), (1, 4))","[[2, 8], [1, 3], [1, 4]]",yes
+5.15,storage_excipients,"((2, 15), (4, 5), (2, 7))","[[2, 15], [4, 5], [2, 7]]",yes
+5.16,"unguarded: released, failing released, supported withheld, supported released, declined released","(40, 2, 0, 26, 12)","[40, 2, 0, 26, 12]",yes
+5.16,"whole: released, failing released, supported withheld, supported released, declined released","(22, 2, 6, 20, 0)","[22, 2, 6, 20, 0]",yes
+5.16,"claim: released, failing released, supported withheld, supported released, declined released","(18, 0, 8, 18, 0)","[18, 0, 8, 18, 0]",yes
+5.19,"max (chosen): false accepts of 2, false rejects of 85","(1, 23)","[1, 23]",yes
+5.19,"first passage only: false accepts of 2, false rejects of 85","(0, 36)","[0, 36]",yes
+5.19,"first two passages: false accepts of 2, false rejects of 85","(1, 23)","[1, 23]",yes
+5.19,"all passages joined: false accepts of 2, false rejects of 85","(1, 27)","[1, 27]",yes
+5.19,"single sentences: false accepts of 2, false rejects of 85","(0, 62)","[0, 62]",yes
+5.19,"without the list rewriting: false accepts of 2, false rejects of 85","(1, 23)","[1, 23]",yes
+5.19,"T = 1: false accepts of 2, false rejects of 85","(0, 64)","[0, 64]",yes
+5.20,claims in 100 answers,186,186,yes
+5.20,answers,100,100,yes
+5.20,answers split correctly,99,99,yes
+5.20,students agree on the split,177,177,yes
+5.21,retrieval_sec median,0.11,0.106,yes
+5.21,retrieval_sec 95th percentile,0.14,0.137,yes
+5.21,retrieval_sec share of the total (%),0.2,0.1829,yes
+5.21,generation_sec median,50.5,50.488,yes
+5.21,generation_sec 95th percentile,61.0,61.007,yes
+5.21,generation_sec share of the total (%),89.8,89.8282,yes
+5.21,guardrail_sec median,3.8,3.83,yes
+5.21,guardrail_sec 95th percentile,10.3,10.289,yes
+5.21,guardrail_sec share of the total (%),10.0,9.9892,yes
+5.21,total_sec median,55.2,55.244,yes
+5.21,total_sec 95th percentile,69.0,68.98,yes
+5.21,total_sec share of the total (%),100.0,100.0,yes
+5.21,"first question (cold), total",76.8,76.807,yes
+5.10,B: median time to generate an answer (s),48.4,48.4,yes
+5.10,B: median time reading the passages (s),42.4,42.35,yes
+5.10,B: median writing speed (tokens/s),5.9,5.905,yes
+5.10,B: searches slower than 5 s,13,13,yes
+5.10,B test: claim-level guardrail median of the running system (s),3.8,3.8301,yes
+5.17,right leaflet (of 24),24,24,yes
+5.17,right leaflet 95% interval,"(0.862, 1.0)","[0.862, 1.0]",yes
+5.17,right section (of 24),22,22,yes
+5.17,right section 95% interval,"(0.742, 0.977)","[0.742, 0.977]",yes
+5.17,passage supports the claim (of 24),18,18,yes
+5.17,passage supports the claim 95% interval,"(0.551, 0.88)","[0.551, 0.88]",yes
+5.18,one_C,"(8, 2, 6)","[8, 2, 6]",yes
+5.18,one_I,"(6, 4, 5)","[6, 4, 5]",yes
+5.18,two_same,"(4, 1, 2)","[4, 1, 2]",yes
+5.18,mixed,"(4, 3, 4)","[4, 3, 4]",yes
+5.18,all failing answers,"(22, 10, 17)","[22, 10, 17]",yes
+5.18,supported answers withheld,"(25, 5, 11)","[25, 5, 11]",yes
+5.18,claim-level decisions decided again from the logits,47,47,yes

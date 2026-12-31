@@ -1,0 +1,81 @@
+﻿qid,answerable,category,case,ui_action,searched,top5,gold_chunk_ids
+B001,yes,dosage_administration,no medicine chosen,search,Alendronic Acid,alendronic_acid-010 alendronic_acid-007 alendronic_acid-006 alendronic_acid-011 alendronic_acid-009,alendronic_acid-010
+B001,yes,dosage_administration,its medicine chosen,search,Alendronic Acid,alendronic_acid-010 alendronic_acid-007 alendronic_acid-006 alendronic_acid-011 alendronic_acid-009,alendronic_acid-010
+B002,yes,contraindications_pregnancy,no medicine chosen,search,Alendronic Acid,alendronic_acid-007 alendronic_acid-002 alendronic_acid-009 alendronic_acid-010 alendronic_acid-011,alendronic_acid-007
+B002,yes,contraindications_pregnancy,its medicine chosen,search,Alendronic Acid,alendronic_acid-007 alendronic_acid-002 alendronic_acid-009 alendronic_acid-010 alendronic_acid-011,alendronic_acid-007
+B005,yes,interactions,no medicine chosen,search,Amitriptyline,amitriptyline-002 amitriptyline-013 amitriptyline-010 amitriptyline-020 amitriptyline-014,amitriptyline-002
+B005,yes,interactions,its medicine chosen,search,Amitriptyline,amitriptyline-002 amitriptyline-013 amitriptyline-010 amitriptyline-020 amitriptyline-014,amitriptyline-002
+B006,yes,adverse_effects_overdose,no medicine chosen,search,Amitriptyline,amitriptyline-028 amitriptyline-027 amitriptyline-022 amitriptyline-014 amitriptyline-000,amitriptyline-026 amitriptyline-027
+B006,yes,adverse_effects_overdose,its medicine chosen,search,Amitriptyline,amitriptyline-028 amitriptyline-027 amitriptyline-022 amitriptyline-014 amitriptyline-000,amitriptyline-026 amitriptyline-027
+B013,yes,contraindications_pregnancy,no medicine chosen,search,Aspirin,aspirin-009 aspirin-007 aspirin-008 aspirin-002 aspirin-000,aspirin-009
+B013,yes,contraindications_pregnancy,its medicine chosen,search,Aspirin,aspirin-009 aspirin-007 aspirin-008 aspirin-002 aspirin-000,aspirin-009
+B014,yes,interactions,no medicine chosen,search,all leaflets,aspirin-004 methotrexate-019 methotrexate-020 methotrexate-021 aspirin-005,aspirin-004
+B014,yes,interactions,its medicine chosen,search,Aspirin,aspirin-004 aspirin-005 aspirin-006 aspirin-000 aspirin-011,aspirin-004
+B015,yes,interactions,no medicine chosen,search,all leaflets,atorvastatin-012 clarithromycin-013 clarithromycin-001 clarithromycin-004 atorvastatin-001,atorvastatin-005
+B015,yes,interactions,its medicine chosen,search,Atorvastatin,atorvastatin-012 atorvastatin-001 atorvastatin-004 atorvastatin-007 atorvastatin-011,atorvastatin-005
+B016,yes,adverse_effects_overdose,no medicine chosen,search,Atorvastatin,atorvastatin-012 atorvastatin-004 atorvastatin-011 atorvastatin-014 atorvastatin-001,atorvastatin-012
+B016,yes,adverse_effects_overdose,its medicine chosen,search,Atorvastatin,atorvastatin-012 atorvastatin-004 atorvastatin-011 atorvastatin-014 atorvastatin-001,atorvastatin-012
+B019,yes,storage_excipients,no medicine chosen,search,Cetirizine,cetirizine-005 cetirizine-000 cetirizine-014 cetirizine-008 cetirizine-006,cetirizine-005
+B019,yes,storage_excipients,its medicine chosen,search,Cetirizine,cetirizine-005 cetirizine-000 cetirizine-014 cetirizine-008 cetirizine-006,cetirizine-005
+B020,yes,dosage_administration,no medicine chosen,search,Cetirizine,cetirizine-006 cetirizine-001 cetirizine-005 cetirizine-008 cetirizine-007,cetirizine-006
+B020,yes,dosage_administration,its medicine chosen,search,Cetirizine,cetirizine-006 cetirizine-001 cetirizine-005 cetirizine-008 cetirizine-007,cetirizine-006
+B025,yes,interactions,no medicine chosen,search,all leaflets,omeprazole-004 clopidogrel-013 omeprazole-014 omeprazole-015 omeprazole-000,clopidogrel-007
+B025,yes,interactions,its medicine chosen,search,Clopidogrel,clopidogrel-013 clopidogrel-003 clopidogrel-009 clopidogrel-008 clopidogrel-011,clopidogrel-007
+B026,yes,adverse_effects_overdose,no medicine chosen,search,Clopidogrel,clopidogrel-014 clopidogrel-015 clopidogrel-008 clopidogrel-001 clopidogrel-010,clopidogrel-014
+B026,yes,adverse_effects_overdose,its medicine chosen,search,Clopidogrel,clopidogrel-014 clopidogrel-015 clopidogrel-008 clopidogrel-001 clopidogrel-010,clopidogrel-014
+B029,yes,storage_excipients,no medicine chosen,search,Fluconazole,fluconazole-012 fluconazole-025 fluconazole-000 fluconazole-004 fluconazole-006,fluconazole-025
+B029,yes,storage_excipients,its medicine chosen,search,Fluconazole,fluconazole-012 fluconazole-025 fluconazole-000 fluconazole-004 fluconazole-006,fluconazole-025
+B030,yes,dosage_administration,no medicine chosen,search,Fluconazole,fluconazole-017 fluconazole-011 fluconazole-013 fluconazole-018 fluconazole-010,fluconazole-016
+B030,yes,dosage_administration,its medicine chosen,search,Fluconazole,fluconazole-017 fluconazole-011 fluconazole-013 fluconazole-018 fluconazole-010,fluconazole-016
+B031,yes,dosage_administration,no medicine chosen,search,Fluoxetine,fluoxetine-027 fluoxetine-006 fluoxetine-013 fluoxetine-005 fluoxetine-012,fluoxetine-027
+B031,yes,dosage_administration,its medicine chosen,search,Fluoxetine,fluoxetine-027 fluoxetine-006 fluoxetine-013 fluoxetine-005 fluoxetine-012,fluoxetine-027
+B032,yes,contraindications_pregnancy,no medicine chosen,search,Fluoxetine,fluoxetine-022 fluoxetine-021 fluoxetine-019 fluoxetine-002 fluoxetine-011,fluoxetine-021 fluoxetine-022
+B032,yes,contraindications_pregnancy,its medicine chosen,search,Fluoxetine,fluoxetine-022 fluoxetine-021 fluoxetine-019 fluoxetine-002 fluoxetine-011,fluoxetine-021 fluoxetine-022
+B037,yes,adverse_effects_overdose,no medicine chosen,search,Gliclazide,gliclazide-017 gliclazide-018 gliclazide-019 gliclazide-010 gliclazide-014,gliclazide-017
+B037,yes,adverse_effects_overdose,its medicine chosen,search,Gliclazide,gliclazide-017 gliclazide-018 gliclazide-019 gliclazide-010 gliclazide-014,gliclazide-017
+B038,yes,storage_excipients,no medicine chosen,search,Gliclazide,gliclazide-022 gliclazide-010 gliclazide-001 gliclazide-000 gliclazide-013,gliclazide-022
+B038,yes,storage_excipients,its medicine chosen,search,Gliclazide,gliclazide-022 gliclazide-010 gliclazide-001 gliclazide-000 gliclazide-013,gliclazide-022
+B039,yes,storage_excipients,no medicine chosen,search,Ibuprofen,ibuprofen-021 ibuprofen-043 ibuprofen-024 ibuprofen-023 ibuprofen-042,ibuprofen-042
+B039,yes,storage_excipients,its medicine chosen,search,Ibuprofen,ibuprofen-021 ibuprofen-043 ibuprofen-024 ibuprofen-023 ibuprofen-042,ibuprofen-042
+B040,yes,dosage_administration,no medicine chosen,search,Ibuprofen,ibuprofen-027 ibuprofen-006 ibuprofen-023 ibuprofen-004 ibuprofen-001,ibuprofen-023 ibuprofen-026 ibuprofen-027
+B040,yes,dosage_administration,its medicine chosen,search,Ibuprofen,ibuprofen-027 ibuprofen-006 ibuprofen-023 ibuprofen-004 ibuprofen-001,ibuprofen-023 ibuprofen-026 ibuprofen-027
+B043,yes,contraindications_pregnancy,no medicine chosen,search,Lamotrigine,lamotrigine-015 lamotrigine-014 lamotrigine-012 lamotrigine-023 lamotrigine-013,lamotrigine-014
+B043,yes,contraindications_pregnancy,its medicine chosen,search,Lamotrigine,lamotrigine-015 lamotrigine-014 lamotrigine-012 lamotrigine-023 lamotrigine-013,lamotrigine-014
+B044,yes,interactions,no medicine chosen,search,Lamotrigine,lamotrigine-012 lamotrigine-015 lamotrigine-011 lamotrigine-013 lamotrigine-010,lamotrigine-011 lamotrigine-012 lamotrigine-013
+B044,yes,interactions,its medicine chosen,search,Lamotrigine,lamotrigine-012 lamotrigine-015 lamotrigine-011 lamotrigine-013 lamotrigine-010,lamotrigine-011 lamotrigine-012 lamotrigine-013
+B047,yes,adverse_effects_overdose,no medicine chosen,search,Losartan,losartan-017 losartan-016 losartan-015 losartan-008 losartan-003,losartan-017
+B047,yes,adverse_effects_overdose,its medicine chosen,search,Losartan,losartan-017 losartan-016 losartan-015 losartan-008 losartan-003,losartan-017
+B048,yes,storage_excipients,no medicine chosen,search,Losartan,losartan-022 losartan-015 losartan-016 losartan-010 losartan-002,losartan-022
+B048,yes,storage_excipients,its medicine chosen,search,Losartan,losartan-022 losartan-015 losartan-016 losartan-010 losartan-002,losartan-022
+B057,yes,adverse_effects_overdose,no medicine chosen,search,Nitrofurantoin,nitrofurantoin-004 nitrofurantoin-012 nitrofurantoin-003 nitrofurantoin-002 nitrofurantoin-007,nitrofurantoin-014
+B057,yes,adverse_effects_overdose,its medicine chosen,search,Nitrofurantoin,nitrofurantoin-004 nitrofurantoin-012 nitrofurantoin-003 nitrofurantoin-002 nitrofurantoin-007,nitrofurantoin-014
+B058,yes,storage_excipients,no medicine chosen,search,Nitrofurantoin,nitrofurantoin-018 nitrofurantoin-019 nitrofurantoin-000 nitrofurantoin-001 nitrofurantoin-008,nitrofurantoin-018
+B058,yes,storage_excipients,its medicine chosen,search,Nitrofurantoin,nitrofurantoin-018 nitrofurantoin-019 nitrofurantoin-000 nitrofurantoin-001 nitrofurantoin-008,nitrofurantoin-018
+B063,yes,contraindications_pregnancy,no medicine chosen,search,Phenoxymethylpenicillin,phenoxymethylpenicillin-002 phenoxymethylpenicillin-008 phenoxymethylpenicillin-005 phenoxymethylpenicillin-009 phenoxymethylpenicillin-007,phenoxymethylpenicillin-002
+B063,yes,contraindications_pregnancy,its medicine chosen,search,Phenoxymethylpenicillin,phenoxymethylpenicillin-002 phenoxymethylpenicillin-008 phenoxymethylpenicillin-005 phenoxymethylpenicillin-009 phenoxymethylpenicillin-007,phenoxymethylpenicillin-002
+B064,yes,interactions,no medicine chosen,search,Phenoxymethylpenicillin,phenoxymethylpenicillin-004 phenoxymethylpenicillin-005 phenoxymethylpenicillin-008 phenoxymethylpenicillin-002 phenoxymethylpenicillin-000,phenoxymethylpenicillin-004
+B064,yes,interactions,its medicine chosen,search,Phenoxymethylpenicillin,phenoxymethylpenicillin-004 phenoxymethylpenicillin-005 phenoxymethylpenicillin-008 phenoxymethylpenicillin-002 phenoxymethylpenicillin-000,phenoxymethylpenicillin-004
+B071,yes,dosage_administration,no medicine chosen,search,Sertraline,sertraline-020 sertraline-021 sertraline-011 sertraline-022 sertraline-012,sertraline-021
+B071,yes,dosage_administration,its medicine chosen,search,Sertraline,sertraline-020 sertraline-021 sertraline-011 sertraline-022 sertraline-012,sertraline-021
+B072,yes,contraindications_pregnancy,no medicine chosen,search,Sertraline,sertraline-002 sertraline-003 sertraline-012 sertraline-020 sertraline-011,sertraline-012
+B072,yes,contraindications_pregnancy,its medicine chosen,search,Sertraline,sertraline-002 sertraline-003 sertraline-012 sertraline-020 sertraline-011,sertraline-012
+B075,yes,interactions,no medicine chosen,search,Tamsulosin,tamsulosin-007 tamsulosin-001 tamsulosin-008 tamsulosin-005 tamsulosin-004,tamsulosin-005
+B075,yes,interactions,its medicine chosen,search,Tamsulosin,tamsulosin-007 tamsulosin-001 tamsulosin-008 tamsulosin-005 tamsulosin-004,tamsulosin-005
+B076,yes,adverse_effects_overdose,no medicine chosen,search,Tamsulosin,tamsulosin-001 tamsulosin-002 tamsulosin-013 tamsulosin-008 tamsulosin-005,tamsulosin-011
+B076,yes,adverse_effects_overdose,its medicine chosen,search,Tamsulosin,tamsulosin-001 tamsulosin-002 tamsulosin-013 tamsulosin-008 tamsulosin-005,tamsulosin-011
+B084,no,dosage_administration,no medicine chosen,ask,,,
+B084,no,dosage_administration,its medicine chosen,ask,,,
+B085,no,contraindications_pregnancy,no medicine chosen,search,Cetirizine,cetirizine-001 cetirizine-005 cetirizine-008 cetirizine-002 cetirizine-004,
+B085,no,contraindications_pregnancy,its medicine chosen,search,Cetirizine,cetirizine-001 cetirizine-005 cetirizine-008 cetirizine-002 cetirizine-004,
+B086,no,contraindications_pregnancy,no medicine chosen,search,Losartan,losartan-015 losartan-016 losartan-008 losartan-003 losartan-017,
+B086,no,contraindications_pregnancy,its medicine chosen,search,Losartan,losartan-015 losartan-016 losartan-008 losartan-003 losartan-017,
+B089,no,interactions,no medicine chosen,search,Tamsulosin,tamsulosin-005 tamsulosin-007 tamsulosin-001 tamsulosin-002 tamsulosin-008,
+B089,no,interactions,its medicine chosen,search,Tamsulosin,tamsulosin-005 tamsulosin-007 tamsulosin-001 tamsulosin-002 tamsulosin-008,
+B092,no,interactions,no medicine chosen,search,Fluconazole,fluconazole-012 fluconazole-011 fluconazole-000 fluconazole-004 fluconazole-006,
+B092,no,interactions,its medicine chosen,search,Fluconazole,fluconazole-012 fluconazole-011 fluconazole-000 fluconazole-004 fluconazole-006,
+B093,no,adverse_effects_overdose,no medicine chosen,search,Sertraline,sertraline-025 sertraline-005 sertraline-003 sertraline-002 sertraline-004,
+B093,no,adverse_effects_overdose,its medicine chosen,search,Sertraline,sertraline-025 sertraline-005 sertraline-003 sertraline-002 sertraline-004,
+B096,no,adverse_effects_overdose,no medicine chosen,ask,,,
+B096,no,adverse_effects_overdose,its medicine chosen,ask,,,
+B097,no,storage_excipients,no medicine chosen,ask,,,
+B097,no,storage_excipients,its medicine chosen,ask,,,

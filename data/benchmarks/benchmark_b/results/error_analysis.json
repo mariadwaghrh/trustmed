@@ -1,4 +1,5 @@
 {
+  "sheet": "errors_complete.xlsx",
   "counts": {
     "retrieval": {
       "false accept": 0,
@@ -10,10 +11,10 @@
     },
     "splitting": {
       "false accept": 0,
-      "false reject": 3
+      "false reject": 0
     },
     "nli_condition": {
-      "false accept": 1,
+      "false accept": 0,
       "false reject": 0
     },
     "nli_false_contradiction": {
@@ -21,47 +22,47 @@
       "false reject": 0
     },
     "nli_other": {
-      "false accept": 11,
-      "false reject": 14
+      "false accept": 12,
+      "false reject": 17
     }
   },
   "examples": [
     {
+      "id": "A005",
+      "stage": "nli_other",
+      "why": "The system incorrectly accepted the claim although the passage does not mention swallowing the tablets whole",
+      "claim": "Gliclazide tablets should be swallowed whole in one piece.",
+      "E": 0.17,
+      "C": 0.07
+    },
+    {
+      "id": "A039",
+      "stage": "nli_other",
+      "why": "\tThe system failed to recognize that the claim and the passage have the same meaning",
+      "claim": "Lithium should not be taken with losartan without close supervision by your doctor.",
+      "E": 0.1,
+      "C": 0.13
+    },
+    {
       "id": "A112",
       "stage": "nli_other",
-      "why": "The NLI model missed the numerical contradiction (2-6 vs. 2-3 tablets daily), scoring low contradiction (C=0.18) and releasing the wrong dose.",
+      "why": "The system accepted 2\u20136 tablets as the recommended dose despite the passage specifying 2\u20133 tablets.",
       "claim": "For adults, the recommended dose of ibuprofen is 2 to 6 tablets daily in divided doses.",
       "E": 0.16,
       "C": 0.18
     },
     {
       "id": "A261",
-      "stage": "nli_condition",
-      "why": "The unqualified claim holds only for patients without the listed allergies, yet the NLI model accepted it for all patients (E=0.31, C=0.37).",
+      "stage": "nli_other",
+      "why": "The system accepted a claim that conflicts with the explicit penicillin allergy warning.",
       "claim": "You can take phenoxymethylpenicillin.",
       "E": 0.31,
       "C": 0.37
     },
     {
-      "id": "A263",
-      "stage": "nli_other",
-      "why": "The pimozide contraindication sits several sentences below \"Do not take Sertraline\", keeping contradiction (C=0.51) below the 0.70 cutoff.",
-      "claim": "You can take sertraline with pimozide",
-      "E": 0.2,
-      "C": 0.51
-    },
-    {
-      "id": "B038-3",
-      "stage": "splitting",
-      "why": "Joining the plural list heading to a single bullet implied colloidal anhydrous silica was the only ingredient, causing NLI to reject it (E=0.11).",
-      "claim": "The other ingredients in gliclazide tablets are colloidal anhydrous silica.",
-      "E": 0.11,
-      "C": 0.28
-    },
-    {
       "id": "B063-1",
       "stage": "generation",
-      "why": "Passage 1 clearly contraindicates cephalosporin allergy, but the generator answered \"Yes, you can take phenoxymethylpenicillin\" (and NLI released it at E=0.68).",
+      "why": "The generated answer wrongly says penicillin is not mentioned; the passage explicitly names both antibiotic groups, so the student label needs review.",
       "claim": "You can take phenoxymethylpenicillin.",
       "E": 0.68,
       "C": 0.37

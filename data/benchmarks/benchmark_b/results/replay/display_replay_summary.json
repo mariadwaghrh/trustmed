@@ -1,0 +1,18 @@
+{
+  "made": "2026-12-31T14:09:16",
+  "mode": "normal user mode (app.py --replay, no --dev)",
+  "answers": 40,
+  "released": 18,
+  "withheld": 22,
+  "released_failing_claims_on_page": 0,
+  "withheld_draft_claims_on_page": 0,
+  "withheld_with_details_offered": 0,
+  "withheld_with_leaflet_passages": 22,
+  "old_partly_view_answers": 3,
+  "old_partly_view_claims_shown": 6,
+  "old_partly_view_failing_claims_shown": 0,
+  "old_partly_view_failing_ids": "",
+  "old_details_panel_claims_offered": 41,
+  "old_details_panel_failing_claims_offered": 3,
+  "old_details_panel_failing_claims_marked_supported": "B063-1 B063-5"
+}

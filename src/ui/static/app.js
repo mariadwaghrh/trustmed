@@ -151,6 +151,12 @@ async function watchStatus() {
     $("mode").textContent = s.offline ? "Offline" : "Remote model";
     $("mode").classList.toggle("remote", !s.offline);
     ready = s.ready;
+    if ((s.dev || s.replay) && !$("devbar")) {
+      const bar = el("div", "devbar", s.replay ? "Replay: saved results are shown through the normal page. No model is running."
+        : "Developer view: withheld draft claims are shown for the team and the examiners. Not for users.");
+      bar.id = "devbar";
+      document.querySelector(".main").prepend(bar);
+    }
     if (s.error) return notice(`TrustMed could not start. ${s.error}`, true);
     notice(ready ? "" : `${s.loading}... This takes about a minute the first time.`);
   } catch {
@@ -186,15 +192,30 @@ const SMALL_TALK = [
   [/^(bye|goodbye|see you|see ya|good night)$/,
    () => "Take care! If you feel unwell, speak to a doctor or pharmacist."],
 ];
+const NON_LATIN = /[\u0370-\u03FF\u0400-\u04FF\u0590-\u05FF\u0900-\u097F\u0E00-\u0E7F\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/;
+const FOREIGN_WORDS = new Set(("el la los las del que qué y es por para con se una un le les des du est et pour avec une "
+  + "der das und ist mit nicht ein eine il di che non ho posso prendere quanto quando como cómo puedo tomar dosis je "
+  + "peux prendre combien ich kann nehmen wie viel bir mi için ile bu apa yang saya boleh minum de en").split(" "));
+const ENGLISH_WORDS = new Set(("the of with and you your my for to can could should would does did do how what when why "
+  + "which who much many take taking taken use using used safe is are after before it have has need while too any i "
+  + "if or in on at a an be me").split(" "));
 function smallTalk(question) {
   // The leaflets and the checking model are English only. A test on 30/12/2026 showed why this matters: an Arabic
   // question got an Arabic draft with a wrong word ("4 medicines" for "4 doses") and the guardrail let it through,
   // because the NLI model cannot read Arabic. So a question in Arabic script is not searched at all.
+  const english = "TrustMed understands English only for now, because the leaflets and the model that checks every "
+    + `answer are in English. Please ask in English, for example “What is ${medicine || "Ibuprofen"} used for?”`;
   if (/[\u0600-\u06FF]/.test(question)) {
-    return "TrustMed understands English only for now, because the leaflets and the model that checks every answer "
-      + `are in English. Please ask in English, for example “What is ${medicine || "Ibuprofen"} used for?”\n\n`
+    return english + "\n\n"
       + "حالياً TrustMed بيفهم الإنجليزي بس، لأنه النشرات والموديل اللي بيفحص كل جواب بالإنجليزي. اسأل بالإنجليزي لو سمحت.";
   }
+  // Other scripts, and a question with more common words of another language than of English, are not searched
+  // either. This is a word list, not a language detector (AUD-15): it found 7 of 8 test sentences in other languages
+  // (not the Turkish one) and none of the 30 project questions; a question in another language can still pass.
+  if (NON_LATIN.test(question)) return english;
+  const words = question.toLowerCase().match(/[a-z\u00C0-\u024F]+/g) || [];
+  const foreign = words.filter(w => FOREIGN_WORDS.has(w)).length, englishWords = words.filter(w => ENGLISH_WORDS.has(w)).length;
+  if (foreign >= 2 && foreign > englishWords) return english;
   const q = question.toLowerCase().replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
   const hit = SMALL_TALK.find(([re]) => re.test(q));
   return hit ? hit[1](medicine || "Ibuprofen") : null;
@@ -228,6 +249,23 @@ function urgentNotice(question) {
   box.append(el("strong", "", `⚠ ${hit[1]} Do not wait for this app.`),
     el("p", "", "If it is severe, sudden or getting worse, call 911 (emergency, Jordan) or go to the nearest emergency "
       + "department now. Otherwise, speak to a doctor or pharmacist today."));
+  return box;
+}
+
+// ---------- The asker's own situation ----------
+// The guardrail compares each sentence with the leaflet, not with the person who asks (answer B063: "You can take
+// phenoxymethylpenicillin" is true in general but not after a reaction to a cephalosporin). A question that describes
+// the asker's situation gets this notice. It does not change the decision, and words not on the list are not noticed.
+const PERSONAL = new RegExp("\\b(i|i'm|im|i am|i've|i have|i had|my|me|we|our)\\b[^.?!]*\\b(allerg\\w*|reaction|"
+  + "pregnan\\w*|breast-?feed\\w*|kidney|liver|heart|diabet\\w*|asthma|epilep\\w*|blood pressure|\\d+ years? old|"
+  + "also take|already take|taking|on (?:\\w+ )?(?:tablets|medicine|medication))\\b|\\b(my|our) (son|daughter|child|"
+  + "baby|kid|wife|husband|mother|father|mum|mom|dad)\\b", "i");
+function personalNotice(question) {
+  if (!PERSONAL.test(question)) return null;
+  const box = el("div", "personal");
+  box.append(el("strong", "", "TrustMed checks answers against the leaflet, not against your own situation."),
+    el("p", "", "An allergy, a pregnancy, your age or other medicines can change what is safe for you. Ask a "
+      + "pharmacist or doctor before you decide."));
   return box;
 }
 
@@ -272,6 +310,8 @@ function drawTurn(t) {
 
   const urgent = urgentNotice(t.question);
   if (urgent) body.append(urgent);
+  const personal = !urgent && !t.reply && personalNotice(t.question);
+  if (personal) body.append(personal);
   body.append(reply, progress, failed, pick, result);
   bot.append(avatar, body);
   root.append(user, bot);
@@ -443,17 +483,16 @@ function show(t) {
   const ok = r.claims.filter(c => c.status === "Supported").length;
 
   const look = r.released ? STATUS["Supported"] : STATUS[r.status];
-  const mix = isMixed(r);
   u.badge.className = `badge ${look.cls}`;
   u.badge.replaceChildren(icon(look.icon), document.createTextNode(
-    r.released ? `Verified · ${ok}/${total} claims supported`
-      : mix ? `Partly verified · ${ok} of ${total} sentences confirmed`
-      : r.status === "Contradicted" ? "Not shown · disagrees with the leaflet" : "Not shown · could not be checked"));
+    // "supported" is what the NLI model predicts from the passages, not a proof that the answer is right (AUD-18)
+    r.released ? `Checked against the leaflet · ${ok}/${total} claims supported`
+      : r.kind === "contradicted" ? "Not shown · disagrees with the leaflet"
+      : r.kind === "partly" ? "Not shown · part of it could not be checked"
+      : "Not shown · could not be checked"));
 
   u.answer.replaceChildren();
-  if (mix) {
-    drawMixed(t);
-  } else if (r.released) {
+  if (r.released) {
     for (const seg of r.answer) {
       u.answer.append(seg.text);
       for (const i of seg.claims) u.answer.append(citeButton(t, r.claims[i], i, !r.medicine));
@@ -461,142 +500,77 @@ function show(t) {
   } else {
     u.answer.textContent = r.message;
   }
-  u.why.hidden = (r.released && !r.cut) || (!r.released && total > 0);
-  u.why.textContent = r.released ? "This answer was shortened: it reached the length limit, and its unfinished last sentence was left out." : !total ? "The draft had no claim that could be checked."
-    : r.status === "Contradicted"
-      ? "At least one claim in the draft disagrees with the leaflet, so nothing was released."
-      : "At least one claim in the draft was not clearly supported by the leaflet, so nothing was released.";
+  u.why.hidden = !(r.released && r.cut);
+  u.why.textContent = "This answer was shortened: it reached the length limit, and its unfinished last sentence was left out.";
 
   drawChecks(t);
-  u.toggleText.textContent = r.released ? "View Claim Verification & Evidence" : "Details for the team (not checked)";
+  // Released answers keep their evidence details. A withheld draft has details only in developer mode.
+  u.toggle.parentElement.hidden = !total;
+  u.toggleText.textContent = r.released ? "View Claim Verification & Evidence"
+    : "Developer view: the withheld draft (users never see this)";
   drawDetails(t);
   openDetails(t, false);
 }
 
-// A held-back answer shows, sentence by sentence, what could and could not be confirmed, so the user knows why
-// nothing was released. The rule does not change: the answer is still held back as a whole, because leaving out
-// one sentence (for example a warning) can change what the rest means.
-const CHECK_WORDS = {
-  "Supported": "Confirmed by the leaflet",
-  "Insufficiently supported": "Could not be confirmed",
-  "Contradicted": "Disagrees with the leaflet",
-};
-// Mixed view (a trial, 30/12/2026): when no claim is contradicted and at least one is confirmed, the confirmed
-// sentences are shown in their order, and each sentence that could not be confirmed is replaced by the leaflet's
-// own passage, in yellow, for the user to read. The model's unconfirmed sentence is never shown. The guardrail
-// decision is the same (the answer is not released as checked), only the way the held-back answer is shown changes.
-const isMixed = r => !r.released && r.claims.length > 0 && r.claims.some(c => c.status === "Supported")
-  && !r.claims.some(c => c.status === "Contradicted");
-
-const STOP_WORDS = new Set(("the and for with that this from your you are can may not but have has into than then them "
-  + "they their there what when which while will would should could about after before other these those such also "
-  + "only more most some take taken taking tablet tablets medicine").split(" "));
-
-function marked(passage, claim) {
-  // The words of the passage that also appear in the sentence that could not be confirmed, so the eye finds them
-  const words = new Set((claim.toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => w.length > 3 && !STOP_WORDS.has(w)));
+// The action contract (Section 4.10, audit item AUD-01, 31/12/2026). The page follows the same binary rule that
+// Chapter Five evaluates: an answer is shown only when every claim is supported. Otherwise the page shows the fixed
+// abstention message, the reason, and up to three passages of the leaflet in its own words. The server does not send
+// any sentence of a withheld draft (not even its supported claims), so the page cannot show one by mistake.
+// (Until 31/12/2026 a "partly verified" view showed the supported sentences of a withheld answer, and a "Details for
+// the team" panel showed every claim of a withheld draft. In the replay of the frozen test answers that panel would
+// have shown the two wrong claims of answer B063 marked as supported, so both were removed from the user view.)
+function markedPassage(passage, words) {
+  // The words of the leaflet passage that are closest to the draft, chosen by the server, so the eye finds them
+  const set = new Set(words || []);
   const box = el("blockquote", "mix-passage");
   for (const part of passage.split(/([A-Za-z0-9]+)/)) {
-    if (words.has(part.toLowerCase())) box.append(el("mark", "", part));
+    if (set.has(part.toLowerCase())) box.append(el("mark", "", part));
     else box.append(part);
   }
   return box;
 }
 
-function drawMixed(t) {
-  const r = t.result, u = t.ui;
-  const leaflet = r.medicine ? `the ${r.medicine} leaflet` : "the leaflet";
-  r.claims.forEach((c, i) => {
-    if (c.status === "Supported") {
-      const p = el("p", "mix-ok", c.claim);
-      p.append(citeButton(t, c, i, !r.medicine));
-      u.answer.append(p);
-      return;
-    }
-    const gap = el("div", "mix-gap");
-    gap.append(el("strong", "", `⚠ TrustMed could not check this part. Read what ${leaflet} says:`));
-    if (c.passage) {
-      const quote = marked(c.passage, c.claim);
-      // open the passage at its first highlighted word, not at the top
-      setTimeout(() => { const m = quote.querySelector("mark"); if (m) quote.scrollTop = Math.max(0, m.offsetTop - 24); }, 0);
-      gap.append(quote,
-        el("p", "mix-where", `${c.medicine}, ${c.section}, page ${c.page}. The leaflet's own words; the highlighted words `
-          + "are the ones closest to this part of the answer."));
-      const links = el("div", "src");
-      if (c.file && typeof DEMO === "undefined") {
-        const go = el("button", "link", "Show it on the leaflet page");
-        go.type = "button";
-        go.onclick = () => showPage(c);
-        links.append(go);
-      }
-      gap.append(links);
-    } else {
-      gap.append(el("p", "mix-where", "No passage of the leaflet was found for this part."));
-    }
-    u.answer.append(gap);
-  });
-}
-
 function drawChecks(t) {
   const r = t.result, box = t.ui.checks;
   box.replaceChildren();
-  box.hidden = r.released || !r.claims.length;
+  box.hidden = r.released;
   if (box.hidden) return;
-  if (isMixed(r)) {
-    const tip = el("div", "checks-tip");
-    tip.append(el("strong", "", "Before you use this"),
-      el("p", "", "Only the sentences with a source were checked against the leaflet. Read the yellow part in the "
-        + "leaflet's own words, and ask a pharmacist or doctor if you are not sure."));
-    box.append(tip);
-    return;
-  }
   const leaflet = r.medicine ? `the ${r.medicine} leaflet` : "the leaflets";
-  const ok = r.claims.map((c, i) => [c, i]).filter(([c]) => c.status === "Supported");
-  const bad = r.claims.some(c => c.status === "Contradicted");
-  // Only sentences that the leaflet confirms are shown here; the others stay in the details, under a warning
-  if (bad) {
-    box.append(el("p", "checks-lead", `Part of the answer disagrees with ${leaflet}, so none of it is shown.`));
-  } else if (!ok.length) {
-    box.append(el("p", "checks-lead", `TrustMed could not find the answer to this question in ${leaflet}.`));
-  } else {
-    box.append(el("p", "checks-lead", `Part of the answer could not be found in ${leaflet}, so the full answer is not `
-      + "shown. One missing part, such as a warning, can change what the rest means."));
-    box.append(el("h4", "", `What ${leaflet} does say`));
-    const list = el("ul", "check-list");
-    for (const [c, i] of ok) {
-      const li = el("li", "check ok"), text = el("p", "check-text", c.claim);
-      text.append(citeButton(t, c, i, !r.medicine));
-      li.append(text);
-      list.append(li);
-    }
-    box.append(list);
-  }
-  // When nothing could be confirmed, the closest passage is still useful: it is the leaflet's own text, not the
-  // model's, so the user can read what the leaflet says (it may not answer the question, and the page says so)
-  if (!ok.length || bad) {
-    const near = r.claims.filter(c => c.passage).sort((x, y) => y.E - x.E)[0];
-    if (near) {
-      const part = el("div", "near");
-      part.append(el("h4", "", `The closest part of ${leaflet}`),
-        el("p", "near-where", `${near.medicine}, ${near.section}, page ${near.page}. This is the leaflet's own text. `
-          + "It may not answer your question exactly."),
-        el("blockquote", "", near.passage));
+  const evidence = r.evidence || [], count = r.claim_count ?? r.claims.length;
+  box.append(el("p", "checks-lead",
+    !count ? "The draft had no sentence that could be checked, so nothing is shown."
+      : r.kind === "contradicted" ? `Part of the draft disagrees with ${leaflet}, so none of it is shown.`
+      : r.kind === "partly" ? `Part of the draft could not be found in ${leaflet}, so none of it is shown. One missing `
+        + "part, such as a warning, can change what the rest means."
+      : `TrustMed could not find the answer to this question in ${leaflet}.`));
+  if (evidence.length) {
+    const part = el("div", "evidence");
+    part.append(el("h4", "", `Read what ${leaflet} says`),
+      el("p", "near-where", "These are the leaflet's own words, not an answer written by TrustMed. They are the "
+        + "passages closest to the draft, and they may not answer your question exactly."));
+    for (const ev of evidence) {
+      const gap = el("div", "mix-gap");
+      const quote = markedPassage(ev.passage, ev.marks);
+      // open the passage at its first highlighted word, not at the top
+      setTimeout(() => { const m = quote.querySelector("mark"); if (m) quote.scrollTop = Math.max(0, m.offsetTop - 24); }, 0);
+      gap.append(quote, el("p", "mix-where", `${ev.medicine}, ${ev.section}, page ${ev.page}.`));
       const links = el("div", "src");
-      if (near.file && typeof DEMO === "undefined") {
+      if (ev.file && typeof DEMO === "undefined") {
         const go = el("button", "link", "Show it on the leaflet page");
         go.type = "button";
-        go.onclick = () => showPage(near);
+        go.onclick = () => showPage({ ...ev, claim: (ev.marks || []).join(" ") });
         links.append(go);
       }
-      if (near.pdf) {
+      if (ev.pdf) {
         const pdf = el("a", "", "Open the leaflet");
-        pdf.href = near.pdf;
+        pdf.href = ev.pdf;
         pdf.target = "_blank";
         links.append(pdf);
       }
-      part.append(links);
-      box.append(part);
+      gap.append(links);
+      part.append(gap);
     }
+    box.append(part);
   }
   const tip = el("div", "checks-tip");
   // Two example questions, never the one the user has just asked
@@ -670,7 +644,8 @@ function drawDetails(t) {
   const r = t.result, box = t.ui.details;
   box.replaceChildren();
   if (!r.released && r.claims.length) {
-    box.append(el("p", "not-released", "These are claims from the draft that was not released. Do not use them as medical information."));
+    box.append(el("p", "not-released", "Developer view. These claims come from the draft that was withheld; users never "
+      + "see them. Do not use them as medical information."));
   }
   r.claims.forEach((c, i) => {
     const look = STATUS[c.status];
@@ -683,7 +658,9 @@ function drawDetails(t) {
     row.append(head, el("p", "claim-text", c.claim));
     if (c.passage) {
       const src = el("div", "src");
-      const kind = c.status === "Supported" ? "Source" : c.status === "Contradicted" ? "Disagrees with" : "Closest passage";
+      // The passage the checker matched. It is where the support score came from, not a proof that the claim is
+      // right (only 18 of the 24 checked citations stated the whole claim, Table 5.17)
+      const kind = c.status === "Supported" ? "Passage the checker matched" : c.status === "Contradicted" ? "Disagrees with" : "Closest passage";
       src.append(el("span", "", `${kind}: ${c.medicine}, ${c.section}, page ${c.page}, revised ${c.revision_date}`));
       if (c.file && typeof DEMO === "undefined") {
         // The saved demo has no local server, so it keeps only the link
@@ -706,9 +683,10 @@ function drawDetails(t) {
   const th = r.thresholds, d = el("div", "run");
   // The scores are for the team and the committee, so they come last and not next to the claims
   r.claims.forEach((c, i) => d.append(
-    el("div", "", `Claim ${i + 1} scores: entailment ${c.E.toFixed(2)}, contradiction ${c.C.toFixed(2)}.`)));
+    el("div", "", `Claim ${i + 1}: support score ${c.E.toFixed(2)}, contradiction score ${c.C.toFixed(2)}.`)));
+  d.append(el("div", "", "The scores are model outputs after temperature scaling. They are not the probability that a claim is correct."));
   d.append(
-    el("div", "", `Rule: released only if every claim has entailment of at least ${th.tau_e.toFixed(2)} and contradiction below ${th.tau_c.toFixed(2)}.`
+    el("div", "", `Rule: released only if every claim has a support score of at least ${th.tau_e.toFixed(2)} and a contradiction score below ${th.tau_c.toFixed(2)}.`
       + (th.provisional ? " These thresholds are provisional." : "")),
     el("div", "", `${r.medicine || "All leaflets"}, ${r.k} passages. Search ${r.times.retrieval} s, draft ${r.times.generation} s, check ${r.times.guardrail} s, total ${r.times.total} s.`),
     el("div", "", `Models: ${info.models.embedding}, ${info.models.llm}, ${info.models.nli}.`));

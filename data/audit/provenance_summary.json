@@ -1,0 +1,140 @@
+{
+  "benchmark_a": {
+    "pairs": 263,
+    "leaflets_with_one_side_only": 40,
+    "leaflets_on_the_same_side_in_a_and_b": "40/40",
+    "evidence_from_another_leaflet": 7,
+    "crossing_pairs": [
+      {
+        "item_id": "A104",
+        "split": "test",
+        "claim_leaflet": "Clopidogrel",
+        "evidence_leaflet": "Simvastatin",
+        "evidence_chunk": "simvastatin-028",
+        "evidence_leaflet_split": "dev"
+      },
+      {
+        "item_id": "A105",
+        "split": "test",
+        "claim_leaflet": "Tamsulosin",
+        "evidence_leaflet": "Simvastatin",
+        "evidence_chunk": "simvastatin-011",
+        "evidence_leaflet_split": "dev"
+      },
+      {
+        "item_id": "A186",
+        "split": "dev",
+        "claim_leaflet": "Salbutamol",
+        "evidence_leaflet": "Gliclazide",
+        "evidence_chunk": "gliclazide-012",
+        "evidence_leaflet_split": "test"
+      }
+    ],
+    "pairs_sharing_a_passage_or_claim_with_the_other_split": [],
+    "natural_pairs_from_benchmark_b": [
+      {
+        "item_id": "A261",
+        "split": "test",
+        "from_b_claim": "B063-1",
+        "b_question_split": "test"
+      },
+      {
+        "item_id": "A262",
+        "split": "test",
+        "from_b_claim": "B063-5",
+        "b_question_split": "test"
+      },
+      {
+        "item_id": "A263",
+        "split": "test",
+        "from_b_claim": "B072-1",
+        "b_question_split": "test"
+      }
+    ]
+  },
+  "test_sensitivity_frozen_selection": {
+    "all_test_pairs": {
+      "n": 108,
+      "false_accept": 0.1846,
+      "false_reject": 0.186,
+      "contradiction_recall": 0.6207,
+      "macro_f1": 0.7677,
+      "accuracy": 0.7685
+    },
+    "without_crossing_pairs": {
+      "n": 106,
+      "false_accept": 0.1905,
+      "false_reject": 0.186,
+      "contradiction_recall": 0.6207,
+      "macro_f1": 0.7635,
+      "accuracy": 0.7642
+    },
+    "without_pairs_sharing_a_passage_or_claim_with_dev": {
+      "n": 108,
+      "false_accept": 0.1846,
+      "false_reject": 0.186,
+      "contradiction_recall": 0.6207,
+      "macro_f1": 0.7677,
+      "accuracy": 0.7685
+    },
+    "without_natural_pairs_taken_from_benchmark_b": {
+      "n": 105,
+      "false_accept": 0.1452,
+      "false_reject": 0.186,
+      "contradiction_recall": 0.6923,
+      "macro_f1": 0.7941,
+      "accuracy": 0.7905
+    },
+    "without_any_of_these": {
+      "n": 103,
+      "false_accept": 0.15,
+      "false_reject": 0.186,
+      "contradiction_recall": 0.6923,
+      "macro_f1": 0.7898,
+      "accuracy": 0.7864
+    }
+  },
+  "dev_selection_check": {
+    "frozen_selection": {
+      "temperature": 3.5817,
+      "tau_e": 0.15,
+      "tau_c": 0.7
+    },
+    "all_dev_pairs": {
+      "n": 155,
+      "temperature": 3.5817,
+      "tau_e": 0.15,
+      "tau_c": 0.7
+    },
+    "dev_without_crossing_pairs": {
+      "n": 154,
+      "temperature": 3.5998,
+      "tau_e": 0.15,
+      "tau_c": 0.7
+    }
+  },
+  "benchmark_c": {
+    "answers": 47,
+    "claim_slots": 184,
+    "b_questions_used": 21,
+    "b_question_splits": {
+      "test": 184
+    },
+    "claim_sources": {
+      "B answer": 61,
+      "Benchmark A pair": 50,
+      "Llama fact": 73
+    },
+    "labels_decided": {
+      "from the Benchmark B claim labels": 61,
+      "decided by leen": 5,
+      "two students agreed": 65,
+      "decided by hala": 5,
+      "inherited from the Benchmark A label (one passage)": 45,
+      "decided by maria": 3
+    },
+    "inherited_a_labels": 45,
+    "inherited_unique_claims": 31,
+    "note": "Benchmark C reuses Benchmark B test questions, their five saved passages, Benchmark B claims and Benchmark A pairs. It is a related controlled set, not independent fresh validation."
+  }
+}

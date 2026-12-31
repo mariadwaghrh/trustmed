@@ -1,0 +1,174 @@
+{
+  "made": "2026-12-31T14:25:16",
+  "connections": [
+    {
+      "process": "llama-server.exe",
+      "remote": "127.0.0.1:30658",
+      "where": "this computer",
+      "samples": 89
+    },
+    {
+      "process": "llama-server.exe",
+      "remote": "127.0.0.1:32499",
+      "where": "this computer",
+      "samples": 81
+    },
+    {
+      "process": "llama-server.exe",
+      "remote": "127.0.0.1:32636",
+      "where": "this computer",
+      "samples": 96
+    },
+    {
+      "process": "llama-server.exe",
+      "remote": "127.0.0.1:39218",
+      "where": "this computer",
+      "samples": 90
+    },
+    {
+      "process": "llama-server.exe",
+      "remote": "127.0.0.1:53548",
+      "where": "this computer",
+      "samples": 91
+    },
+    {
+      "process": "llama-server.exe",
+      "remote": "127.0.0.1:61566",
+      "where": "this computer",
+      "samples": 92
+    },
+    {
+      "process": "ollama.exe",
+      "remote": "127.0.0.1:19255",
+      "where": "this computer",
+      "samples": 539
+    },
+    {
+      "process": "ollama.exe",
+      "remote": "127.0.0.1:30653",
+      "where": "this computer",
+      "samples": 106
+    },
+    {
+      "process": "ollama.exe",
+      "remote": "127.0.0.1:32494",
+      "where": "this computer",
+      "samples": 90
+    },
+    {
+      "process": "ollama.exe",
+      "remote": "127.0.0.1:32631",
+      "where": "this computer",
+      "samples": 125
+    },
+    {
+      "process": "ollama.exe",
+      "remote": "127.0.0.1:39213",
+      "where": "this computer",
+      "samples": 107
+    },
+    {
+      "process": "ollama.exe",
+      "remote": "127.0.0.1:53541",
+      "where": "this computer",
+      "samples": 101
+    },
+    {
+      "process": "ollama.exe",
+      "remote": "127.0.0.1:61561",
+      "where": "this computer",
+      "samples": 106
+    },
+    {
+      "process": "python.exe",
+      "remote": "127.0.0.1:11434",
+      "where": "this computer",
+      "samples": 636
+    },
+    {
+      "process": "python.exe",
+      "remote": "127.0.0.1:19000",
+      "where": "this computer",
+      "samples": 677
+    },
+    {
+      "process": "python.exe",
+      "remote": "127.0.0.1:19001",
+      "where": "this computer",
+      "samples": 677
+    },
+    {
+      "process": "python.exe",
+      "remote": "127.0.0.1:20855",
+      "where": "this computer",
+      "samples": 1
+    },
+    {
+      "process": "python.exe",
+      "remote": "127.0.0.1:31938",
+      "where": "this computer",
+      "samples": 1
+    },
+    {
+      "process": "python.exe",
+      "remote": "127.0.0.1:32484",
+      "where": "this computer",
+      "samples": 332
+    },
+    {
+      "process": "python.exe",
+      "remote": "127.0.0.1:39203",
+      "where": "this computer",
+      "samples": 110
+    },
+    {
+      "process": "python.exe",
+      "remote": "127.0.0.1:40364",
+      "where": "this computer",
+      "samples": 2
+    },
+    {
+      "process": "python.exe",
+      "remote": "127.0.0.1:43910",
+      "where": "this computer",
+      "samples": 2
+    },
+    {
+      "process": "python.exe",
+      "remote": "127.0.0.1:48373",
+      "where": "this computer",
+      "samples": 219
+    },
+    {
+      "process": "python.exe",
+      "remote": "127.0.0.1:48595",
+      "where": "this computer",
+      "samples": 5
+    },
+    {
+      "process": "python.exe",
+      "remote": "127.0.0.1:60076",
+      "where": "this computer",
+      "samples": 1
+    },
+    {
+      "process": "python.exe",
+      "remote": "127.0.0.1:65269",
+      "where": "this computer",
+      "samples": 1
+    },
+    {
+      "process": "python.exe",
+      "remote": "172.21.20.176:5432",
+      "where": "WSL virtual network on this computer",
+      "samples": 1
+    },
+    {
+      "process": "python.exe",
+      "remote": "::1:11434",
+      "where": "this computer",
+      "samples": 23
+    }
+  ],
+  "ollama_files_with_question": []
+}

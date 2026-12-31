@@ -1,0 +1,8 @@
+﻿when,step,file,time_from
+2026-12-21 14:45,"retrieval settings: exact search, chunk text, k = 5 (Benchmark B dev)",data/benchmarks/benchmark_b/results/decisions.json,field 'made'
+2026-12-30 12:28,"NLI checkpoint, T, tau_e, tau_c (Benchmark A dev)",data/benchmarks/benchmark_a/results/selection.json,file time
+2026-12-30 12:29,"Benchmark A test, run once",data/benchmarks/benchmark_a/results/final_test.json,file time
+2026-12-30 13:11,"aggregation and evidence unit by the rule (Benchmark B dev): first passage, sentences",data/benchmarks/benchmark_b/results/guard_choice_rule_top1.json,field 'made'
+2026-12-30 13:55,"team decision: maximum over five whole passages, with the reason",data/benchmarks/benchmark_b/results/guard_choice.json,field 'made'
+2026-12-30 13:55,"Benchmark B test, run once",data/benchmarks/benchmark_b/results/guard_test.json,field 'made'
+2026-12-30 14:00,same B test answers through the guardrail module of the running system,data/benchmarks/benchmark_b/results/guard_test.json,field 'system_check_made'

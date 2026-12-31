@@ -1,0 +1,617 @@
+[
+  {
+    "set": "Benchmark A, round 1",
+    "n": 260,
+    "note": "X = 'exclude' in the sheets: the student finds that the passage alone cannot settle the claim, for example because the passage is cut off (Section 3.5.4). It is a fourth label in kappa, not a missing value, so a pair with X and I counts as a disagreement. The log keeps the agreed label of every disagreement but not who settled it; Section 5.3 states that the two students settled all 23 by discussion. No pair was excluded.",
+    "agreement": "237/260",
+    "agreement_pct": 91.2,
+    "kappa": 0.865,
+    "first_label_counts": {
+      "student_1": {
+        "I": 93,
+        "S": 104,
+        "C": 61,
+        "X": 2
+      },
+      "student_2": {
+        "I": 92,
+        "S": 106,
+        "C": 61,
+        "X": 1
+      }
+    },
+    "contingency_rows_student_1_cols_student_2": {
+      "S": {
+        "S": 98,
+        "C": 3,
+        "I": 3,
+        "X": 0
+      },
+      "C": {
+        "S": 3,
+        "C": 55,
+        "I": 3,
+        "X": 0
+      },
+      "I": {
+        "S": 5,
+        "C": 3,
+        "I": 84,
+        "X": 1
+      },
+      "X": {
+        "S": 0,
+        "C": 0,
+        "I": 2,
+        "X": 0
+      }
+    },
+    "positive_specific_agreement": {
+      "S": {
+        "both": 98,
+        "only_one": 14,
+        "agreement": 0.933
+      },
+      "C": {
+        "both": 55,
+        "only_one": 12,
+        "agreement": 0.902
+      },
+      "I": {
+        "both": 84,
+        "only_one": 17,
+        "agreement": 0.908
+      },
+      "X": {
+        "both": 0,
+        "only_one": 3,
+        "agreement": 0.0
+      }
+    },
+    "by_pairing": {
+      "hala x leen": {
+        "n": 87,
+        "agreement": "79/87",
+        "kappa": 0.861
+      },
+      "hala x maria": {
+        "n": 86,
+        "agreement": "78/86",
+        "kappa": 0.854
+      },
+      "leen x maria": {
+        "n": 87,
+        "agreement": "80/87",
+        "kappa": 0.879
+      }
+    },
+    "disagreements_decided": {
+      "settled, agreed label in disagreement_log.csv": 23
+    },
+    "x_disagreements": [
+      {
+        "item_id": "A025",
+        "labels": "X / I",
+        "decided": "insufficient"
+      },
+      {
+        "item_id": "A049",
+        "labels": "X / I",
+        "decided": "insufficient"
+      },
+      {
+        "item_id": "A104",
+        "labels": "I / X",
+        "decided": "insufficient"
+      }
+    ],
+    "excluded_items": 0
+  },
+  {
+    "set": "Benchmark B claims",
+    "n": 186,
+    "note": "D = the answer declines; X = not a claim. Labels judged with the question and the five passages.",
+    "agreement": "161/186",
+    "agreement_pct": 86.6,
+    "kappa": 0.727,
+    "first_label_counts": {
+      "student_1": {
+        "S": 126,
+        "D": 49,
+        "I": 5,
+        "C": 5,
+        "X": 1
+      },
+      "student_2": {
+        "S": 121,
+        "D": 46,
+        "C": 8,
+        "I": 6,
+        "X": 5
+      }
+    },
+    "contingency_rows_student_1_cols_student_2": {
+      "S": {
+        "S": 116,
+        "C": 3,
+        "I": 2,
+        "D": 2,
+        "X": 3
+      },
+      "C": {
+        "S": 2,
+        "C": 1,
+        "I": 0,
+        "D": 1,
+        "X": 1
+      },
+      "I": {
+        "S": 1,
+        "C": 0,
+        "I": 2,
+        "D": 2,
+        "X": 0
+      },
+      "D": {
+        "S": 2,
+        "C": 4,
+        "I": 2,
+        "D": 41,
+        "X": 0
+      },
+      "X": {
+        "S": 0,
+        "C": 0,
+        "I": 0,
+        "D": 0,
+        "X": 1
+      }
+    },
+    "positive_specific_agreement": {
+      "S": {
+        "both": 116,
+        "only_one": 15,
+        "agreement": 0.939
+      },
+      "C": {
+        "both": 1,
+        "only_one": 11,
+        "agreement": 0.154
+      },
+      "I": {
+        "both": 2,
+        "only_one": 7,
+        "agreement": 0.364
+      },
+      "D": {
+        "both": 41,
+        "only_one": 13,
+        "agreement": 0.863
+      },
+      "X": {
+        "both": 1,
+        "only_one": 4,
+        "agreement": 0.333
+      }
+    },
+    "by_pairing": {
+      "hala x leen": {
+        "n": 62,
+        "agreement": "55/62",
+        "kappa": 0.766
+      },
+      "hala x maria": {
+        "n": 62,
+        "agreement": "54/62",
+        "kappa": 0.761
+      },
+      "leen x maria": {
+        "n": 62,
+        "agreement": "52/62",
+        "kappa": 0.637
+      }
+    },
+    "disagreements_decided": {
+      "decided by hala": 10,
+      "decided by leen": 8,
+      "decided by maria": 7
+    },
+    "claim_splitting_check": {
+      "n": 186,
+      "both_ok": 177,
+      "one_says_wrong": 9,
+      "both_say_wrong": 0,
+      "kappa": -0.01,
+      "note": "When almost every split is judged right, kappa is near zero even with high agreement (the 'kappa paradox'); the counts are the useful figures."
+    }
+  },
+  {
+    "set": "Natural set claims (stress test)",
+    "n": 107,
+    "note": "",
+    "agreement": "93/107",
+    "agreement_pct": 86.9,
+    "kappa": 0.724,
+    "first_label_counts": {
+      "student_1": {
+        "I": 77,
+        "D": 2,
+        "S": 17,
+        "C": 9,
+        "X": 2
+      },
+      "student_2": {
+        "I": 72,
+        "S": 23,
+        "D": 2,
+        "C": 10
+      }
+    },
+    "contingency_rows_student_1_cols_student_2": {
+      "S": {
+        "S": 15,
+        "C": 0,
+        "I": 2,
+        "D": 0,
+        "X": 0
+      },
+      "C": {
+        "S": 0,
+        "C": 8,
+        "I": 1,
+        "D": 0,
+        "X": 0
+      },
+      "I": {
+        "S": 8,
+        "C": 1,
+        "I": 68,
+        "D": 0,
+        "X": 0
+      },
+      "D": {
+        "S": 0,
+        "C": 0,
+        "I": 0,
+        "D": 2,
+        "X": 0
+      },
+      "X": {
+        "S": 0,
+        "C": 1,
+        "I": 1,
+        "D": 0,
+        "X": 0
+      }
+    },
+    "positive_specific_agreement": {
+      "S": {
+        "both": 15,
+        "only_one": 10,
+        "agreement": 0.75
+      },
+      "C": {
+        "both": 8,
+        "only_one": 3,
+        "agreement": 0.842
+      },
+      "I": {
+        "both": 68,
+        "only_one": 13,
+        "agreement": 0.913
+      },
+      "D": {
+        "both": 2,
+        "only_one": 0,
+        "agreement": 1.0
+      },
+      "X": {
+        "both": 0,
+        "only_one": 2,
+        "agreement": 0.0
+      }
+    },
+    "by_pairing": {
+      "hala x leen": {
+        "n": 36,
+        "agreement": "30/36",
+        "kappa": 0.576
+      },
+      "hala x maria": {
+        "n": 35,
+        "agreement": "32/35",
+        "kappa": 0.796
+      },
+      "leen x maria": {
+        "n": 36,
+        "agreement": "31/36",
+        "kappa": 0.756
+      }
+    },
+    "disagreements_decided": {
+      "decided by hala": 5,
+      "decided by maria": 6,
+      "decided by leen": 3
+    },
+    "claim_splitting_check": {
+      "n": 0,
+      "both_ok": 0,
+      "one_says_wrong": 0,
+      "both_say_wrong": 0,
+      "kappa": null,
+      "note": "When almost every split is judged right, kappa is near zero even with high agreement (the 'kappa paradox'); the counts are the useful figures."
+    }
+  },
+  {
+    "set": "Benchmark C claims that needed labels",
+    "n": 121,
+    "note": "The other 75 claims kept a label they already had (Benchmark B claims, or Benchmark A pair labels made against one passage): see data/audit/c_lineage.csv.",
+    "agreement": "103/121",
+    "agreement_pct": 85.1,
+    "kappa": 0.411,
+    "first_label_counts": {
+      "student_1": {
+        "S": 106,
+        "I": 13,
+        "C": 2
+      },
+      "student_2": {
+        "S": 101,
+        "I": 18,
+        "C": 2
+      }
+    },
+    "contingency_rows_student_1_cols_student_2": {
+      "S": {
+        "S": 95,
+        "C": 1,
+        "I": 10
+      },
+      "C": {
+        "S": 0,
+        "C": 1,
+        "I": 1
+      },
+      "I": {
+        "S": 6,
+        "C": 0,
+        "I": 7
+      }
+    },
+    "positive_specific_agreement": {
+      "S": {
+        "both": 95,
+        "only_one": 17,
+        "agreement": 0.918
+      },
+      "C": {
+        "both": 1,
+        "only_one": 2,
+        "agreement": 0.5
+      },
+      "I": {
+        "both": 7,
+        "only_one": 17,
+        "agreement": 0.452
+      }
+    },
+    "by_pairing": {
+      "hala x leen": {
+        "n": 41,
+        "agreement": "33/41",
+        "kappa": 0.256
+      },
+      "hala x maria": {
+        "n": 40,
+        "agreement": "34/40",
+        "kappa": 0.33
+      },
+      "leen x maria": {
+        "n": 40,
+        "agreement": "36/40",
+        "kappa": 0.65
+      }
+    },
+    "disagreements_decided": {
+      "decided by maria": 8,
+      "decided by leen": 6,
+      "decided by hala": 4
+    }
+  },
+  {
+    "set": "Citation check: right leaflet",
+    "n": 24,
+    "note": "",
+    "agreement": "24/24",
+    "agreement_pct": 100.0,
+    "kappa": 1.0,
+    "first_label_counts": {
+      "student_1": {
+        "y": 24
+      },
+      "student_2": {
+        "y": 24
+      }
+    },
+    "contingency_rows_student_1_cols_student_2": {
+      "y": {
+        "y": 24,
+        "n": 0
+      },
+      "n": {
+        "y": 0,
+        "n": 0
+      }
+    },
+    "positive_specific_agreement": {
+      "y": {
+        "both": 24,
+        "only_one": 0,
+        "agreement": 1.0
+      },
+      "n": {
+        "both": 0,
+        "only_one": 0,
+        "agreement": null
+      }
+    },
+    "by_pairing": {
+      "hala x leen": {
+        "n": 24,
+        "agreement": "24/24",
+        "kappa": 1.0
+      }
+    },
+    "disagreements_decided": {},
+    "third_student_decisions": []
+  },
+  {
+    "set": "Citation check: right section",
+    "n": 24,
+    "note": "",
+    "agreement": "22/24",
+    "agreement_pct": 91.7,
+    "kappa": 0.455,
+    "first_label_counts": {
+      "student_1": {
+        "y": 22,
+        "n": 2
+      },
+      "student_2": {
+        "y": 22,
+        "n": 2
+      }
+    },
+    "contingency_rows_student_1_cols_student_2": {
+      "y": {
+        "y": 21,
+        "n": 1
+      },
+      "n": {
+        "y": 1,
+        "n": 1
+      }
+    },
+    "positive_specific_agreement": {
+      "y": {
+        "both": 21,
+        "only_one": 2,
+        "agreement": 0.955
+      },
+      "n": {
+        "both": 1,
+        "only_one": 2,
+        "agreement": 0.5
+      }
+    },
+    "by_pairing": {
+      "hala x leen": {
+        "n": 24,
+        "agreement": "22/24",
+        "kappa": 0.455
+      }
+    },
+    "disagreements_decided": {
+      "third student (maria)": 2
+    },
+    "third_student_decisions": [
+      {
+        "claim_id": "B057-1",
+        "labels": "y / n",
+        "decided": "n"
+      },
+      {
+        "claim_id": "B076-1",
+        "labels": "n / y",
+        "decided": "y"
+      }
+    ]
+  },
+  {
+    "set": "Citation check: passage supports the claim",
+    "n": 24,
+    "note": "",
+    "agreement": "17/24",
+    "agreement_pct": 70.8,
+    "kappa": 0.045,
+    "first_label_counts": {
+      "student_1": {
+        "y": 19,
+        "n": 5
+      },
+      "student_2": {
+        "y": 20,
+        "n": 4
+      }
+    },
+    "contingency_rows_student_1_cols_student_2": {
+      "y": {
+        "y": 16,
+        "n": 3
+      },
+      "n": {
+        "y": 4,
+        "n": 1
+      }
+    },
+    "positive_specific_agreement": {
+      "y": {
+        "both": 16,
+        "only_one": 7,
+        "agreement": 0.821
+      },
+      "n": {
+        "both": 1,
+        "only_one": 7,
+        "agreement": 0.222
+      }
+    },
+    "by_pairing": {
+      "hala x leen": {
+        "n": 24,
+        "agreement": "17/24",
+        "kappa": 0.045
+      }
+    },
+    "disagreements_decided": {
+      "third student (maria)": 7
+    },
+    "third_student_decisions": [
+      {
+        "claim_id": "B057-1",
+        "labels": "y / n",
+        "decided": "n"
+      },
+      {
+        "claim_id": "B032-3",
+        "labels": "n / y",
+        "decided": "n"
+      },
+      {
+        "claim_id": "B043-1",
+        "labels": "n / y",
+        "decided": "n"
+      },
+      {
+        "claim_id": "B044-2",
+        "labels": "y / n",
+        "decided": "n"
+      },
+      {
+        "claim_id": "B076-1",
+        "labels": "n / y",
+        "decided": "y"
+      },
+      {
+        "claim_id": "B006-1",
+        "labels": "y / n",
+        "decided": "y"
+      },
+      {
+        "claim_id": "B030-1",
+        "labels": "n / y",
+        "decided": "n"
+      }
+    ]
+  }
+]

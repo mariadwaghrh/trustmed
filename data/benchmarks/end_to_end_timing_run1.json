@@ -1,0 +1,82 @@
+{
+  "made": "2026-12-31T13:11:07",
+  "machine": {
+    "cpu": "4 cores / 8 threads",
+    "ram_gb": 15.8,
+    "gpu": "none used"
+  },
+  "settings": {
+    "llm": "llama3.2:3b",
+    "k": 5,
+    "nli": "cross-encoder/nli-deberta-v3-base",
+    "retrieval": "all leaflets (medicine = None)",
+    "wsl_kept_awake": false
+  },
+  "n_questions": 24,
+  "n_warm": 23,
+  "cold_first_question": {
+    "id": "q01",
+    "cold": true,
+    "retrieval_sec": 0.588,
+    "generation_sec": 78.499,
+    "guardrail_sec": 14.183,
+    "total_sec": 93.27,
+    "answer_tokens": 45,
+    "claims": 2,
+    "decision": "RELEASE"
+  },
+  "warm": {
+    "retrieval_sec": {
+      "p50": 0.144,
+      "p95": 25.224,
+      "max": 29.138
+    },
+    "generation_sec": {
+      "p50": 54.056,
+      "p95": 70.477,
+      "max": 71.527
+    },
+    "guardrail_sec": {
+      "p50": 5.439,
+      "p95": 13.883,
+      "max": 22.804
+    },
+    "total_sec": {
+      "p50": 62.737,
+      "p95": 97.124,
+      "max": 107.726
+    }
+  },
+  "all": {
+    "retrieval_sec": {
+      "p50": 0.148,
+      "p95": 25.224,
+      "max": 29.138
+    },
+    "generation_sec": {
+      "p50": 54.4965,
+      "p95": 71.527,
+      "max": 78.499
+    },
+    "guardrail_sec": {
+      "p50": 5.4725,
+      "p95": 14.183,
+      "max": 22.804
+    },
+    "total_sec": {
+      "p50": 63.57900000000001,
+      "p95": 97.124,
+      "max": 107.726
+    }
+  },
+  "memory_mb": {
+    "note": "incomplete: this run did not count llama-server.exe (the process that holds the model); see end_to_end_timing.json (run 2) for the full memory",
+    "python_peak": 1465,
+    "ollama_peak": 91,
+    "concurrent_peak_sum": 1555
+  },
+  "decisions": {
+    "RELEASE": 17,
+    "ABSTAIN": 7
+  }
+}

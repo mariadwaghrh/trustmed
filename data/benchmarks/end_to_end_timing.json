@@ -1,0 +1,83 @@
+{
+  "made": "2026-12-31T13:57:26",
+  "machine": {
+    "cpu": "4 cores / 8 threads",
+    "ram_gb": 15.8,
+    "gpu": "none used"
+  },
+  "settings": {
+    "llm": "llama3.2:3b",
+    "k": 5,
+    "nli": "cross-encoder/nli-deberta-v3-base",
+    "retrieval": "all leaflets (medicine = None)",
+    "wsl_kept_awake": true
+  },
+  "n_questions": 24,
+  "n_warm": 23,
+  "cold_first_question": {
+    "id": "q01",
+    "cold": true,
+    "retrieval_sec": 0.497,
+    "generation_sec": 69.092,
+    "guardrail_sec": 7.218,
+    "total_sec": 76.807,
+    "answer_tokens": 45,
+    "claims": 2,
+    "decision": "RELEASE"
+  },
+  "warm": {
+    "retrieval_sec": {
+      "p50": 0.106,
+      "p95": 0.137,
+      "max": 0.146
+    },
+    "generation_sec": {
+      "p50": 50.488,
+      "p95": 61.007,
+      "max": 70.438
+    },
+    "guardrail_sec": {
+      "p50": 3.83,
+      "p95": 10.289,
+      "max": 22.247
+    },
+    "total_sec": {
+      "p50": 55.244,
+      "p95": 68.98,
+      "max": 92.787
+    }
+  },
+  "all": {
+    "retrieval_sec": {
+      "p50": 0.106,
+      "p95": 0.146,
+      "max": 0.497
+    },
+    "generation_sec": {
+      "p50": 51.069,
+      "p95": 69.092,
+      "max": 70.438
+    },
+    "guardrail_sec": {
+      "p50": 3.862,
+      "p95": 10.289,
+      "max": 22.247
+    },
+    "total_sec": {
+      "p50": 56.464,
+      "p95": 76.807,
+      "max": 92.787
+    }
+  },
+  "memory_mb": {
+    "python_peak": 1522,
+    "ollama_server_peak": 38,
+    "model_runner_peak": 2700,
+    "wsl_vm_peak": 747,
+    "concurrent_peak_sum": 4506
+  },
+  "decisions": {
+    "RELEASE": 17,
+    "ABSTAIN": 7
+  }
+}

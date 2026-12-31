@@ -44,7 +44,7 @@
 <tr><th>What</th><th>Result</th><th>Where</th></tr>
 <tr><td>Corpus</td><td class="n">40 leaflets, 1,060 chunks</td><td>§3.3, §4.4</td></tr>
 <tr><td>Label agreement, Benchmark A (between students / same student again)</td><td class="n">κ 0.865 / 0.924</td><td>§5.3</td></tr>
-<tr><td>Retrieval, 32 answerable test questions</td><td class="n">Recall@5 0.844, MRR@8 0.709</td><td>§5.4</td></tr>
+<tr><td>Retrieval, 32 answerable test questions</td><td class="n">question-level Recall@5 (Hit@5) 0.844, MRR@8 0.709; all gold passages in the top 5: 25 of 32</td><td>§5.4</td></tr>
 <tr><td>Claim judgement, Benchmark A test (108 pairs)</td><td class="n">macro-F1 0.768, accuracy 0.769</td><td>§5.6</td></tr>
 <tr><td>Failing claims released, Benchmark A</td><td class="n">12 of 65 (18.5%)</td><td>§5.6</td></tr>
 <tr><td>Failing answers released, Benchmark B (40 test questions)</td><td class="n">0 of 2 (2 of 2 without the guardrail)</td><td>§5.7</td></tr>
@@ -52,12 +52,18 @@
 <tr><td>Failing answers found, Benchmark C (47 answers)</td><td class="n">17 of 22 against 10 of 22</td><td>Table 5.18</td></tr>
 <tr><td>Good answers withheld, Benchmark C</td><td class="n">11 of 25 against 5 of 25</td><td>Table 5.18</td></tr>
 <tr><td>Stress test: failing claims written without passages</td><td class="n">40 of 88 released (45.5%)</td><td>§5.6</td></tr>
-<tr><td>Citations of the 24 released claims</td><td class="n">leaflet 24, section 22, supports 18</td><td>§5.7.1, Table 5.17</td></tr>
-<tr><td>Time per answer, laptop CPU</td><td class="n">about 52 s (48 s writing, 3.8 s checking)</td><td>§5.10</td></tr>
+<tr><td>Citations of the 24 released claims</td><td class="n">the shown passage supports 18 of 24 (75%, 95% CI 55–88%); leaflet 24, section 22</td><td>§5.7.1, Table 5.17</td></tr>
+<tr><td>Time per answer, laptop CPU, measured end to end</td><td class="n">median 55.2 s, 95th percentile 69.0 s (90% writing, 10% checking); first question 76.8 s</td><td>§5.10, Table 5.21</td></tr>
+<tr><td>Replay of the 40 frozen test answers through the page</td><td class="n">0 failing claims shown, 0 sentences of withheld drafts on the page</td><td>§5.12</td></tr>
 <tr><td>Settings (chosen on dev only)</td><td class="n">k = 5, T = 3.58, τe = 0.15, τc = 0.70</td><td>§5.4, §5.5</td></tr>
 </table>
 
 <h2>3. The weak points (the committee will ask these)</h2>
+
+<div class="q hard"><div class="ask"><span class="tag">HARD</span>You measured two actions. Why did the interface show partly verified answers and the claims of withheld drafts?</div>
+<div class="say">It did in an earlier version, and the audit was right that this broke our own policy. On 31 December we removed both. Now a withheld answer shows only the abstention message, the reason, and passages of the leaflet in its own words; the server does not even send the draft to the page. We replayed the 40 frozen test answers through the real page: no failing claim appeared in a released answer and no sentence of a withheld draft appeared on the page. The old details panel would have shown the two contradicted claims of B063 as supported, which is exactly why it had to go.</div>
+<div class="ar">كان بنسخة قديمة، وشلناه. هلق الجواب المحجوب ما بيوصل منه ولا جملة للصفحة، وجربناها على الـ 40 جواب.</div>
+<div class="where">§4.10, §5.12, Table 5.24</div></div>
 
 <div class="q hard"><div class="ask"><span class="tag">HARD</span>Only 2 failing answers in Benchmark B. How can you claim the guardrail works?</div>
 <div class="say">We agree it is small, and we say so: 0 of 2 has a 95% interval from 0% to 65.8%, so it shows the direction, not the size. That is why we built two more tests: Benchmark C with 22 failing answers, and the natural set with 88 failing claims. The generator simply made very few errors: 5 failing claims in 186.</div>
@@ -65,8 +71,8 @@
 <div class="where">§5.7 (p. 124), §5.6, Table 5.18</div></div>
 
 <div class="q hard"><div class="ask"><span class="tag">HARD</span>You withhold 8 of 26 good answers (30.8%), and 11 of 25 in Benchmark C. Isn't that too many?</div>
-<div class="say">It is the price, and we chose it on purpose: in medicine, saying "check the leaflet" is safer than a wrong dose. The false-reject limit of 25% was set before testing, on the development data. And the interface does not just stay silent: it shows the supported sentences and, in place of the rest, the leaflet's own passage (Figure 4.9).</div>
-<div class="ar">بالطب السكوت أأمن من الغلط. وكمان الـ UI بيعرض كلمات النشرة بالأصفر.</div>
+<div class="say">It is the price, and we chose it on purpose: in medicine, saying "check the leaflet" is safer than a wrong dose. The false-reject limit of 25% was set before testing, on the development data. And the interface does not just stay silent: it gives the reason and shows up to three passages of the leaflet in its own words, with a button to open them on the leaflet page (Figure 4.9). It never shows part of a withheld draft.</div>
+<div class="ar">بالطب السكوت أأمن من الغلط. والـ UI بيعطي السبب وبيعرض كلمات النشرة نفسها، بس ولا جملة من الجواب المحجوب.</div>
 <div class="where">§3.12, Table 5.18, §4.10, Figure 4.9</div></div>
 
 <div class="q hard"><div class="ask"><span class="tag">HARD</span>Your NLI model is general, not medical. It missed half of the changed numbers and all 3 natural errors.</div>
@@ -75,7 +81,7 @@
 <div class="where">Table 5.14, §5.6, §6.4, §6.5</div></div>
 
 <div class="q hard"><div class="ask"><span class="tag">HARD</span>The guardrail does not see the question. Answer B063 said "You can take phenoxymethylpenicillin" to a patient who reacted to a cephalosporin.</div>
-<div class="say">Correct: the claim is checked alone, so "You can take it" is judged true in general, not for this patient. Two stages failed together there: the generator gave the wrong answer and the checker could not see the condition. The fix is in §6.5, "Checking with the question": rewrite the claim with the question before it is checked, and test that on new questions.</div>
+<div class="say">Correct: the claim is checked alone, so "You can take it" is judged true in general, not for this patient. The guardrail accepted that claim; the answer was withheld only because another claim, which was right, was wrongly called contradicted. So B063 is not evidence that we catch such errors. Two stages failed together there: the generator gave the wrong answer and the checker could not see the condition. The fix is in §6.5, "Checking with the question": rewrite the claim with the question before it is checked, and test that on new questions.</div>
 <div class="ar">الحارس بيفحص الجملة لحالها بدون السؤال. الحل مكتوب بـ 6.5.</div>
 <div class="where">§5.11, §6.4, §6.5</div></div>
 
@@ -123,8 +129,8 @@
 <div class="say">On the laptop the 8B model wrote 2.28 tokens per second and the 3B model 6.95. With the 8B model one answer would take minutes and the evaluation hours.</div>
 <div class="where">§1.14, §3.7</div></div>
 
-<div class="q"><div class="ask">52 seconds per answer is slow.</div>
-<div class="say">About 48 s of it is writing the answer; the guardrail adds only 3.8 s. So checking is cheap, and a graphics card or a smaller model would cut the writing time. The supervisor agreed that about 50 s is acceptable for a prototype.</div>
+<div class="q"><div class="ask">55 seconds per answer is slow.</div>
+<div class="say">We measured it end to end on the laptop: a median of 55.2 s, 69.0 s in a bad case. 90% of it is writing the answer; the guardrail takes 10% (median 3.8 s). So checking is cheap, and a graphics card or a smaller model would cut the writing time. The supervisor agreed that about 50 s is acceptable for a prototype; only 3 of 23 answers were under 50 s, and we say so.</div>
 <div class="where">§5.10</div></div>
 
 <div class="q"><div class="ask">What about Arabic?</div>
@@ -132,7 +138,7 @@
 <div class="where">§4.10, §6.5</div></div>
 
 <div class="q"><div class="ask">Is it private? Is it safe for patients?</div>
-<div class="say">It makes no network request at query time and the server stores no questions. Three controls are not built yet: encryption, an audit log, and deleting stored records; we say so in §4.7.7. It is not ready for patients: it checks that an answer matches the leaflet, not that it is medically right.</div>
+<div class="say">In the logged checks, the server and the model talked only to this computer, and no question was found in any Ollama file; the history stays in the browser tab only. The Ollama tray app looks for updates on the internet, so for the demo we switch the network off. Three controls are not built yet: encryption, an audit log, and deleting stored records; we say so in §4.7.7. It is not ready for patients: it checks that an answer matches the leaflet, not that it is medically right.</div>
 <div class="where">§4.7.7, §6.4</div></div>
 
 <div class="q"><div class="ask">What would you do next?</div>
@@ -144,7 +150,7 @@
 <li>Admit a weakness first, then say where it is in the thesis and what the next step is. Never argue.</li>
 <li>Say numbers as "x of y", for example "17 of 22", not only percentages.</li>
 <li>If you don't know, say: "We did not measure that, but it is a good next step."</li>
-<li>Have the demo ready (or the 2-minute video) to show the yellow leaflet box.</li>
+<li>Have the demo ready (or the video) to show a released answer and a withheld one with the leaflet's passages. Switch the network off first, and do not update Ollama before the defense.</li>
 <li class="ar">اعترفي بالضعف أول إشي، وبعدين قولي وين مكتوب وشو الخطوة الجاية. ولا مرة تجادلي.</li>
 </ul>
 

@@ -26,8 +26,8 @@
   <div class="wrap">
     <div class="hero">
       <span class="eyebrow">Offline RAG with a claim-level NLI guardrail</span>
-      <h1>Medication Leaflet QA, Verified Claim by Claim.</h1>
-      <p>An offline AI framework that breaks every answer into atomic claims and verifies each one against official emc medicine leaflets before showing it to you.</p>
+      <h1>Medication Leaflet QA, Checked Claim by Claim.</h1>
+      <p>An offline research prototype that breaks every answer into atomic claims and checks each one against official emc medicine leaflets before showing it to you.</p>
       <div class="actions">
         <a class="btn" href="/app">Start Asking Questions</a>
         <a class="btn plain" href="#how">Explore the Guardrail</a>
@@ -37,18 +37,18 @@
     <div class="cards">
       <div class="card">
         <svg class="icon" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h5M14 3l5 5v4M14 3v5h5M9 12h4M9 16h2M15 18l2 2 4-4"/></svg>
-        <h3>Anti-Hallucination Guardrail</h3>
-        <p>Independent DeBERTa-v3 NLI verification checks every single claim against retrieved evidence.</p>
+        <h3>Claim-Level Guardrail</h3>
+        <p>A DeBERTa-v3 NLI model, separate from the model that writes, checks every claim against the retrieved passages. It can still miss an error, so it does not replace a pharmacist.</p>
       </div>
       <div class="card">
         <svg class="icon" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.7-3 8.3-7 10-4-1.700-7-5.300-7-10V6z"/></svg>
         <h3>Strict Abstention Policy</h3>
-        <p>If any claim is contradicted or unsupported, the system abstains instead of guessing.</p>
+        <p>If any claim is contradicted or unsupported, nothing of the answer is shown: you get the abstention message and the leaflet's own words instead.</p>
       </div>
       <div class="card">
         <svg class="icon" viewBox="0 0 24 24"><ellipse cx="11" cy="5.500" rx="7" ry="2.500"/><path d="M4 5.500v12c0 1.400 2.800 2.500 6 2.500M18 5.500V10M4 11.500c0 1.400 2.800 2.500 6 2.500M14 16h7v5h-7zM15.500 16v-1.500a2 2 0 0 1 4 0V16"/></svg>
-        <h3>100% Local &amp; Private</h3>
-        <p>Runs fully offline with Llama 3.2 and pgvector. No medical question ever leaves your machine.</p>
+        <h3>Local &amp; Private</h3>
+        <p>Every model runs on this computer (Llama 3.2, pgvector, DeBERTa-v3). In the logged checks, no question left the computer.</p>
       </div>
     </div>
   </div>

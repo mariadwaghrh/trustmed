@@ -1,0 +1,117 @@
+{
+  "nli_input": {
+    "tokenizer": "cross-encoder/nli-deberta-v3-base",
+    "limit": 512,
+    "longest_premise_tokens": 241,
+    "longest_whole_answer_as_hypothesis_tokens": 251,
+    "answers_measured": 320,
+    "worst_case_pair_tokens": 491,
+    "worst_case_fits": true,
+    "observed_maxima": {
+      "benchmark_a_pairs": {
+        "max": 251,
+        "truncated": 0
+      },
+      "benchmark_b_claims_all_passages": 247,
+      "benchmark_c_claims": 329,
+      "natural_set_claims": 256
+    },
+    "joined_five_passages_premise": {
+      "answers": 100,
+      "min": 561,
+      "median": 867,
+      "max": 973,
+      "over_512": 100,
+      "note": "longer than 512 tokens means the end of the joined passages is cut off before scoring"
+    }
+  },
+  "chunks": {
+    "tokenizer": "sentence-transformers/all-MiniLM-L6-v2",
+    "n": 1060,
+    "target": 200,
+    "overlap": 40,
+    "min": 42,
+    "max": 208,
+    "stored_token_count_max": 208,
+    "boundaries_inside_a_section": 817,
+    "boundaries_without_a_sentence_end_in_the_overlap": 100,
+    "examples": [
+      {
+        "leaflet": "Alendronic Acid",
+        "section": "Section 2",
+        "overlap_text": "you have had a stomach ulcer, bleed or surgery in the stomach, gullet or throat if you have pain on swallowing if you have been told you have low blood levels o"
+      },
+      {
+        "leaflet": "Alendronic Acid",
+        "section": "Section 2",
+        "overlap_text": "angiogenesis inhibitors – medicines used in the treatment of cancer to prevent the growth of new blood vessels, such as bevacizumab or thalidomide if you are or"
+      },
+      {
+        "leaflet": "Allopurinol",
+        "section": "Section 4",
+        "overlap_text": "##steadiness on your feet, feeling unable to move muscles ( paralysis ) or loss of consciousness headache, dizziness, drowsiness or disturbance of your vision c"
+      },
+      {
+        "leaflet": "Amitriptyline",
+        "section": "Section 2",
+        "overlap_text": "taking any other medication that may cause heart problems, or have a problem that gives you a low level of potassium or magnesium, or a high level of potassium "
+      },
+      {
+        "leaflet": "Amitriptyline",
+        "section": "Section 2",
+        "overlap_text": "##pressants such as ssris, your doctor might consider changing the dose of your medicine ( see also section 2 other medicines and amitriptyline hydrochloride an"
+      },
+      {
+        "leaflet": "Amitriptyline",
+        "section": "Section 2",
+        "overlap_text": "anticholinergic drug ( see also section 2 other medicines and amitriptyline hydrochloride ) suicidal thoughts and behaviours may also develop during early treat"
+      },
+      {
+        "leaflet": "Amitriptyline",
+        "section": "Section 2",
+        "overlap_text": "may have withdrawal symptoms such as irritability, increased muscle tension, tremor, irregular breathing, poor drinking, loud crying, urinary retention, and con"
+      },
+      {
+        "leaflet": "Amitriptyline",
+        "section": "Section 3",
+        "overlap_text": "confusion hallucinations uncontrolled movements low blood pressure, weak pulse, pallor difficulty breathing blue discolouration of the skin decreased heart rate"
+      }
+    ]
+  },
+  "front_page_boxes": {
+    "gabapentin.pdf": [
+      {
+        "box_sentence": "This medicine contains gabapentin, which can cause dependence, tolerance and addiction.",
+        "best_match_section": "Section 1",
+        "best_match": "Gabapentin can cause dependence, tolerance and addiction, and you may get withdrawal symptoms if you stop taking it or reduce the dose suddenly.",
+        "words_of_box_sentence_found": 1.0
+      },
+      {
+        "box_sentence": "You can get withdrawal symptoms if you stop taking it or reduce the dose suddenly.",
+        "best_match_section": "Section 1",
+        "best_match": "Gabapentin can cause dependence, tolerance and addiction, and you may get withdrawal symptoms if you stop taking it or reduce the dose suddenly.",
+        "words_of_box_sentence_found": 1.0
+      },
+      {
+        "box_sentence": "If this medicine is being used for the treatment of epilepsy you must continue to take this medicine as instructed by your doctor.",
+        "best_match_section": "Section 1",
+        "best_match": "If this medicine is being used for the treatment of epilepsy you must continue to take it as prescribed by your doctor.",
+        "words_of_box_sentence_found": 0.89
+      }
+    ],
+    "tramadol.pdf": [
+      {
+        "box_sentence": "This medicine contains tramadol which is an opioid, which can cause addiction.",
+        "best_match_section": "Section 2",
+        "best_match": "doctor before taking Tramadol Hydrochloride if: you suffer from consciousness disorders (if you feel that you are going to faint); you are in a state of shock (cold sweat may be a sign of this); you suffer from increased pressure in the brain (possibly after a head injury or brain disease); you have difficulty in breathing; you have a tendency towards epilepsy or fits because the risk of a fit may increase; you suffer from depression and you are taking antidepressants as some of them may interact with tramadol (see “Other medicines and Tramadol Hydrochloride”); you suffer from a liver or kidney disease; Tolerance, dependence, and addiction This medicine contains tramadol which is an opioid medicine.",
+        "words_of_box_sentence_found": 0.75
+      },
+      {
+        "box_sentence": "You can get withdrawal symptoms if you stop taking it suddenly.",
+        "best_match_section": "Section 1",
+        "best_match": "Opioids can cause addiction and you may get withdrawal symptoms if you stop taking it suddenly.",
+        "words_of_box_sentence_found": 1.0
+      }
+    ]
+  }
+}

@@ -12,6 +12,7 @@ student label and the passages, but suggests no stage: the student decides. No A
 
   python src/benchmark_b/error_sheet.py          # labels/errors/errors_to_check.xlsx
   python src/benchmark_b/error_sheet.py --back   # Table 5.23 counts -> results/error_analysis.json
+  python src/benchmark_b/error_sheet.py --back --sheet errors_complete.xlsx   # read another filled copy
 """
 import argparse
 import collections
@@ -161,8 +162,8 @@ def make():
     print(f"📄 {len(rows)} errors {dict(n)} -> {SHEET}")
 
 
-def back():
-    ws = load_workbook(SHEET)["Errors"]
+def back(sheet=SHEET):
+    ws = load_workbook(sheet if os.path.isabs(sheet) else os.path.join(OUT, sheet))["Errors"]
     counts = {s: {"false accept": 0, "false reject": 0} for s in STAGES}
     empty, examples = [], []
     for r in ws.iter_rows(min_row=2, values_only=True):
@@ -177,7 +178,8 @@ def back():
             examples.append({"id": r[0], "stage": stage, "why": r[10], "claim": r[4], "E": r[7], "C": r[8]})
     if empty:
         raise SystemExit(f"⛔ no stage yet for {len(empty)} rows: {empty[:8]}")
-    json.dump({"counts": counts, "examples": examples}, open(RESULT, "w", encoding="utf-8"), indent=2)
+    json.dump({"sheet": os.path.basename(sheet), "counts": counts, "examples": examples},
+              open(RESULT, "w", encoding="utf-8"), indent=2)
     for s, v in counts.items():
         print(f"   {s:25} false accepts {v['false accept']:3}  false rejects {v['false reject']:3}")
     print(f"📄 {RESULT}")
@@ -186,4 +188,6 @@ def back():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--back", action="store_true")
-    back() if ap.parse_args().back else make()
+    ap.add_argument("--sheet", default=SHEET, help="the filled sheet to read with --back")
+    x = ap.parse_args()
+    back(x.sheet) if x.back else make()

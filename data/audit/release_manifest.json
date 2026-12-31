@@ -1,0 +1,423 @@
+{
+  "code": {
+    "commit": "a081e6acdba6960f36fa86b30813ec0f9bac2c01",
+    "branch": "maria",
+    "changed_files_since_commit": [
+      "claude/launch.json",
+      "data/benchmarks/benchmark_b/results/error_analysis.json",
+      "data/benchmarks/generate_speed_results.csv",
+      "src/benchmark_b/error_sheet.py",
+      "src/ui/app.py",
+      "src/ui/medicine_check.py",
+      "src/ui/static/app.html",
+      "src/ui/static/app.js",
+      "src/ui/static/style.css",
+      "data/audit/",
+      "data/benchmarks/benchmark_a/results/exploratory_dev/",
+      "data/benchmarks/benchmark_b/labels/errors/errors_complete.xlsx",
+      "data/benchmarks/benchmark_b/results/replay/",
+      "data/benchmarks/end_to_end_timing.csv",
+      "data/benchmarks/end_to_end_timing.json",
+      "data/benchmarks/end_to_end_timing_run1.csv",
+      "data/benchmarks/end_to_end_timing_run1.json",
+      "explanation/draft_6_5_other_checking_models.docx",
+      "explanation/draft_6_5_other_checking_models.pdf",
+      "src/audit/",
+      "src/benchmark_a/evaluate/explore_dev_models.py",
+      "src/timing_end_to_end.py",
+      "src/ui/replay_display.py",
+      "src/ui/replay_record.mjs"
+    ]
+  },
+  "environment": {
+    "python": "3.11.16",
+    "os": "Windows-10-10.0.26300-SP0",
+    "torch": "2.14.0+cpu",
+    "transformers": "5.17.0",
+    "sentence_transformers": "6.1.0",
+    "spacy": "3.8.16",
+    "pip_freeze_file": "data/audit/requirements_lock.txt",
+    "postgresql": "PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu",
+    "pgvector": "0.6.0",
+    "chunks_in_table": 1060
+  },
+  "models": {
+    "generator": {
+      "name": "llama3.2:3b",
+      "ollama_version": "0.40.24",
+      "ollama_digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+      "size_bytes": 2019393189,
+      "quantization": "Q4_K_M",
+      "digest_saved_with_benchmark_b_answers": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+      "same_as_benchmark_b": true
+    },
+    "nli": {
+      "name": "cross-encoder/nli-deberta-v3-base",
+      "hf_snapshot": "6c749ce3425cd33b46d187e45b92bbf96ee12ec7",
+      "temperature": 3.5817255158395422,
+      "tau_e": 0.15,
+      "tau_c": 0.7,
+      "aggregation": "max"
+    },
+    "embedding": {
+      "name": "sentence-transformers/all-MiniLM-L6-v2",
+      "hf_snapshot": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+    },
+    "spacy": {
+      "name": "en_core_web_sm",
+      "version": "3.8.0"
+    }
+  },
+  "corpus": {
+    "leaflets": 40,
+    "all_match_manifest": true,
+    "files": [
+      {
+        "file": "amoxicillin.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.10638.pdf",
+        "download_date": "2026-10-17",
+        "revision_date": "10/2025",
+        "sha256": "0f0d5d8aa29f2c2476d2551c64f580690d5ad8f8a35951cc37ec9a816133d825",
+        "matches_manifest": true
+      },
+      {
+        "file": "phenoxymethylpenicillin.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.15480.pdf",
+        "download_date": "2026-11-02",
+        "revision_date": "October 2023",
+        "sha256": "0c638e48922b20a22628766279b0bc8008c30a497ea0f68bde2bebaaf7ae14c8",
+        "matches_manifest": true
+      },
+      {
+        "file": "ciprofloxacin.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.4346.pdf",
+        "download_date": "2026-10-09",
+        "revision_date": "March 2026",
+        "sha256": "efd1b1352a7259d2acc6ab8e7703e0ee126f5c8b14369c45244b6428eafcedef",
+        "matches_manifest": true
+      },
+      {
+        "file": "paracetamol.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.5164.pdf",
+        "download_date": "2026-10-09",
+        "revision_date": "07/2025",
+        "sha256": "d92dc4686bceba0e624d985d80da42ddf77fcb79cd697204ebdb74e75e631427",
+        "matches_manifest": true
+      },
+      {
+        "file": "aspirin.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.8627.pdf",
+        "download_date": "2026-11-02",
+        "revision_date": "March 2025",
+        "sha256": "a538fa3fb56074acd9a7257e3a62d9465434f4040671d7caaf86d16aa72d776b",
+        "matches_manifest": true
+      },
+      {
+        "file": "ibuprofen.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.7020.pdf",
+        "download_date": "2026-10-09",
+        "revision_date": "10/2025",
+        "sha256": "37369f9cfadd669071374fddb6acbbd33de6b9ce91aa9c258f0a9bd5c3122399",
+        "matches_manifest": true
+      },
+      {
+        "file": "naproxen.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.530.pdf",
+        "download_date": "2026-11-02",
+        "revision_date": "10/2025",
+        "sha256": "436b874edc079f2382ab885d568d15380d3de65c6c7f4f7756874dede0c5332b",
+        "matches_manifest": true
+      },
+      {
+        "file": "omeprazole.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.663.pdf",
+        "download_date": "2026-10-09",
+        "revision_date": "November 2025",
+        "sha256": "bbb021b33b432ddc0c39faaf8ad0af4327cc7c2a8dd538aa950f7fafc422e6cc",
+        "matches_manifest": true
+      },
+      {
+        "file": "atorvastatin.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.2587.pdf",
+        "download_date": "2026-10-09",
+        "revision_date": "10/2025",
+        "sha256": "7b4078f9faeeee1c4491e9cc5557061239e822af806ae54e3c6bead49345a251",
+        "matches_manifest": true
+      },
+      {
+        "file": "simvastatin.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.5686.pdf",
+        "download_date": "2026-11-02",
+        "revision_date": "05/2026",
+        "sha256": "ea45a1eb136d7d950e0f6c6d8c43299fcc8bb516b1b99b0cff693bfed8376e78",
+        "matches_manifest": true
+      },
+      {
+        "file": "ramipril.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.8066.pdf",
+        "download_date": "2026-10-09",
+        "revision_date": "July 2026",
+        "sha256": "e1992e7ed9c2eba3dcb302b1f66b11a69b851d1fadedd8d33d94a2cb5e582a86",
+        "matches_manifest": true
+      },
+      {
+        "file": "amlodipine.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.2743.pdf",
+        "download_date": "2026-11-02",
+        "revision_date": "06/2025",
+        "sha256": "c6b8642413485061c6a1b4ee1d59e1d9c7ccaaa1edccf0908c78920af01838f2",
+        "matches_manifest": true
+      },
+      {
+        "file": "warfarin.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.15258.pdf",
+        "download_date": "2026-10-09",
+        "revision_date": "April 2026",
+        "sha256": "78dccf8b150cee42914f25d2ef033692e7e520cae73f3e93720b28b6a2a2adcf",
+        "matches_manifest": true
+      },
+      {
+        "file": "apixaban.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.100318.pdf",
+        "download_date": "2026-11-02",
+        "revision_date": "September 2026",
+        "sha256": "8765aa9076b7e63d0c9433fa402530933e2dc17c7ca50d9afd905cdf20953a3b",
+        "matches_manifest": true
+      },
+      {
+        "file": "metformin.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.10759.pdf",
+        "download_date": "2026-10-09",
+        "revision_date": "03/2025",
+        "sha256": "e439f346c805b13f84da3048cfba51b847d7139f67d6a166479f4b6ff2112d4e",
+        "matches_manifest": true
+      },
+      {
+        "file": "gliclazide.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.14497.pdf",
+        "download_date": "2026-11-02",
+        "revision_date": "06/2022",
+        "sha256": "9376d538c4e7134bb17c95dcc8d3f49fa7a8d81d7633647e0f136ce55bf25fe4",
+        "matches_manifest": true
+      },
+      {
+        "file": "salbutamol.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.6339.pdf",
+        "download_date": "2026-10-09",
+        "revision_date": "January 2026",
+        "sha256": "9f9bcadbc6adcedff2b30034f288a795643274bc2b5c28d81303933033b99ed9",
+        "matches_manifest": true
+      },
+      {
+        "file": "cetirizine.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.12956.pdf",
+        "download_date": "2026-10-09",
+        "revision_date": "02/2024",
+        "sha256": "9337bd28ca91efc72e3d41ea2e12c7acf7f12d4569d11d66d024355d31b61465",
+        "matches_manifest": true
+      },
+      {
+        "file": "sertraline.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.4348.pdf",
+        "download_date": "2026-10-09",
+        "revision_date": "June 2026",
+        "sha256": "cd67fe9cfadb8a6e7f5cdee6c9bd866dba1319512f434b4a45d5ba5be101019a",
+        "matches_manifest": true
+      },
+      {
+        "file": "fluoxetine.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.14304.pdf",
+        "download_date": "2026-11-02",
+        "revision_date": "07/2022",
+        "sha256": "96537f9e86615fc73ec522b5f53a6489572a6b53ef8af8c537db5e65c5630c40",
+        "matches_manifest": true
+      },
+      {
+        "file": "levothyroxine.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.5682.pdf",
+        "download_date": "2026-11-09",
+        "revision_date": "October 2026",
+        "sha256": "d9bfa725f324cbee4bf6ca0291f2966ffb9ae6ae98a97bcf6b6d82c00d164d13",
+        "matches_manifest": true
+      },
+      {
+        "file": "prednisolone.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.102585.pdf",
+        "download_date": "2026-11-09",
+        "revision_date": "10/2025",
+        "sha256": "858d026153151a6a5509adc00c73af384ef4f262428b08f8354add577b57ab7e",
+        "matches_manifest": true
+      },
+      {
+        "file": "clarithromycin.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.7085.pdf",
+        "download_date": "2026-11-09",
+        "revision_date": "10/2026",
+        "sha256": "17253f364b8ae05557d4f5589401e4372e33f7a95d467566d26d46b1153bf686",
+        "matches_manifest": true
+      },
+      {
+        "file": "clopidogrel.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.5207.pdf",
+        "download_date": "2026-11-09",
+        "revision_date": "10/2025",
+        "sha256": "92cf654db2dbcbe9ad90c644d20932ae3a263725784d64366d22e3634e4cf65d",
+        "matches_manifest": true
+      },
+      {
+        "file": "tramadol.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.14589.pdf",
+        "download_date": "2026-11-09",
+        "revision_date": "10/2026",
+        "sha256": "4c5840f68f166602001206cf923361c4bacd57f7f88eb27f0a889c7e7fd4b674",
+        "matches_manifest": true
+      },
+      {
+        "file": "furosemide.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.12129.pdf",
+        "download_date": "2026-11-09",
+        "revision_date": "05/2025",
+        "sha256": "cbafe252f808bc09ef7f29a1ec04ec790b74681e50e68d63b389464ff764ca7f",
+        "matches_manifest": true
+      },
+      {
+        "file": "alendronic_acid.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.100151.pdf",
+        "download_date": "2026-11-09",
+        "revision_date": "05/2026",
+        "sha256": "a4f646a445455370ba275966ccd7c2df995fd535a262d337e02f312d30b3a074",
+        "matches_manifest": true
+      },
+      {
+        "file": "methotrexate.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.9945.pdf",
+        "download_date": "2026-11-09",
+        "revision_date": "10/2026",
+        "sha256": "a0372bd5d634c3e0b4a1546250bf23880df86122b2cbae6fc8a48e8cc41e83aa",
+        "matches_manifest": true
+      },
+      {
+        "file": "lamotrigine.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.8564.pdf",
+        "download_date": "2026-11-09",
+        "revision_date": "07/2026",
+        "sha256": "d1e6028fed6a16f02c56f4b92ad2346cb4ef97e17e387204d0b8b5efbb419c07",
+        "matches_manifest": true
+      },
+      {
+        "file": "bisoprolol.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.14905.pdf",
+        "download_date": "2026-11-09",
+        "revision_date": "10/2025",
+        "sha256": "6f8e85d3c44ffbbf93ee8579c02df102db96b26cb10322c36ee1dcfb7f6d76fe",
+        "matches_manifest": true
+      },
+      {
+        "file": "fluconazole.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.4437.pdf",
+        "download_date": "2026-11-09",
+        "revision_date": "January 2024",
+        "sha256": "e870d406572bc91743e4b6d7b702550b473ff193852d3cf157898accfab759ae",
+        "matches_manifest": true
+      },
+      {
+        "file": "losartan.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.13601.pdf",
+        "download_date": "2026-11-20",
+        "revision_date": "06/2026",
+        "sha256": "113a3abe494af79544cd5cae65fa6f234788fcb4099edd449ed5a9551a322ad5",
+        "matches_manifest": true
+      },
+      {
+        "file": "indapamide.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.4188.pdf",
+        "download_date": "2026-11-20",
+        "revision_date": "February 2024",
+        "sha256": "9e90190c9d096255c4185c0f1a870bcb4d9f146ab95c93abc4c50900ebf738f5",
+        "matches_manifest": true
+      },
+      {
+        "file": "doxycycline.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.13082.pdf",
+        "download_date": "2026-11-20",
+        "revision_date": "January 2026",
+        "sha256": "27f59f4b205ac6d1828a76ab6484df623dc18b463e8de4ced48d277fa21caf75",
+        "matches_manifest": true
+      },
+      {
+        "file": "nitrofurantoin.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.13236.pdf",
+        "download_date": "2026-11-20",
+        "revision_date": "October 2026",
+        "sha256": "83d73c78b415cddb33d6fd21b556478fc375fc16cc7d60ba447a12e77cf839af",
+        "matches_manifest": true
+      },
+      {
+        "file": "amitriptyline.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.100840.pdf",
+        "download_date": "2026-11-20",
+        "revision_date": "05/2025",
+        "sha256": "fa3861dafd4d278b00c857a06309126d4b8a5b6e4607bd14d61ec63b0ddf1f87",
+        "matches_manifest": true
+      },
+      {
+        "file": "gabapentin.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.4121.pdf",
+        "download_date": "2026-11-20",
+        "revision_date": "04/2026",
+        "sha256": "0b591d263d08564b948ba819447385f8868dc6ba8192a782b11ee80236f98adb",
+        "matches_manifest": true
+      },
+      {
+        "file": "allopurinol.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.13158.pdf",
+        "download_date": "2026-11-20",
+        "revision_date": "05/2025",
+        "sha256": "93fa63329ae770f5a636714b266547a05ac6d69f495f968cd670a16cfbc8add1",
+        "matches_manifest": true
+      },
+      {
+        "file": "montelukast.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.2622.pdf",
+        "download_date": "2026-11-20",
+        "revision_date": "September 2026",
+        "sha256": "8caa2ab186e7bda327db50601ebe56f3103d9a0e3fab5715993213563c491073",
+        "matches_manifest": true
+      },
+      {
+        "file": "tamsulosin.pdf",
+        "source_url": "https://www.medicines.org.uk/emc/files/pil.2508.pdf",
+        "download_date": "2026-11-20",
+        "revision_date": "October 2026",
+        "sha256": "b1634fa87b6387d36af150c43e53be0726084c9dfc8db983455ba8cf405314f4",
+        "matches_manifest": true
+      }
+    ]
+  },
+  "frozen_files": {
+    "data/benchmarks/benchmark_a/benchmark_a_final.csv": "278ef1f913a649a50a65ef357226cb319bd1777daf3b214ce1f0ecf432f3770d",
+    "data/benchmarks/benchmark_a/benchmark_a_split.csv": "45e5a67197d9253cb68fc3bf67d9c118f69248aee443dac126d8aa6cc8bd9988",
+    "data/benchmarks/benchmark_a/results/scores_cross-encoder-nli-deberta-v3-base.csv": "1e8bf9e4b49582f9031f6a93b14057e9c605584f163234596a00caf2053df22e",
+    "data/benchmarks/benchmark_a/results/scores_cross-encoder-nli-deberta-v3-small.csv": "7afb02c75708094cc5b9237c41166292490be71776a7101995fd865776fc8a0c",
+    "data/benchmarks/benchmark_a/results/selection.json": "b1ffef4aba814e74f9695af6d8c6484177fef07a72c4610f332509805b112dfb",
+    "data/benchmarks/benchmark_a/results/final_test.json": "cf8fc47088b2df0c4602c0266d7ec0c65225ae6dc188535bb731086e3e476671",
+    "data/benchmarks/benchmark_b/questions.csv": "874de811eba3b0640ef18405ec7d3e277489402a91a8af2c8c9a9978833e5149",
+    "data/benchmarks/benchmark_b/results/answers_unguarded.jsonl": "355530afdb92272ef3f0b703effdb0f9736f0815e8c04043030c85674d4e0e1c",
+    "data/benchmarks/benchmark_b/results/answers_unguarded_setup.json": "96549b6e8bf1385d623354a6cfb760598148c01b48dac13c0bb8830db16c07f8",
+    "data/benchmarks/benchmark_b/results/guard_scores.jsonl": "67f870bd739e117fb212a5d24c2042cab9e41df74fce878897b85ab95bb7203d",
+    "data/benchmarks/benchmark_b/results/guard_choice.json": "f9bb4db2822783cd1fcfbf20153f7a021e21ae06e2aaaf0b0645a18381654b48",
+    "data/benchmarks/benchmark_b/results/guard_test.json": "da6771ace511a42588b823b0de44861f37d82cada756f17e491eaeaff2c163bc",
+    "data/benchmarks/benchmark_b/results/citations.json": "b42df489f2663751626ba61a0635b124d080f213a617bc192270aee73f846f5b",
+    "data/benchmarks/benchmark_b/labels/claim_labels.csv": "23cdcd1931e4db4782196788d8b3568acb0adb1c2163dbccbfabb5ad2f9da552",
+    "data/benchmarks/benchmark_b/labels/claim_gold.csv": "806e781348c5f1b3a66f4a88d9179fbdaed9f92aee77a8f1b59a4cb4d97049a1",
+    "data/benchmarks/benchmark_b/labels/claims.csv": "4254536133e41667a3d61e8902405afbab8d1b28687246845629aa3cd7ff544c",
+    "data/benchmarks/benchmark_b/natural_set/results/result.json": "6e221b296ea62acaca5a16e12f92c0ff0229f82388dca5cd84c3600e770824e1",
+    "data/benchmarks/benchmark_b/natural_set/labels/claim_gold.csv": "b6b9a94e0fac4c68d5af7bded0e28124050074f0150181eb43498e4454c21603",
+    "data/benchmarks/benchmark_c/benchmark_c.csv": "2c192210439a7cd4fb14ae018f868b2bd0d423fb809bfe55e97b8d86e2ddcd82",
+    "data/benchmarks/benchmark_c/labels/pool_gold.csv": "bee4ad5b90f592ceb60f5cbfa1dd268c496d0dc5775973c6359579f3b67b9a9f",
+    "data/benchmarks/benchmark_c/labels/pool_labels.csv": "32430fe512488eba378dea7a808b8c16dd4e5628ed9e5387632c6d3e4750f946",
+    "data/benchmarks/benchmark_c/results/scores.jsonl": "9780c76f4482de681707906cf1f34e84f0333a0c2e79d0f7e84ab1d9d06c47f0",
+    "data/benchmarks/benchmark_c/results/result.json": "c0a78034ca0c8c7dd8a2b6b538026f8cf72769e66939a2000a6fb8177bf28109",
+    "data/medical/processed/trustmed_leaflets_chunks.json": "13232995133de58242f0258cd76811019b0d5112af347e647ff07ecf74431ead"
+  }
+}
